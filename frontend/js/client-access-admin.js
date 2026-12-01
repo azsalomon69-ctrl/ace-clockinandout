@@ -10,7 +10,6 @@
   const chosen=()=>{if(!drafts.has(selected))drafts.set(selected,savedIds(selected));return drafts.get(selected);};
   const dirty=id=>{const draft=drafts.get(id),saved=savedIds(id);return !!draft&&(draft.size!==saved.size||[...draft].some(x=>!saved.has(x)));};
   const status=client=>client.status==='ACTIVE'?'Active':client.status==='PENDING'?'Pending':'Inactive';
-  const accountUrl=client=>'users.html?manage='+encodeURIComponent(client.id)+'&q='+encodeURIComponent(client.email||client.full_name||'');
   const toast=(text,type='success')=>window.showToast?.(text,type);
   function bindPhotos(root){root.querySelectorAll('.access-avatar img').forEach(img=>img.addEventListener('error',()=>img.remove(),{once:true}));}
   function drawDirectory(){
@@ -22,7 +21,7 @@
   }
   function drawFilter(){document.querySelectorAll('[data-client-filter]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.clientFilter===filter)));}
   function updateSaveState(){
-   const changed=dirty(selected),count=chosen().size;save.disabled=busy||!changed||count>100;discard.disabled=busy||!changed;save.textContent=busy?'Saving…':'Save access';save.dataset.disabledReason=busy?'Access changes are being saved.':count>100?'Share up to 100 projects per client.':'No unsaved changes.';discard.dataset.disabledReason=busy?'Wait for the save to finish.':'No unsaved changes.';
+   const changed=dirty(selected),count=chosen().size;if($('accessManageAccount'))$('accessManageAccount').disabled=busy;save.disabled=busy||!changed||count>100;discard.disabled=busy||!changed;save.textContent=busy?'Saving…':'Save access';save.dataset.disabledReason=busy?'Access changes are being saved.':count>100?'Share up to 100 projects per client.':'No unsaved changes.';discard.dataset.disabledReason=busy?'Wait for the save to finish.':'No unsaved changes.';
    $('accessSaveState').textContent=busy?'Saving changes…':changed?'Unsaved changes':'All changes saved';$('accessSaveState').classList.toggle('is-dirty',changed);$('accessProjectCount').textContent=count+' shared · '+data.projects.length+' available';
   }
   function drawProjects(){
@@ -31,8 +30,9 @@
    updateSaveState();
   }
   function selectClient(id){if(busy)return;const client=data.clients.find(c=>c.id===id);if(!client)return;selected=id;$('accessClient').value=id;message.hidden=true;$('accessEditorPlaceholder').hidden=true;form.hidden=false;
-   $('accessClientIdentity').innerHTML='<div class="access-identity-person">'+avatar(client)+'<div><h2>'+escape(client.full_name||'Client account')+'</h2><p>'+escape(client.email)+'</p><span class="access-account-status"><i class="access-status-dot'+(client.status==='ACTIVE'?' is-active':'')+'"></i>'+status(client)+' account</span></div></div><a class="btn btn-outline btn-sm" href="'+escape(accountUrl(client))+'">'+icon('settings')+'Manage account</a>';
+   $('accessClientIdentity').innerHTML='<div class="access-identity-person">'+avatar(client)+'<div><h2>'+escape(client.full_name||'Client account')+'</h2><p>'+escape(client.email)+'</p><span class="access-account-status"><i class="access-status-dot'+(client.status==='ACTIVE'?' is-active':'')+'"></i>'+status(client)+' account</span></div></div><button type="button" class="btn btn-outline btn-sm" id="accessManageAccount">'+icon('settings')+'Manage account</button>';
    $('accessProjectSearch').value='';drawDirectory();drawProjects();bindPhotos($('accessClientIdentity'));
+   $('accessManageAccount').onclick=()=>window.ACEOpenAccountManager(client,{contextNode:form,trigger:$('accessManageAccount'),onSaved:async()=>{await load(true);if(form.isConnected&&!document.querySelector('.modal.active'))$('accessManageAccount')?.focus({preventScroll:true});}});
   }
   directory.addEventListener('click',event=>{const row=event.target.closest('[data-client-id]');if(row){selectClient(row.dataset.clientId);if(matchMedia('(max-width:760px)').matches)requestAnimationFrame(()=>form.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}));}});
   $('accessClientSearch').addEventListener('input',()=>{page=1;drawDirectory();});document.querySelectorAll('[data-client-filter]').forEach(button=>button.addEventListener('click',()=>{filter=button.dataset.clientFilter;page=1;drawFilter();drawDirectory();}));
@@ -44,7 +44,7 @@
    catch(error){message.textContent=error.message||'Could not save access. Your changes are kept so you can retry.';message.hidden=false;toast('Could not save client access.','error');}
    finally{busy=false;if(form.isConnected){drawProjects();drawDirectory();}}
   });
-  async function load(){try{data=await window.ACEAuth.request('/v1/admin/client-access');if(!form.isConnected)return;drawDirectory();if(data.clients.length){const requested=new URLSearchParams(location.search).get('client');selectClient(data.clients.some(c=>c.id===requested)?requested:data.clients[0].id);}else{$('accessEditorPlaceholder').hidden=true;$('accessPageError').hidden=false;$('accessPageError').innerHTML=icon('users')+'<strong>Client attendance access</strong><p>Invite a client to start sharing project hours and activities.</p>';}}catch(error){if(!form.isConnected)return;directory.setAttribute('aria-busy','false');directory.innerHTML='<div class="access-directory-empty"><strong>Clients could not be loaded</strong><p>Please try again.</p><button type="button" id="accessRetry" class="btn btn-outline btn-sm">Try again</button></div>';$('accessEditorPlaceholder').hidden=true;$('accessRetry').onclick=()=>{directory.setAttribute('aria-busy','true');void load();};}}
+  async function load(preserve=false){const previousId=selected,projectQuery=$('accessProjectSearch').value;try{data=await window.ACEAuth.request('/v1/admin/client-access');if(!form.isConnected)return;drawDirectory();if(data.clients.length){const requested=preserve?previousId:new URLSearchParams(location.search).get('client');$('accessPageError').hidden=true;selectClient(data.clients.some(c=>c.id===requested)?requested:data.clients[0].id);if(preserve){$('accessProjectSearch').value=projectQuery;drawProjects();}}else{selected='';form.hidden=true;$('accessEditorPlaceholder').hidden=true;$('accessPageError').hidden=false;$('accessPageError').innerHTML=icon('users')+'<strong>Client attendance access</strong><p>Invite a client to start sharing project hours and activities.</p>';}}catch(error){if(!form.isConnected)return;if(preserve){toast('Account updated. Client access could not refresh; reopen this page to see the latest details.','warning');return;}directory.setAttribute('aria-busy','false');directory.innerHTML='<div class="access-directory-empty"><strong>Clients could not be loaded</strong><p>Please try again.</p><button type="button" id="accessRetry" class="btn btn-outline btn-sm">Try again</button></div>';$('accessEditorPlaceholder').hidden=true;$('accessRetry').onclick=()=>{directory.setAttribute('aria-busy','true');void load();};}}
   await load();
  };
  document.addEventListener('DOMContentLoaded',()=>void window.mountClientAccess());

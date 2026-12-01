@@ -3603,6 +3603,7 @@ function initializeHomePreview() {
 
 function closeModal(modalId) {
     const modal = document.getElementById(modalId);
+    if (modal?.dataset.accountSaving === 'true') return;
     if (modal) {
         modal.classList.remove('active');
         modal.setAttribute('aria-hidden', 'true');

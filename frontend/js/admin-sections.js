@@ -292,15 +292,20 @@ function editEntryTime(record, onSaved = null) {
   openModal(node.id);
 }
 
-function modal(view, primary, record) {
+function ensureAdminActionModal() {
   let node = document.getElementById('adminActionModal');
   if (!node) {
-    node = document.createElement('div'); node.id = 'adminActionModal'; node.className = 'modal'; node.setAttribute('role', 'dialog'); node.setAttribute('aria-modal', 'true');
-    node.innerHTML = '<div class="modal-content"><div class="modal-header"><h3 class="modal-title"></h3><button class="modal-close" type="button" aria-label="Close">' + icon('x') + '</button></div><div class="modal-body"></div></div>';
+    node = document.createElement('div'); node.id = 'adminActionModal'; node.className = 'modal'; node.setAttribute('role', 'dialog'); node.setAttribute('aria-modal', 'true'); node.setAttribute('aria-labelledby', 'adminActionModalTitle');
+    node.innerHTML = '<div class="modal-content"><div class="modal-header"><h3 class="modal-title" id="adminActionModalTitle"></h3><button class="modal-close" type="button" aria-label="Close">' + icon('x') + '</button></div><div class="modal-body"></div></div>';
     document.body.appendChild(node); node.querySelector('.modal-close').addEventListener('click', () => closeModal('adminActionModal'));
     node.addEventListener('click', event => { if (event.target === node) closeModal('adminActionModal'); });
+    node.addEventListener('keydown', event => {if(event.key!=='Tab'||!node.classList.contains('account-manager-modal'))return;const controls=[...node.querySelectorAll('a[href],button,input,select,textarea,[tabindex]')].filter(el=>el.tabIndex>=0&&!el.disabled&&!el.closest('[inert]')&&el.getClientRects().length);const first=controls[0],last=controls.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus();}});
   }
-  const key = document.body.dataset.adminView;
+  return node;
+}
+function modal(view, primary, record, options = {}) {
+  const node = ensureAdminActionModal(); delete node.dataset.accountLoading;
+  const key = options.viewKey || document.body.dataset.adminView;
   const label = record?.cells.at(-1) || view.action;
   const edit = !primary && ['departments', 'projects'].includes(key);
   const remark = !primary && key === 'entries';
@@ -314,7 +319,8 @@ function modal(view, primary, record) {
         : (primary || edit) && key === 'departments' ? [['Department name', 'text', 'e.g. Client Services'], ['Description', 'textarea', 'What does this department handle?'], ...(edit ? [['Add employee (optional)', 'user-search', 'Search by employee name or email'], ['Schedule for selected employees (optional)', 'select', '']] : [])]
         : primary && key === 'projects' ? [['Project name', 'text', 'e.g. Customer Portal'], ['Description', 'textarea', 'Describe the project scope']]
           : manage ? [['Role', 'select', 'USER'], ['Department', 'select', ''], ['Project assignment', 'select', ''], ['Schedule assignment', 'select', '']] : review ? [['Approval', 'select', 'ACTIVE']] : [];
-  node.querySelector('.modal-title').textContent = primary ? view.action : label + ' ' + view.title.toLowerCase();
+  node.classList.toggle('account-manager-modal', manage);
+  node.querySelector('.modal-title').textContent = manage ? 'Manage account' : primary ? view.action : label + ' ' + view.title.toLowerCase();
   const summary = record ? '<div class="detail-summary"><strong>' + esc(record.cells[0]) + '</strong><p>' + record.cells.slice(1, -1).map(esc).join(' · ') + '</p></div>' : '';
   if (!fields.length) {
     node.querySelector('.modal-body').innerHTML = summary + (remove ? '<p class="modal-description">Archiving immediately blocks access while preserving time records and audit history.</p><div class="form-actions"><button class="btn btn-danger admin-remove-user" type="button">' + icon('folder') + 'Archive user</button><button class="btn btn-outline admin-modal-cancel" type="button">' + icon('x') + 'Cancel</button></div>' : cancelInvitation ? '<p class="modal-description">Cancelling removes this pending authorization. You can invite this email again whenever you need to.</p><div class="form-actions"><button class="btn btn-danger admin-cancel-invitation" type="button">' + icon('x') + 'Cancel invitation</button><button class="btn btn-outline admin-modal-cancel" type="button">' + icon('check') + 'Done</button></div>' : '<div class="form-actions"><button class="btn btn-primary admin-modal-cancel" type="button">' + icon('check') + 'Done</button></div>');
@@ -351,23 +357,41 @@ function modal(view, primary, record) {
     });
     openModal('adminActionModal'); return;
   }
-  const buttonLabel = remark ? 'Add remark' : review ? 'Save decision' : manage ? 'Save role' : primary ? view.action : 'Save changes';
+  const buttonLabel = remark ? 'Add remark' : review ? 'Save decision' : manage ? 'Save changes' : primary ? view.action : 'Save changes';
   node.querySelector('.modal-body').innerHTML = summary + '<form id="adminActionForm">' + fields.map((field, index) => formField(field[0], field[1], field[2], edit ? record.cells[index] : manage ? (index === 0 ? record.cells[2] : index === 1 ? record.cells[4] : '') : '', index)).join('') + '<div class="form-actions"><button class="btn btn-primary" type="submit">' + icon('check') + buttonLabel + '</button>' + (manage ? '<button class="btn btn-danger admin-remove-user" type="button">' + icon('folder') + 'Archive user</button>' : '') + (deleteRecord ? '<button class="btn btn-danger admin-delete-record" type="button">' + icon('trash') + 'Delete</button>' : '') + '<button class="btn btn-outline admin-modal-cancel" type="button">' + icon('x') + 'Cancel</button></div></form>';
+  const refreshAccountContext = async () => { try { if (options.onSaved) await options.onSaved(); else { await renderAdminSection(); if(!document.querySelector('.modal.active')) (document.getElementById('tutorialUserActions')||document.getElementById('sectionSearch'))?.focus({preventScroll:true}); } } catch { showToast('Changes saved. Refresh the list to see the latest account details.', 'warning'); } };
+  if (manage) {
+    const roleSelect = node.querySelector('#adminField0');
+    let photo='';try{const url=new URL(record.avatarUrl);if(['https:','http:'].includes(url.protocol))photo=url.href;}catch{}
+    const identity='<div class="account-manager-identity"><span class="account-manager-avatar">'+esc(record.cells[0].trim().slice(0,1).toUpperCase())+(photo?'<img src="'+esc(photo)+'" alt="">':'')+'</span><div><strong>'+esc(record.cells[0])+'</strong><span>'+esc(record.cells[1])+'</span></div><span class="account-manager-status">'+esc(record.cells[5])+'</span></div>';
+    const accountForm=node.querySelector('#adminActionForm'),groups=[...accountForm.querySelectorAll('.form-group')],footer=accountForm.querySelector('.form-actions');
+    const scroll=document.createElement('div');scroll.className='account-manager-scroll';scroll.innerHTML=identity+'<section class="account-manager-section"><div class="account-section-heading">'+icon('user-pen')+'<h4>Account</h4></div><div class="account-manager-grid" id="accountCoreFields"></div></section><section class="account-manager-section" id="accountEmployeeFields"><div class="account-section-heading">'+icon('briefcase')+'<h4>Employee assignments</h4></div><div class="account-manager-grid" id="accountAssignmentFields"></div></section>';
+    accountForm.querySelectorAll('.detail-summary').forEach(item=>item.remove());node.querySelector('.modal-body>.detail-summary')?.remove();accountForm.prepend(scroll);scroll.querySelector('#accountCoreFields').append(...groups.slice(0,2));scroll.querySelector('#accountAssignmentFields').append(...groups.slice(2));
+    footer.classList.add('account-manager-footer');const archive=footer.querySelector('.admin-remove-user'),cancel=footer.querySelector('.admin-modal-cancel'),submit=footer.querySelector('[type=submit]');archive.classList.remove('btn-danger');archive.classList.add('btn-outline','account-manager-archive');archive.innerHTML=icon('archive')+'Archive account';footer.append(archive,cancel,submit);
+    const updateAccountRole=()=>{const employee=roleSelect.value==='USER';scroll.querySelector('#accountEmployeeFields').hidden=!employee;const current=scroll.querySelector('.project-assignment-current');if(current)current.hidden=!employee;};roleSelect.addEventListener('change',updateAccountRole);updateAccountRole();
+    scroll.querySelector('.account-manager-avatar img')?.addEventListener('error',event=>event.target.remove(),{once:true});
+  }
+
   if (manage) {
     const assignedProjects = (typeof AppState === 'undefined' ? [] : AppState.userProjects || [])
       .filter(assignment => String(assignment.UserId) === String(record.id))
       .map(assignment => (AppState.projects || []).find(project => String(project.ProjectId) === String(assignment.ProjectId)))
       .filter(Boolean);
     const form = node.querySelector('#adminActionForm');
-    const managed=document.createElement('section');managed.className='managed-projects-summary';managed.innerHTML='<h4>Managed projects &amp; campaigns</h4><p class="form-help">Loading manager access…</p>';form.appendChild(managed);liveRequest('/v1/admin/users/'+record.id+'/managed-projects').then(rows=>{managed.innerHTML='<h4>Managed projects &amp; campaigns</h4>'+(rows.length?rows.map(r=>'<div><strong>'+esc(r.projects?.name||'Project')+'</strong><span>'+esc(r.access_level==='VIEW_PLAN'?'View & plan':'View only')+'</span></div>').join(''):'<p class="form-help">No manager access assigned.</p>');}).catch(()=>{managed.innerHTML='<h4>Managed projects &amp; campaigns</h4><p class="form-help">Manager access unavailable.</p>';});
-    form.insertAdjacentHTML('beforeend', '<div class="form-group project-assignment-current"><label class="form-label">Current project assignments</label><div class="project-assignment-list">' + (assignedProjects.length ? assignedProjects.map(project => '<button class="btn btn-sm btn-outline admin-unassign-project" type="button" data-project-id="' + esc(project.ProjectId) + '">' + esc(project.ProjectName) + ' ×</button>').join(' ') : '<span class="form-help">No projects assigned.</span>') + '</div></div>');
+    const scroll=form.querySelector('.account-manager-scroll')||form,managed=document.createElement('section');managed.className='managed-projects-summary account-manager-section';scroll.appendChild(managed);
+    let managerRows=null,managerFailed=false;
+    const drawManaged=()=>{const client=node.querySelector('#adminField0').value==='CLIENT';managed.hidden=!client&&managerRows?.length===0&&!managerFailed;managed.innerHTML='<div class="account-section-heading">'+icon('shield')+'<h4>'+(client?'Shared projects':'Managed projects')+'</h4>'+(managerRows?'<span class="account-section-count">'+managerRows.length+'</span>':'')+'</div>'+(managerFailed?'<div class="account-section-empty">Project access could not be loaded. <button type="button" class="account-inline-button" id="retryManagedProjects">Try again</button></div>':managerRows===null?'<div class="account-project-loading" aria-hidden="true"><span class="skeleton data-loading-line"></span><span class="skeleton data-loading-line"></span></div>':managerRows.length?'<div class="account-access-list">'+managerRows.map(row=>'<div class="account-access-row"><span class="account-project-icon">'+icon(row.projects?.type==='CAMPAIGN'?'users':'folder')+'</span><div><strong>'+esc(row.projects?.name||'Project')+'</strong><small>'+esc(row.projects?.type==='CAMPAIGN'?'Campaign':'Project')+'</small></div><span class="account-access-badge'+(row.access_level==='VIEW_PLAN'?' is-planner':'')+'">'+icon(row.access_level==='VIEW_PLAN'?'calendar-days':'eye')+esc(row.access_level==='VIEW_PLAN'?'View & plan':'View only')+'</span></div>').join('')+'</div>':'<p class="account-section-empty">No shared projects.</p>');managed.querySelector('#retryManagedProjects')?.addEventListener('click',loadManaged);};
+    const loadManaged=()=>{managerFailed=false;managerRows=null;drawManaged();return liveRequest('/v1/admin/users/'+record.id+'/managed-projects').then(rows=>{if(!managed.isConnected)return;managerRows=rows;drawManaged();}).catch(()=>{if(!managed.isConnected)return;managerFailed=true;drawManaged();});};void loadManaged();node.querySelector('#adminField0').addEventListener('change',drawManaged);
+    const current=document.createElement('section');current.className='account-manager-section project-assignment-current';current.hidden=node.querySelector('#adminField0').value!=='USER';current.innerHTML='<div class="account-section-heading">'+icon('folder')+'<h4>Assigned projects</h4></div><div class="project-assignment-list">'+(assignedProjects.length?assignedProjects.map(project=>'<div class="account-assignment-row"><span class="account-project-icon">'+icon('folder')+'</span><strong>'+esc(project.ProjectName)+'</strong><button class="account-remove-project admin-unassign-project" type="button" data-project-id="'+esc(project.ProjectId)+'" aria-label="Remove '+esc(project.ProjectName)+' assignment">'+icon('x')+'Remove</button></div>').join(''):'<p class="account-section-empty">No projects assigned.</p>')+'</div>';scroll.insertBefore(current,managed);
     form.querySelectorAll('.admin-unassign-project').forEach(button => button.addEventListener('click', async () => {
       if (button.disabled) return;
       button.disabled = true;
       try {
         await liveRequest('/v1/users/' + record.id + '/projects/' + button.dataset.projectId, { method: 'DELETE' });
-        button.remove();
-        if (!form.querySelector('.admin-unassign-project')) form.querySelector('.project-assignment-list').innerHTML = '<span class="form-help">No projects assigned.</span>';
+        const row=button.closest('.account-assignment-row');if(row)row.remove();else button.remove();
+        if (!form.querySelector('.admin-unassign-project')) form.querySelector('.project-assignment-list').innerHTML = '<p class="account-section-empty">No projects assigned.</p>';
+        if (typeof AppState !== 'undefined') AppState.userProjects = (AppState.userProjects||[]).filter(a=>!(String(a.UserId)===String(record.id)&&String(a.ProjectId)===String(button.dataset.projectId)));
+        await refreshAccountContext();
         showToast('Project assignment removed.', 'success');
       } catch (error) {
         button.disabled = false;
@@ -412,7 +436,8 @@ function modal(view, primary, record) {
   }
   node.querySelector('.admin-modal-cancel').addEventListener('click', () => closeModal('adminActionModal'));
   node.querySelector('.admin-remove-user')?.addEventListener('click', async () => {
-    try { await liveRequest('/v1/users/' + record.id + '/remove', { method: 'PATCH' }); closeModal('adminActionModal'); showToast('User moved to Archived users.', 'success'); window.setTimeout(() => window.location.reload(), 350); }
+    if(manage&&!await window.ACEUI.confirm({title:'Archive account?',message:'This blocks sign-in for '+record.cells[0]+'. Their attendance history is kept.',confirmLabel:'Archive account',danger:true}))return;
+    try { await liveRequest('/v1/users/' + record.id + '/remove', { method: 'PATCH' }); closeModal('adminActionModal'); showToast('User moved to Archived users.', 'success'); if(manage)await refreshAccountContext();else window.setTimeout(() => window.location.reload(), 350); }
     catch (error) { showToast(error.message || 'Could not archive user.', 'error'); }
   });
   node.querySelector('.admin-delete-record')?.addEventListener('click', async () => {
@@ -430,6 +455,8 @@ function modal(view, primary, record) {
     // second click look like the first invitation had failed.
     if (submitButton?.disabled) return;
     const originalSubmitLabel = submitButton?.innerHTML;
+    const managedValues = manage ? { role: form.querySelector('#adminField0').value, departmentId: form.querySelector('#adminField1').value || null, projectId: form.querySelector('#adminField2').value, scheduleId: form.querySelector('#adminField3').value } : null;
+    if (manage) { node.dataset.accountSaving = 'true'; form.inert = true; }
     if (submitButton) {
       submitButton.disabled = true;
       submitButton.setAttribute('aria-busy', 'true');
@@ -455,14 +482,15 @@ function modal(view, primary, record) {
       }
       else if (remark) await liveRequest('/v1/time-entries/' + record.id + '/remarks', { method: 'POST', body: JSON.stringify({ remark: first }) });
       else if (manage) {
-        await liveRequest('/v1/users/' + record.id + '/role', { method: 'PATCH', body: JSON.stringify({ role: first }) });
-        await liveRequest('/v1/users/' + record.id + '/department', { method: 'PATCH', body: JSON.stringify({ departmentId: document.getElementById('adminField1').value || null }) });
-        const projectId = document.getElementById('adminField2').value;
+        await liveRequest('/v1/users/' + record.id + '/role', { method: 'PATCH', body: JSON.stringify({ role: managedValues.role }) });
+        await liveRequest('/v1/users/' + record.id + '/department', { method: 'PATCH', body: JSON.stringify({ departmentId: managedValues.departmentId }) });
+        const projectId = managedValues.projectId;
         if (projectId && first === 'USER') await liveRequest('/v1/users/' + record.id + '/projects/' + projectId, { method: 'PUT' });
-        const scheduleId = document.getElementById('adminField3').value;
+        const scheduleId = managedValues.scheduleId;
         if (scheduleId && first === 'USER') await liveRequest('/v1/users/' + record.id + '/schedule', { method: 'PUT', body: JSON.stringify({ scheduleId: scheduleId === '__REMOVE__' ? null : scheduleId }) });
       }
       else if (review) await liveRequest('/v1/users/' + record.id + '/approval', { method: 'PATCH', body: JSON.stringify({ status: first }) });
+      if (manage) { delete node.dataset.accountSaving; form.inert = false; }
       closeModal('adminActionModal');
       if (invitation) {
         const message = invitation.email_sent
@@ -473,11 +501,14 @@ function modal(view, primary, record) {
         // Keep the confirmation visible and update the records without a page
         // reload, so the newly added invitation is immediately verifiable.
         renderAdminSection().catch(error => console.error('Could not refresh invitations after creation.', error));
+      } else if (manage) {
+        showToast('Account updated.', 'success'); await refreshAccountContext();
       } else {
         showToast('Saved to the live database.', 'success');
         window.setTimeout(() => window.location.reload(), 350);
       }
     } catch (error) {
+      if (manage) { delete node.dataset.accountSaving; form.inert = false; }
       showToast(error.message || 'Could not save changes.', 'error');
       if (submitButton) {
         submitButton.disabled = false;
@@ -1127,3 +1158,24 @@ async function mountUsersDirectory(){
  $('usersPrevious').onclick=()=>{if(state.page<=1)return;state.page--;persist();void reload();};$('usersNext').onclick=()=>{if(state.page>=Math.ceil(view.total/state.size))return;state.page++;persist();void reload();};$('usersPageSize').onchange=()=>{state.size=Number($('usersPageSize').value);state.page=1;persist();void reload();};$('sectionAction').onclick=()=>invite();
  root._directory={reload};await reload();
 }
+
+let accountManagerRequestVersion=0;
+window.ACEOpenAccountManager = async (account, options = {}) => {
+ let renderingAccount=false;const trigger=options.trigger||document.activeElement,current=++accountManagerRequestVersion,node=ensureAdminActionModal();node.classList.add('account-manager-modal');node.dataset.accountLoading=String(current);node.querySelector('.modal-title').textContent='Manage account';
+ node.querySelector('.modal-body').innerHTML='<div class="account-manager-loading"><div class="account-manager-loading-identity"><strong>'+esc(account.full_name||account.cells?.[0]||'Account')+'</strong><span>'+esc(account.email||account.cells?.[1]||'')+'</span></div><div class="account-manager-grid" aria-hidden="true">'+Array.from({length:4},()=>'<span class="skeleton data-loading-line"></span>').join('')+'</div><div class="account-manager-loading-footer"><button class="btn btn-outline" type="button" id="cancelAccountLoad">Cancel</button></div></div>';node.querySelector('#cancelAccountLoad').onclick=()=>closeModal(node.id);openModal(node.id);node._trigger=trigger;
+ try {
+  const email=account.email||account.cells?.[1];if(!account.id||!email)throw Error('Choose a valid account.');
+  const query=new URLSearchParams({page:'1',pageSize:'25',q:email});if(account.status==='DENIED'||account.cells?.[5]==='Denied')query.set('removed','true');
+  const [response,departments,projects,assignments]=await Promise.all([liveRequest('/v1/users?'+query),liveRequest('/v1/departments'),liveRequest('/v1/projects'),liveRequest('/v1/user-projects')]);
+  if(current!==accountManagerRequestVersion||node.dataset.accountLoading!==String(current)||!node.classList.contains('active')||options.contextNode&&!options.contextNode.isConnected)return;
+  const person=(response.items||response).find(profile=>String(profile.id)===String(account.id));if(!person)throw Error('This account is no longer available. Refresh the client list.');
+  if(person.is_head_admin&&!AppState.currentUser?.IsHeadAdmin)throw Error('Only the head administrator can manage this account.');
+  AppState.departments=departments.map(departmentRecord);AppState.projects=projects.map(projectRecord);AppState.userProjects=assignments.map(a=>({UserId:a.user_id,ProjectId:a.project_id,AssignedAt:a.assigned_at,IsActive:true}));
+  const role=person.role==='CLIENT'?'Client':person.role==='ADMIN'?'Admin':'Employee',department=person.departments?.name||departments.find(d=>d.id===person.department_id)?.name||'—';
+  const record={id:person.id,email:person.email,avatarUrl:person.profile_picture_url||'',isHeadAdmin:!!person.is_head_admin,cells:[person.full_name||person.email,person.email,role,'—',department,person.status[0]+person.status.slice(1).toLowerCase(),person.status==='PENDING'?'Review':'Manage']};
+  renderingAccount=true;modal(ADMIN_SECTION_CONFIG.users,false,record,{viewKey:'users',onSaved:options.onSaved});node._trigger=trigger;renderingAccount=false;
+ } catch(error) {
+  if(current!==accountManagerRequestVersion||(!renderingAccount&&node.dataset.accountLoading!==String(current))||!node.classList.contains('active')||options.contextNode&&!options.contextNode.isConnected)return;
+  node.querySelector('.modal-body').innerHTML='<div class="account-manager-loading"><div class="account-section-empty"><strong>Account could not be opened</strong><p>'+esc(error.message||'Please try again.')+'</p></div><div class="account-manager-loading-footer"><button type="button" class="btn btn-outline" id="closeAccountLoad">Close</button><button type="button" class="btn btn-primary" id="retryAccountLoad">Try again</button></div></div>';node.querySelector('#closeAccountLoad').onclick=()=>closeModal(node.id);node.querySelector('#retryAccountLoad').onclick=()=>window.ACEOpenAccountManager(account,options);
+ }
+};
