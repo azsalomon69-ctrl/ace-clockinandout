@@ -949,3 +949,211 @@ window.addEventListener('ace:verified-profile-ready', () => {
   if (document.body.dataset.adminView === 'inquiries') void renderAdminSection();
 });
 document.addEventListener('DOMContentLoaded', renderAdminSection);
+
+// Reuse the shared calendar and time controls wherever admin corrections open.
+if (!window.ACETimeControls) {
+// Shared time picker. Original input types, form names, ISO values and validation stay authoritative.
+(() => {
+    const controls = new Map();
+    let active = null, popup, serial = 0;
+    const pad = value => String(value).padStart(2, '0');
+    const format = value => {
+        if (!value) return 'Select time';
+        const [hour, minute] = value.split(':').map(Number);
+        return `${pad(hour % 12 || 12)}:${pad(minute)} ${hour < 12 ? 'AM' : 'PM'}`;
+    };
+    const labelFor = input => (input.labels?.[0]?.textContent || input.closest('.form-group')?.querySelector('label')?.textContent || input.name || 'Time').trim();
+    const clockIcon = '<img src="assets/icons/clock.svg" width="16" height="16" alt="">';
+    function refresh(control) {
+        const {input, trigger, date} = control;
+        const value = input.value;
+        control.time = value ? value.split('T').pop() : '';
+        if (date) {
+            date.value = value ? value.split('T')[0] : '';
+            date.min = input.min.split('T')[0]; date.max = input.max.split('T')[0];
+            date.disabled = input.disabled || input.readOnly;
+            date.required = input.required;
+            control.calendar?.refresh();
+            if(date.nextElementSibling?.classList.contains('client-date-trigger')) date.nextElementSibling.disabled = input.disabled || input.readOnly;
+        }
+        trigger.firstElementChild.textContent = format(control.time);
+        trigger.setAttribute('aria-label', control.label + ': ' + format(control.time));
+        trigger.disabled = input.disabled || input.readOnly;
+    }
+    function close(restoreFocus = false) {
+        if (!popup) return;
+        if (popup.isConnected && popup.matches(':popover-open')) popup.hidePopover();
+        if (active) { active.trigger.setAttribute('aria-expanded', 'false'); if (restoreFocus) active.trigger.focus(); }
+    }
+    function position() {
+        if (!active || !popup.matches(':popover-open')) return;
+        const rect = active.trigger.getBoundingClientRect();
+        const width = Math.min(292, innerWidth - 24);
+        popup.style.width = width + 'px';
+        popup.style.maxHeight = Math.max(120, innerHeight - 24) + 'px';
+        const height = Math.min(popup.scrollHeight, innerHeight - 24);
+        popup.style.left = Math.max(12, Math.min(rect.left, innerWidth - width - 12)) + 'px';
+        popup.style.top = (rect.bottom + height + 8 <= innerHeight - 12 ? rect.bottom + 8 : Math.max(12, rect.top - height - 8)) + 'px';
+    }
+    function setupPopup() {
+        if (popup) return;
+        popup = document.createElement('div');
+        popup.id = 'aceTimePicker'; popup.className = 'ace-time-picker';
+        popup.setAttribute('popover', 'auto'); popup.setAttribute('role', 'dialog');
+        popup.setAttribute('aria-label', 'Choose time');
+        popup.innerHTML = '<header><div><small data-time-label></small><strong data-time-preview></strong></div><button type="button" class="ace-time-close" aria-label="Close time picker"><img src="assets/icons/x.svg" width="16" height="16" alt=""></button></header><div class="ace-time-fields"><label>Hour<input type="number" inputmode="numeric" min="1" max="12" step="1" data-time-hour aria-label="Hour"></label><span aria-hidden="true">:</span><label>Minute<input type="number" inputmode="numeric" min="0" max="59" step="1" data-time-minute aria-label="Minute"></label><div class="ace-time-period" role="group" aria-label="AM or PM"><button type="button" data-time-period="AM">AM</button><button type="button" data-time-period="PM">PM</button></div></div><div class="ace-time-quick" role="group" aria-label="Quick minute selection"><span>Minutes</span><button type="button" data-time-quick="0">:00</button><button type="button" data-time-quick="15">:15</button><button type="button" data-time-quick="30">:30</button><button type="button" data-time-quick="45">:45</button></div><p class="ace-time-error" role="alert" hidden></p><footer><button type="button" data-time-clear>Clear</button><button type="button" data-time-apply>Done</button></footer>';
+        popup.querySelector('.ace-time-close').onclick = () => close(true);
+        popup.querySelector('[data-time-clear]').onclick = () => {
+            if (!active || active.input.required) return;
+            active.input.value = ''; refresh(active); emit(active.input); close(true);
+        };
+        popup.querySelector('[data-time-apply]').onclick = apply;
+        popup.addEventListener('click', event => {
+            const period = event.target.closest('[data-time-period]');
+            if (period) popup.dataset.period = period.dataset.timePeriod;
+            const minute = event.target.closest('[data-time-quick]');
+            if (minute) popup.querySelector('[data-time-minute]').value = pad(minute.dataset.timeQuick);
+            if (period || minute) preview();
+        });
+        popup.addEventListener('input', preview);
+        popup.addEventListener('keydown', event => {
+            if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); close(true); }
+            if (event.key === 'Enter') { event.preventDefault(); apply(); }
+        });
+        popup.addEventListener('toggle', () => { if (active) active.trigger.setAttribute('aria-expanded', String(popup.matches(':popover-open'))); });
+    }
+    function selectedTime() {
+        const hour = Number(popup.querySelector('[data-time-hour]').value);
+        const minute = Number(popup.querySelector('[data-time-minute]').value);
+        if (!Number.isInteger(hour) || hour < 1 || hour > 12 || !Number.isInteger(minute) || minute < 0 || minute > 59 || popup.querySelector('[data-time-minute]').value === '') return null;
+        return pad(hour % 12 + (popup.dataset.period === 'PM' ? 12 : 0)) + ':' + pad(minute);
+    }
+    function preview() {
+        const value = selectedTime();
+        popup.querySelector('[data-time-preview]').textContent = value ? format(value) : 'Choose time';
+        popup.querySelectorAll('[data-time-period]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.timePeriod === popup.dataset.period)));
+        popup.querySelectorAll('[data-time-quick]').forEach(button => button.setAttribute('aria-pressed', String(Number(button.dataset.timeQuick) === Number(popup.querySelector('[data-time-minute]').value))));
+        popup.querySelector('.ace-time-error').hidden = true;
+    }
+    function emit(input) { input.dispatchEvent(new Event('input', {bubbles:true})); input.dispatchEvent(new Event('change', {bubbles:true})); }
+    function apply() {
+        if (!active?.input.isConnected) return close();
+        const value = selectedTime(), error = popup.querySelector('.ace-time-error');
+        const fail = message => { error.textContent = message; error.hidden = false; position(); };
+        if (!value) return fail('Enter an hour from 1 to 12 and minutes from 00 to 59.');
+        if (active.date && !active.date.value) return fail('Choose a date before setting the time.');
+        const previous = active.input.value;
+        active.input.value = active.date ? active.date.value + 'T' + value : value;
+        if (!active.input.validity.valid) {
+            const message = active.input.validationMessage;
+            active.input.value = previous;
+            return fail(message || 'Choose a time within the allowed range.');
+        }
+        refresh(active); emit(active.input); close(true);
+    }
+    function open(control) {
+        setupPopup(); close(); active = control; refresh(control);
+        const host = control.input.closest('dialog') || document.body;
+        host.appendChild(popup);
+        const value = control.time || '09:00', [hour, minute] = value.split(':').map(Number);
+        popup.querySelector('[data-time-label]').textContent = control.label;
+        popup.querySelector('[data-time-hour]').value = pad(hour % 12 || 12);
+        popup.querySelector('[data-time-minute]').value = pad(minute);
+        popup.dataset.period = hour < 12 ? 'AM' : 'PM';
+        popup.querySelector('[data-time-clear]').hidden = control.input.required;
+        preview(); popup.showPopover(); control.trigger.setAttribute('aria-expanded', 'true'); position();
+        const field = popup.querySelector('[data-time-hour]'); field.focus(); field.select();
+    }
+    function mount(input) {
+        if (controls.has(input)) return;
+        const control = {input, label:labelFor(input)};
+        const trigger = document.createElement('button');
+        trigger.type = 'button'; trigger.className = 'ace-time-trigger';
+        trigger.innerHTML = '<span></span>' + clockIcon;
+        trigger.setAttribute('aria-haspopup', 'dialog'); trigger.setAttribute('aria-controls', 'aceTimePicker'); trigger.setAttribute('aria-expanded', 'false');
+        control.trigger = trigger;
+        input.classList.add('ace-time-native'); input.tabIndex = -1; input.setAttribute('aria-hidden','true');
+        if (input.type === 'datetime-local') {
+            const group = document.createElement('div'); group.className = 'ace-datetime-control';
+            const date = document.createElement('input'); date.type = 'date'; date.className = 'form-input';
+            date.id = 'aceTimeDate-' + ++serial; date.dataset.calendarLabel = control.label + ' date';
+            date.setAttribute('aria-label', control.label + ' date');
+            control.date = date; group.append(date, trigger); input.after(group);
+            date.addEventListener('invalid', event => {event.preventDefault();(date.nextElementSibling?.classList.contains('client-date-trigger')?date.nextElementSibling:date).focus();});
+            date.addEventListener('change', () => {
+                const time = control.time || '09:00';
+                input.value = date.value ? date.value + 'T' + time : '';
+                refresh(control); emit(input);
+            });
+        } else input.after(trigger);
+        controls.set(input, control); refresh(control);
+        trigger.onclick = () => active === control && popup?.matches(':popover-open') ? close(true) : open(control);
+        input.addEventListener('change', () => refresh(control));
+        input.addEventListener('focus', () => (control.date?.nextElementSibling?.classList.contains('client-date-trigger') ? control.date.nextElementSibling : trigger).focus());
+        input.addEventListener('invalid', event => { event.preventDefault(); if (control.date && !control.date.value) { (control.date.nextElementSibling?.classList.contains('client-date-trigger') ? control.date.nextElementSibling : control.date).focus(); } else open(control); });
+    }
+    function init(root = document) {
+        root.querySelectorAll?.('input[type="time"],input[type="datetime-local"]').forEach(mount);
+        for (const [input, control] of controls) {
+            if (!input.isConnected) { if (active === control) { close(); active = null; popup?.remove(); } controls.delete(input); continue; }
+            if (control.date && !control.calendar && window.ACECalendar) control.calendar = window.ACECalendar.mount(control.date);
+        }
+    }
+    function boot() {
+        init();
+        new MutationObserver(records => {
+            for (const record of records) {
+                if (record.type === 'attributes' && controls.has(record.target)) refresh(controls.get(record.target));
+                for (const node of record.addedNodes) if (node instanceof Element) { if (node.matches('input[type="time"],input[type="datetime-local"]')) mount(node); init(node); }
+            }
+            for (const [input, control] of controls) if (!input.isConnected) { if (active === control) { close(); active = null; popup?.remove(); } controls.delete(input); }
+        }).observe(document.body, {subtree:true,childList:true,attributes:true,attributeFilter:['disabled','readonly','min','max','required','value']});
+        document.addEventListener('reset', () => setTimeout(() => controls.forEach(refresh), 0), true);
+        document.addEventListener('close', event => { if(active && event.target.contains?.(active.input)) close(); }, true);
+        window.addEventListener('resize', position);
+        document.addEventListener('scroll', event => { if (!popup?.contains(event.target)) position(); }, true);
+    }
+    window.ACETimeControls = {init, close, format};
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, {once:true}); else boot();
+})();
+
+
+}
+if (!window.ACECalendar) {
+// Shared ACE calendar presentation. Native ISO values and change events remain authoritative.
+(() => {
+ const day=value=>new Date(value+'T00:00:00Z');
+ const iso=value=>value.toISOString().slice(0,10);
+ const today=()=>new Date(Date.now()+8*3600000).toISOString().slice(0,10);
+ const label=value=>value?day(value).toLocaleDateString('en-GB',{timeZone:'UTC',day:'2-digit',month:'short',year:'numeric'}):'Select date';
+ function init(customFields){
+  const fields=customFields||['clientFrom','clientTo'].map(id=>document.getElementById(id));if(fields.some(input=>!input))return;
+  let active=null,month=day(today());const triggers=new Map();
+  const popup=document.createElement('div');popup.id=customFields?(fields[0].id==='memberJoin'?'membershipDateCalendar':'aceCalendar-'+fields[0].id):'clientDateCalendar';popup.className='client-date-calendar';popup.setAttribute('popover','auto');popup.setAttribute('role','dialog');popup.setAttribute('aria-label',customFields?'Choose '+(fields[0].dataset.calendarLabel||'join date'):'Choose attendance date');
+  popup.innerHTML='<header><div><small id="clientCalendarField"></small><strong id="clientCalendarMonth" aria-live="polite"></strong></div><div class="client-calendar-nav"><button type="button" data-calendar-prev aria-label="Previous month">‹</button><button type="button" data-calendar-next aria-label="Next month">›</button></div></header><div class="client-calendar-weekdays" aria-hidden="true"><span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span></div><div class="client-calendar-grid" id="clientCalendarGrid" role="group" aria-label="Days"></div><footer><span>Philippine time</span><button type="button" data-calendar-today>Today</button></footer>';
+  for(const [id,key]of [['clientCalendarField','calendarField'],['clientCalendarMonth','calendarMonth'],['clientCalendarGrid','calendarGrid']]){const el=popup.querySelector('#'+id);el.dataset[key]='';if(customFields)el.id=popup.id+'-'+id;}
+  (fields[0].closest('dialog')||document.body).appendChild(popup);
+  const refresh=()=>fields.forEach(input=>{const button=triggers.get(input);if(button){button.querySelector('span').textContent=label(input.value);button.setAttribute('aria-label',(customFields?(input.dataset.calendarLabel||'Join date')+': ':input.id==='clientFrom'?'From: ':'To: ')+label(input.value));}});
+  const close=()=>popup.hidePopover();
+  const position=()=>{if(!active)return;const rect=triggers.get(active).getBoundingClientRect(),width=Math.min(304,innerWidth-24);popup.style.width=width+'px';popup.style.maxHeight=(innerHeight-24)+'px';const height=Math.min(popup.scrollHeight,innerHeight-24);popup.style.left=Math.max(12,Math.min(rect.left,innerWidth-width-12))+'px';popup.style.top=(rect.bottom+height+8<=innerHeight-12?rect.bottom+8:Math.max(12,rect.top-height-8))+'px';};
+  const render=()=>{
+   popup.querySelector('[data-calendar-field]').textContent=customFields?(active?.dataset.calendarLabel||'Join date'):active?.id==='clientFrom'?'Start date':'End date';popup.querySelector('[data-calendar-month]').textContent=month.toLocaleDateString('en-GB',{timeZone:'UTC',month:'long',year:'numeric'});
+   const grid=popup.querySelector('[data-calendar-grid]');grid.replaceChildren();const first=new Date(Date.UTC(month.getUTCFullYear(),month.getUTCMonth(),1));first.setUTCDate(first.getUTCDate()-first.getUTCDay());
+   for(let n=0;n<42;n++){const date=new Date(first);date.setUTCDate(date.getUTCDate()+n);const value=iso(date),button=document.createElement('button');button.type='button';button.textContent=date.getUTCDate();button.dataset.calendarDate=value;button.className='client-calendar-day';button.tabIndex=value===(active?.value||today())?0:-1;button.setAttribute('aria-label',date.toLocaleDateString('en-GB',{timeZone:'UTC',weekday:'long',day:'numeric',month:'long',year:'numeric'}));if(date.getUTCMonth()!==month.getUTCMonth())button.classList.add('is-outside');if(value===today()){button.classList.add('is-today');button.setAttribute('aria-current','date');}if(value===fields[0].value||value===fields[1]?.value)button.classList.add('is-range-edge');if(value===active?.value){button.classList.add('is-selected');button.setAttribute('aria-pressed','true');}else button.setAttribute('aria-pressed','false');if(fields[0].value&&fields[1]?.value&&value>fields[0].value&&value<fields[1]?.value)button.classList.add('is-in-range');button.disabled=!!((active?.min&&value<active.min)||(active?.max&&value>active.max));grid.appendChild(button);}
+   if(!grid.querySelector('[tabindex="0"]')){const firstDay=grid.querySelector('[data-calendar-date="'+iso(new Date(Date.UTC(month.getUTCFullYear(),month.getUTCMonth(),1)))+'"]');if(firstDay)firstDay.tabIndex=0;}
+  };
+  const choose=value=>{if(!active||(active.min&&value<active.min)||(active.max&&value>active.max))return;active.value=value;active.dispatchEvent(new Event('change',{bubbles:true}));refresh();close();triggers.get(active).focus();};
+  fields.forEach(input=>{input.classList.add('client-date-native');input.tabIndex=-1;const button=document.createElement('button');button.type='button';button.className='client-date-trigger';button.setAttribute('aria-haspopup','dialog');button.setAttribute('aria-controls',popup.id);button.setAttribute('aria-expanded','false');button.innerHTML='<span></span><img src="assets/icons/calendar-days.svg" width="15" height="15" alt="">';input.after(button);triggers.set(input,button);input.addEventListener('change',refresh);button.addEventListener('click',event=>{event.preventDefault();if(active===input&&popup.matches(':popover-open')){close();return;}active=input;month=day(input.value||today());render();if(!popup.matches(':popover-open'))popup.showPopover();position();});});
+  popup.addEventListener('toggle',()=>{for(const [field,button]of triggers)button.setAttribute('aria-expanded',String(field===active&&popup.matches(':popover-open')));});
+  popup.querySelector('[data-calendar-prev]').onclick=()=>{month=new Date(Date.UTC(month.getUTCFullYear(),month.getUTCMonth()-1,1));render();position();};popup.querySelector('[data-calendar-next]').onclick=()=>{month=new Date(Date.UTC(month.getUTCFullYear(),month.getUTCMonth()+1,1));render();position();};popup.querySelector('[data-calendar-today]').onclick=()=>choose(today());
+  popup.addEventListener('click',event=>{const button=event.target.closest('[data-calendar-date]');if(button)choose(button.dataset.calendarDate);});
+  popup.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();close();triggers.get(active)?.focus();return;}const button=event.target.closest('[data-calendar-date]');if(!button)return;const date=day(button.dataset.calendarDate);let moved=true;if(event.key==='ArrowLeft')date.setUTCDate(date.getUTCDate()-1);else if(event.key==='ArrowRight')date.setUTCDate(date.getUTCDate()+1);else if(event.key==='ArrowUp')date.setUTCDate(date.getUTCDate()-7);else if(event.key==='ArrowDown')date.setUTCDate(date.getUTCDate()+7);else if(event.key==='Home')date.setUTCDate(date.getUTCDate()-date.getUTCDay());else if(event.key==='End')date.setUTCDate(date.getUTCDate()+6-date.getUTCDay());else moved=false;if(!moved)return;event.preventDefault();if(active?.max&&iso(date)>active.max)date.setTime(day(active.max).getTime());if(active?.min&&iso(date)<active.min)date.setTime(day(active.min).getTime());month=date;render();popup.querySelector('[data-calendar-date="'+iso(date)+'"]')?.focus();});
+  const onScroll=event=>{if(!popup.contains(event.target)){if(customFields&&popup.matches(':popover-open'))position();else close();}};window.addEventListener('resize',close);document.addEventListener('scroll',onScroll,true);
+  if(!customFields)window.ACEClientDates={refresh,close};refresh();if(customFields){const observer=new MutationObserver(()=>{if(!fields[0].isConnected){popup.remove();observer.disconnect();window.removeEventListener('resize',close);document.removeEventListener('scroll',onScroll,true);}});observer.observe(document.body,{childList:true,subtree:true});}return {refresh,close};
+ }
+ window.ACECalendar={mount:input=>init([input])};
+ window.ACETimeControls?.init();
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>init());else init();
+})();
+
+}
