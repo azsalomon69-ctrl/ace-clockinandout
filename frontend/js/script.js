@@ -1434,7 +1434,7 @@ function installPageFadeNavigation() {
             let base=document.querySelector('base');
             if(parsedBase){if(!base){base=document.createElement('base');document.head.prepend(base);}base.href=routeBase.href;base.dataset.aceNavBase='true';}
             else if(base&&(wasPlanning||base.dataset.aceNavBase))base.remove();
-            for(const style of parsed.querySelectorAll('link[data-ace-style="planning"],link[href*="shift-planning.css"]')){const href=new URL(style.getAttribute('href'),routeBase).href;if(![...document.querySelectorAll('link[rel="stylesheet"]')].some(link=>link.href===href)){await new Promise((resolve,reject)=>{const link=document.createElement('link');link.rel='stylesheet';link.href=href;link.onload=resolve;link.onerror=reject;document.head.appendChild(link);});}}
+            for(const style of parsed.querySelectorAll('link[rel="stylesheet"]')){const href=new URL(style.getAttribute('href'),routeBase).href;if(![...document.querySelectorAll('link[rel="stylesheet"]')].some(link=>link.href===href)){await new Promise((resolve,reject)=>{const link=document.createElement('link');link.rel='stylesheet';link.href=href;link.onload=resolve;link.onerror=reject;document.head.appendChild(link);});}}
             document.body.classList.toggle('planning-page',nextPlanning);
             if(nextPlanning)document.body.dataset.workspacePage='planning';else delete document.body.dataset.workspacePage;
             main.className=nextMain.className;

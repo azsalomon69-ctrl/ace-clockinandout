@@ -13,7 +13,7 @@ const ADMIN_SECTION_CONFIG = {
   invitations: { title: 'Pre-authorized access', description: 'Invite an employee or administrator before their first sign-in.', action: 'Invite user', actionIcon: 'user-plus', columns: ['Email', 'Authorized by', 'Created', 'Expires', 'Status', 'Action'] },
   departments: { title: 'Departments', description: 'Organize employees by department. Assignments remain optional.', action: 'Add department', actionIcon: 'building', columns: ['Department', 'Description', 'Created', 'Status', 'Action'] },
   projects: { title: 'Projects', description: 'Manage projects available for optional time-entry assignment.', action: 'Add project', actionIcon: 'folder', columns: ['Project', 'Description', 'Created', 'Status', 'Action'] },
-  entries: { title: 'Time entries', description: 'Review company clocking activity and internal administrator remarks.', action: 'Export entries', actionIcon: 'download', columns: ['Employee', 'Project', 'Clock in', 'Clock out', 'Worked', 'Approved overtime', 'Remarks', 'Actions'] },
+  entries: { title: 'Time entries', description: 'Review shifts, recorded activities and employee feedback.', action: 'Export entries', actionIcon: 'download', columns: ['Employee', 'Project & activities', 'Clock in / out', 'Worked', 'Feedback', 'Actions'] },
   audit: { title: 'Audit log', description: 'Review the append-only record of important actions across the system.', columns: ['When', 'Actor', 'Action', 'Entity', 'Description', 'Record'] }
 };
 const esc = value => String(value ?? '').replace(/[&<>'"]/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' })[char]);
@@ -25,7 +25,15 @@ const duration = seconds => { const safe = Math.max(0, Number(seconds) || 0); re
 const icon = (name, className = 'ui-icon') => '<img class="' + className + '" src="assets/icons/' + name + '.svg" alt="" aria-hidden="true">';
 const emptyTable = (title, message, colspan) => '<tr class="table-empty-row"><td colspan="' + colspan + '"><div class="empty-state empty-state-compact"><div class="empty-state-icon">' + icon('folder') + '</div><h3>' + esc(title) + '</h3><p>' + esc(message) + '</p></div></td></tr>';
 
-function renderActiveEntriesPanel(records = []) {
+function renderAttendanceLedgerRow(record,index){
+ const stamp=value=>value?'<strong>'+esc(formatAppTime(value))+'</strong><small>'+esc(formatAppDate(value))+'</small>':'';
+ let photo='';try{const url=new URL(record.avatarUrl);if(['http:','https:'].includes(url.protocol))photo=url.href;}catch{}
+ const name=record.userRole==='USER'?'<a class="admin-employee-profile-link" href="employee-profile.html?user='+encodeURIComponent(record.userId)+'">'+esc(record.cells[0])+'</a>':'<strong>'+esc(record.cells[0])+'</strong>';
+ const remarks=record.remarks||[],last=remarks.at(-1),role=record.userRole==='ADMIN'?'Administrator':record.userRole==='CLIENT'?'Client':'Employee';
+ return '<tr class="admin-collapsible-row attendance-row"><td class="attendance-person"><span class="attendance-person-identity"><span class="attendance-avatar">'+esc(record.cells[0].trim().slice(0,1).toUpperCase())+(photo?'<img data-attendance-photo src="'+esc(photo)+'" alt="">':'')+'</span><span>'+name+'<small>'+role+(record.syncedLate?' · Synced late':'')+'</small></span></span></td><td class="attendance-project"><span class="attendance-project-name">'+esc(record.cells[1]==='—'?'No project':record.cells[1])+'</span>'+(window.ACEActivitySummary?.(record.activities)||'')+(window.ACEPlanningSummary?.({Planning:record.planning})||'')+'</td><td class="attendance-clock"><dl><div><dt>In</dt><dd>'+stamp(record.clockInAt)+'</dd></div><div><dt>Out</dt><dd>'+(record.clockOutAt?stamp(record.clockOutAt):'<span class="attendance-running"><i></i>Clocked in</span>')+'</dd></div></dl></td><td class="attendance-worked"><strong>'+esc(record.cells[4])+'</strong><small>'+(record.clockOutAt?'Worked time':'Elapsed snapshot')+'</small>'+(record.cells[5]&&record.cells[5]!=='—'?'<span class="attendance-overtime">'+esc(record.cells[5])+' overtime approved</span>':'')+'</td><td class="attendance-feedback"><button class="attendance-feedback-button admin-entry-remarks-open" type="button" data-row="'+index+'">'+icon(remarks.length?'message-circle-more':'message-circle-plus')+(remarks.length?remarks.length+' remark'+(remarks.length===1?'':'s'):'Add remark')+'</button>'+(last?'<span class="attendance-feedback-preview" title="'+esc(last.text)+'">'+esc(last.text)+'</span><small>'+(last.seenAt?'Seen by employee':'Not seen yet')+'</small>':'')+'</td><td class="attendance-actions">'+action(record.cells.at(-1),index,'entries',record)+'</td></tr>';
+}
+
+function renderActiveEntriesPanel(records = [], total = records.length, failed = false) {
   let panel = document.getElementById('activeEntriesPanel');
   const table = document.querySelector('.admin-section-page .table-container');
   if (!table) return;
@@ -43,10 +51,12 @@ function renderActiveEntriesPanel(records = []) {
       });
     }
   }
+  panel.hidden = failed; if (failed) return;
+  const wasOpen = panel.querySelector('details')?.open || window.location.hash === '#activeEntriesPanel';
   const employeeEntries = records.filter(record => record.userRole === 'USER');
   const adminEntries = records.length - employeeEntries.length;
   const entryCards = employeeEntries.map(record => '<article class="active-entry-card"><div class="active-entry-identity"><span class="active-entry-avatar" aria-hidden="true">' + esc(record.cells[0].trim().slice(0, 1).toUpperCase()) + (record.avatarUrl ? '<img src="' + esc(record.avatarUrl) + '" alt="" onerror="this.remove()">' : '') + '</span><div><strong>' + esc(record.cells[0]) + '</strong><span>' + (record.cells[1] === '—' ? 'No project assigned' : esc(record.cells[1])) + '</span></div></div><dl class="active-entry-meta"><div><dt>Clocked in</dt><dd>' + esc(time(record.clockInAt)) + '</dd></div><div><dt>Current time</dt><dd>' + esc(record.cells[4]) + '</dd></div></dl>' + (window.ACEActivitySummary?.(record.activities) || '')+(window.ACEPlanningSummary?.({Planning:record.planning}) || '') + '<div class="active-entry-actions"><button class="btn btn-sm btn-outline active-entry-remark" type="button" data-entry-id="' + esc(record.id) + '">' + icon('message-circle-more') + (record.remarks?.length ? 'Open remarks' : 'Add remark') + '</button><button class="btn btn-sm btn-danger active-entry-stop" type="button" data-entry-id="' + esc(record.id) + '">' + icon('log-out') + 'Stop clock</button></div></article>').join('');
-  panel.innerHTML = '<div class="active-entries-heading"><div class="active-entries-heading-copy"><span class="active-entries-icon">' + icon('timer') + '</span><div><p class="admin-section-kicker">ACTIVE ENTRIES</p><h2 id="activeEntriesTitle">Clocked-in employees</h2><p>Review active employee shifts before stopping a clock or adding an administrator remark.</p></div></div><span class="active-entries-count">' + employeeEntries.length + ' active</span></div><div class="active-entries-list">' + (entryCards || '<div class="active-entries-empty">' + icon('check') + '<div><strong>No employees are clocked in</strong><span>New active shifts will appear here when you open or refresh Time entries.</span></div></div>') + '</div>' + (adminEntries ? '<p class="active-entries-note">' + adminEntries + ' administrator shift' + (adminEntries === 1 ? ' is' : 's are') + ' active and can be managed from the administrator account.</p>' : '');
+  panel.innerHTML = '<details class="attendance-active-disclosure"'+(wasOpen?' open':'')+'><summary><span class="attendance-active-symbol">'+icon('timer')+'</span><span><strong id="activeEntriesTitle">Clocked-in employees</strong><small>Current snapshot · refresh for updates</small></span><span class="attendance-active-count">'+employeeEntries.length+(total>records.length?'+':'')+' active</span>'+icon('chevron-down')+'</summary><div class="attendance-active-body"><div class="active-entries-list">'+(entryCards||'<div class="active-entries-empty">'+icon('check')+'<div><strong>No employees are clocked in</strong><span>Active shifts will appear after a refresh.</span></div></div>')+'</div>'+(adminEntries?'<p class="active-entries-note">'+adminEntries+' administrator shift'+(adminEntries===1?' is':'s are')+' active and can be managed from the administrator account.</p>':'')+(total>records.length?'<p class="active-entries-note">Showing the first '+records.length+' active entries. Use the Clocked in filter below to review all matching entries.</p>':'')+'</div></details>';
   panel.querySelectorAll('.active-entry-remark').forEach(button => button.addEventListener('click', () => {
     const record = employeeEntries.find(item => item.id === button.dataset.entryId);
     if (record) openEntryFeedback(record);
@@ -125,12 +135,12 @@ async function applyLiveData(key, view, pageState = null, filters = {}) {
     // Active entries are a separate, one-time snapshot for the admin review
     // panel. This intentionally does not add page polling or realtime listeners.
     const activeRequest = liveRequest('/v1/time-entries?status=ACTIVE&page=1&pageSize=100');
-    const response = filters.q || filters.employee || filters.project
-      ? await liveRequest('/v1/time-entries/search', { method: 'POST', body: JSON.stringify(Object.fromEntries(params)) })
-      : await liveRequest('/v1/time-entries' + (params.size ? '?' + params.toString() : ''));
-    const [activeResponse] = await Promise.all([activeRequest]);
+    const mainRequest = filters.q || filters.employee || filters.project
+      ? liveRequest('/v1/time-entries/search', { method: 'POST', body: JSON.stringify(Object.fromEntries(params)) })
+      : liveRequest('/v1/time-entries' + (params.size ? '?' + params.toString() : ''));
+    const [activeResponse, response] = await Promise.all([activeRequest, mainRequest]);
     const items = response.items || response; view.total = response.total ?? items.length;
-    const activeItems = activeResponse.items || activeResponse;
+    const activeItems = activeResponse.items || activeResponse; view.activeTotal = activeResponse.total ?? activeItems.length;
     const entryIds = [...new Set([...items, ...activeItems].map(item => item.id))];
     const remarks = entryIds.length ? await liveRequest('/v1/admin-remarks?timeEntryIds=' + encodeURIComponent(entryIds.join(','))) : [];
     const remarksByEntry = new Map();
@@ -148,10 +158,10 @@ async function applyLiveData(key, view, pageState = null, filters = {}) {
     const now = Date.now();
     const liveWorkedSeconds = item => Math.max(0, Math.floor((now - new Date(item.clock_in_at).getTime()) / 1000));
     const total = items.reduce((sum, item) => sum + (item.duration_seconds || (!item.clock_out_at ? liveWorkedSeconds(item) : 0)), 0);
-    const toEntryRecord = item => { const entryRemarks = remarksByEntry.get(item.id) || []; return { planning: item.planning_comparison || null, activities: item.activities || [], id: item.id, userId: item.user_id, userRole: item.profiles?.role, avatarUrl: item.profiles?.profile_picture_url || '', clockInAt: item.clock_in_at, clockOutAt: item.clock_out_at, syncedLate: item.queued_clock_synced_late, scheduledEndTime: item.scheduled_end_time, scheduleType: item.schedule_type, overtimeApprovedSeconds: item.overtime_approved_seconds || 0, overtimeApprovedAt: item.overtime_approved_at, remarks: entryRemarks, cells: [item.profiles?.full_name || item.profiles?.email || 'Unknown', item.projects?.name || '—', time(item.clock_in_at), time(item.clock_out_at), item.duration_seconds ? duration(item.duration_seconds) : item.clock_out_at ? '—' : duration(liveWorkedSeconds(item)), item.overtime_approved_seconds ? duration(item.overtime_approved_seconds) : '—', entryRemarks.length ? `${entryRemarks.length} remark${entryRemarks.length === 1 ? '' : 's'}` : '—', 'Add remark'] }; };
+    const toEntryRecord = item => { const entryRemarks = remarksByEntry.get(item.id) || []; return { planning: item.planning_comparison || null, activities: item.activities || [], id: item.id, userId: item.user_id, userRole: item.profiles?.role, avatarUrl: item.profiles?.profile_picture_url || '', clockInAt: item.clock_in_at, clockOutAt: item.clock_out_at, syncedLate: item.queued_clock_synced_late, scheduledEndTime: item.scheduled_end_time, scheduleType: item.schedule_type, overtimeApprovedSeconds: item.overtime_approved_seconds || 0, overtimeApprovedAt: item.overtime_approved_at, remarks: entryRemarks, cells: [item.profiles?.full_name || item.profiles?.email || 'Unknown', item.projects?.name || '—', time(item.clock_in_at), time(item.clock_out_at), item.duration_seconds != null ? duration(item.duration_seconds) : item.clock_out_at ? duration(0) : duration(liveWorkedSeconds(item)), item.overtime_approved_seconds ? duration(item.overtime_approved_seconds) : '—', entryRemarks.length ? `${entryRemarks.length} remark${entryRemarks.length === 1 ? '' : 's'}` : '—', 'Add remark'] }; };
     view.records = items.map(toEntryRecord);
     view.activeRecords = activeItems.map(toEntryRecord);
-    view.stats = [[duration(total), 'Tracked time'], [view.activeRecords.length, 'Open entries'], [items.length, 'Time entries']];
+    view.stats = [[duration(total), 'Worked · this page'], [view.activeTotal, 'Open entries · company'], [view.total, 'Matching entries']];
   } else if (key === 'audit') {
     const params = new URLSearchParams(); if (pageState) { params.set('page', pageState.page); params.set('pageSize', pageState.size); } if (filters.q) params.set('q', filters.q);
     const response = await liveRequest('/v1/audit-logs' + (params.size ? '?' + params : '')); const items = response.items || response; view.total = response.total ?? items.length;
@@ -495,7 +505,7 @@ function openTimeEntryExport(records) {
   const to = localDate(today);
   const modal = document.createElement('div');
   modal.id = 'timeEntryExportModal'; modal.className = 'modal'; modal.setAttribute('role', 'dialog'); modal.setAttribute('aria-modal', 'true'); modal.setAttribute('aria-labelledby', 'timeEntryExportTitle');
-  modal.innerHTML = '<div class="modal-content"><div class="modal-header"><div><p class="eyebrow">TIME ENTRIES</p><h3 class="modal-title" id="timeEntryExportTitle">Export entries</h3></div><button class="modal-close" type="button" aria-label="Close">' + icon('x') + '</button></div><form class="modal-body" id="timeEntryExportForm"><p class="modal-description">Choose the entries to include, then save a PDF or Excel workbook.</p><div class="form-grid"><div class="form-group"><label class="form-label" for="exportDateFrom">From</label><input class="form-input" id="exportDateFrom" type="date" value="' + from + '" required></div><div class="form-group"><label class="form-label" for="exportDateTo">To</label><input class="form-input" id="exportDateTo" type="date" value="' + to + '" required></div><div class="form-group"><label class="form-label" for="exportEntryEmployee">Employee</label><select class="form-select" id="exportEntryEmployee"><option value="">All employees</option>' + users.map(([id, name]) => '<option value="' + esc(id) + '">' + esc(name) + '</option>').join('') + '</select></div><div class="form-group"><label class="form-label" for="exportEntryProject">Project</label><select class="form-select" id="exportEntryProject"><option value="">All projects</option>' + projects.map(name => { const project = (AppState.projects || []).find(item => item.ProjectName === name); return '<option value="' + esc(project?.ProjectId || '') + '">' + esc(name) + '</option>'; }).join('') + '</select></div><div class="form-group"><label class="form-label" for="exportEntryStatus">Status</label><select class="form-select" id="exportEntryStatus"><option value="">All entries</option><option value="COMPLETED">Completed</option><option value="ACTIVE">Active</option></select></div></div><p class="export-entry-summary" id="exportEntrySummary"></p><div class="form-actions"><button class="btn btn-outline" type="button" data-export-format="CSV">Save CSV</button><button class="btn btn-outline" type="button" data-export-format="XLSX">' + icon('download') + 'Save Excel</button><button class="btn btn-primary" type="button" data-export-format="PDF">' + icon('printer') + 'Save as PDF</button></div></form></div>';
+  modal.innerHTML = '<div class="modal-content"><div class="modal-header"><div><p class="eyebrow">TIME ENTRIES</p><h3 class="modal-title" id="timeEntryExportTitle">Export entries</h3></div><button class="modal-close" type="button" aria-label="Close">' + icon('x') + '</button></div><form class="modal-body" id="timeEntryExportForm"><p class="modal-description">Choose the entries to include, then save as PDF, CSV or Excel.</p><div class="form-grid"><div class="form-group"><label class="form-label" for="exportDateFrom">From</label><input class="form-input" id="exportDateFrom" type="date" value="' + from + '" required></div><div class="form-group"><label class="form-label" for="exportDateTo">To</label><input class="form-input" id="exportDateTo" type="date" value="' + to + '" required></div><div class="form-group"><label class="form-label" for="exportEntryEmployee">Employee</label><select class="form-select" id="exportEntryEmployee"><option value="">All employees</option>' + users.map(([id, name]) => '<option value="' + esc(id) + '">' + esc(name) + '</option>').join('') + '</select></div><div class="form-group"><label class="form-label" for="exportEntryProject">Project</label><select class="form-select" id="exportEntryProject"><option value="">All projects</option>' + projects.map(name => { const project = (AppState.projects || []).find(item => item.ProjectName === name); return '<option value="' + esc(project?.ProjectId || '') + '">' + esc(name) + '</option>'; }).join('') + '</select></div><div class="form-group"><label class="form-label" for="exportEntryStatus">Status</label><select class="form-select" id="exportEntryStatus"><option value="">All entries</option><option value="COMPLETED">Completed</option><option value="ACTIVE">Active</option></select></div></div><p class="export-entry-summary" id="exportEntrySummary"></p><div class="form-actions"><button class="btn btn-outline" type="button" data-export-format="CSV">Save CSV</button><button class="btn btn-outline" type="button" data-export-format="XLSX">' + icon('download') + 'Save Excel</button><button class="btn btn-primary" type="button" data-export-format="PDF">' + icon('printer') + 'Save as PDF</button></div></form></div>';
   document.body.appendChild(modal);
   const close = () => closeModal(modal.id); modal.querySelector('.modal-close').addEventListener('click', close); modal.addEventListener('click', event => { if (event.target === modal) close(); });
   const read = () => ({ dateFrom: modal.querySelector('#exportDateFrom').value, dateTo: modal.querySelector('#exportDateTo').value, filters: { userId: modal.querySelector('#exportEntryEmployee').value, projectId: modal.querySelector('#exportEntryProject').value, status: modal.querySelector('#exportEntryStatus').value } });
@@ -617,7 +627,7 @@ window.ACEPrepareAdminSection = function prepareAdminSection() {
   const labels = {
     invitations: ['Pending', 'Accepted', 'Expires today'],
     projects: ['Total projects', 'Active projects'],
-    entries: ['Tracked time', 'Open entries', 'Time entries'], audit: ['Recorded events', 'Sign-ins', 'Reports exported']
+    entries: ['Worked · this page', 'Open entries · company', 'Matching entries'], audit: ['Recorded events', 'Sign-ins', 'Reports exported']
   };
   renderSectionMetrics((labels[key] || []).map(label => ['—', label]));
   if (key === 'users' && !document.querySelector('.admin-user-filters')) {
@@ -676,7 +686,11 @@ async function renderAdminSection() {
     document.getElementById('sectionAction')?.after(link);
   }
   const view = { ...config, records: [], stats: [], total: 0 };
-  try { await applyLiveData(key, view, serverPaged ? pageState : null, activeFilters); } catch (error) { showToast(error.message || 'Could not load live data.', 'error'); if (key === 'inquiries') { document.getElementById('sectionTableBody').innerHTML = emptyTable('Could not load inquiries', 'Please refresh to try again.', view.columns.length); return; } }
+  try { await applyLiveData(key, view, serverPaged ? pageState : null, activeFilters); } catch (error) { showToast(error.message || 'Could not load live data.', 'error'); if (key === 'entries') { view.loadError = true; view.stats = [['—','Worked · this page'],['—','Open entries · company'],['—','Matching entries']]; } if (key === 'inquiries') { document.getElementById('sectionTableBody').innerHTML = emptyTable('Could not load inquiries', 'Please refresh to try again.', view.columns.length); return; } }
+  if (key === 'entries' && !view.loadError && view.total > 0 && !view.records.length && pageState.page > 1) {
+    pageState.page = Math.max(1, Math.ceil(view.total / pageState.size)); persistState();
+    try { await applyLiveData(key, view, pageState, activeFilters); } catch (error) { view.loadError = true; showToast(error.message || 'Could not load time entries.', 'error'); }
+  }
   document.title = view.title + ' · ACE Outsource Solutions';
   window.ACEPrepareAdminSection();
   document.querySelectorAll('.admin-user-filters').forEach(node => node.remove());
@@ -700,8 +714,8 @@ async function renderAdminSection() {
     deletedButton.addEventListener('click', () => openDeletedTimeEntriesModal(deletedButton));
   }
   renderSectionMetrics(view.stats);
-  if (key === 'entries') renderActiveEntriesPanel(view.activeRecords);
-  const tableTitle = document.getElementById('sectionTableTitle'); tableTitle.textContent = view.title;
+  if (key === 'entries') renderActiveEntriesPanel(view.activeRecords || [], view.activeTotal, view.loadError);
+  const tableTitle = document.getElementById('sectionTableTitle'); tableTitle.textContent = key === 'entries' ? 'Shift history' : view.title;
   document.getElementById('sectionTableHead').innerHTML = '<tr>' + view.columns.map(column => '<th>' + esc(column) + '</th>').join('') + '</tr>';
   const body = document.getElementById('sectionTableBody');
   let visibleRecords = [];
@@ -715,7 +729,7 @@ async function renderAdminSection() {
     pageState.page = Math.min(pageState.page, pages);
     const start = serverPaged ? (pageState.page - 1) * pageState.size : (pageState.page - 1) * pageState.size;
     const pageRecords = serverPaged ? records : records.slice(start, start + pageState.size);
-    const emptyCopy = {
+    const emptyCopy = view.loadError ? ['Time entries could not be loaded', 'Use Refresh to try again.'] : key === 'entries' && (activeFilters.q||activeFilters.status||activeFilters.employee||activeFilters.project||activeFilters.remarks) ? ['No matching shifts', 'Try another search or clear the filters.'] : {
       inquiries: ['No inquiries yet', 'Questions sent from ACE Help will appear here.'],
       users: ['No people yet', 'Invite your first employee or administrator to get started.'],
       invitations: ['No invitations yet', 'Invite someone when you are ready to add them to the workspace.'],
@@ -724,7 +738,8 @@ async function renderAdminSection() {
       entries: ['No time entries yet', 'Employee clock-ins will appear here for review.'],
       audit: ['No activity yet', 'Important workspace actions will appear here.']
     }[key] || ['Nothing here yet', 'New records will appear here.'];
-    body.innerHTML = records.length ? pageRecords.map((record, rowIndex) => '<tr class="' + (key === 'entries' || key === 'users' ? 'admin-collapsible-row' : '') + '">' + record.cells.map((cell, index) => { const isEmployeeName = (key === 'users' && index === 0 && record.cells[2] === 'Employee') || (key === 'entries' && index === 0 && record.userRole === 'USER'); const nameCell = isEmployeeName ? '<a class="admin-employee-profile-link" href="employee-profile.html?user=' + encodeURIComponent(key === 'users' ? record.id : record.userId) + '">' + esc(cell) + '</a>' : '<strong>' + esc(cell) + '</strong>'; return '<td' + (key === 'entries' && index === 6 ? ' class="admin-entry-remarks"' : '') + '>' + (index === record.cells.length - 1 ? action(cell, rowIndex, key, record) : key === 'entries' && index === 6 ? (record.remarks?.length ? record.remarks.map(remark => '<article class="admin-entry-remark"><strong>' + esc(remark.admin) + '</strong><span>' + esc(remark.text) + '</span><small class="admin-remark-read-status ' + (remark.seenAt ? 'is-seen' : 'is-unseen') + '">' + icon(remark.seenAt ? 'check' : 'circle-alert') + (remark.seenAt ? 'Seen ' + time(remark.seenAt) : 'Not seen yet') + '</small></article>').join('') : '—') : key === 'users' && index === 0 ? '<span class="admin-user-identity"><span class="admin-user-avatar">' + (record.avatarUrl ? '<img src="' + esc(record.avatarUrl) + '" alt="">' : esc(String(cell).trim().slice(0, 1).toUpperCase())) + '</span>' + nameCell + '</span>' : key === 'entries' && index === 0 ? nameCell + (record.syncedLate ? '<small class="clock-sync-late-label">Confirmed · Synced late</small>' : '') : status(cell)) + (key === 'entries' && index === 1 ? (window.ACEActivitySummary?.(record.activities) || '')+(window.ACEPlanningSummary?.({Planning:record.planning}) || '') : '') + '</td>'; }).join('') + '</tr>').join('') : emptyTable(emptyCopy[0], emptyCopy[1], view.columns.length);
+    body.innerHTML = records.length ? pageRecords.map((record, rowIndex) => key === 'entries' ? renderAttendanceLedgerRow(record, rowIndex) : '<tr class="' + (key === 'entries' || key === 'users' ? 'admin-collapsible-row' : '') + '">' + record.cells.map((cell, index) => { const isEmployeeName = (key === 'users' && index === 0 && record.cells[2] === 'Employee') || (key === 'entries' && index === 0 && record.userRole === 'USER'); const nameCell = isEmployeeName ? '<a class="admin-employee-profile-link" href="employee-profile.html?user=' + encodeURIComponent(key === 'users' ? record.id : record.userId) + '">' + esc(cell) + '</a>' : '<strong>' + esc(cell) + '</strong>'; return '<td' + (key === 'entries' && index === 6 ? ' class="admin-entry-remarks"' : '') + '>' + (index === record.cells.length - 1 ? action(cell, rowIndex, key, record) : key === 'entries' && index === 6 ? (record.remarks?.length ? record.remarks.map(remark => '<article class="admin-entry-remark"><strong>' + esc(remark.admin) + '</strong><span>' + esc(remark.text) + '</span><small class="admin-remark-read-status ' + (remark.seenAt ? 'is-seen' : 'is-unseen') + '">' + icon(remark.seenAt ? 'check' : 'circle-alert') + (remark.seenAt ? 'Seen ' + time(remark.seenAt) : 'Not seen yet') + '</small></article>').join('') : '—') : key === 'users' && index === 0 ? '<span class="admin-user-identity"><span class="admin-user-avatar">' + (record.avatarUrl ? '<img src="' + esc(record.avatarUrl) + '" alt="">' : esc(String(cell).trim().slice(0, 1).toUpperCase())) + '</span>' + nameCell + '</span>' : key === 'entries' && index === 0 ? nameCell + (record.syncedLate ? '<small class="clock-sync-late-label">Confirmed · Synced late</small>' : '') : status(cell)) + (key === 'entries' && index === 1 ? (window.ACEActivitySummary?.(record.activities) || '')+(window.ACEPlanningSummary?.({Planning:record.planning}) || '') : '') + '</td>'; }).join('') + '</tr>').join('') : emptyTable(emptyCopy[0], emptyCopy[1], view.columns.length);
+    body.querySelectorAll('[data-attendance-photo]').forEach(img=>img.addEventListener('error',()=>img.remove(),{once:true}));
     const pageList = [...new Set([1, pageState.page - 1, pageState.page, pageState.page + 1, pages].filter(page => page >= 1 && page <= pages))];
     pager.innerHTML = totalRecords > pageState.size ? '<span>Showing ' + (start + 1) + '–' + Math.min(start + pageState.size, totalRecords) + ' of ' + totalRecords + '</span><div class="pagination"><label class="sr-only" for="sectionPageSize">Rows per page</label><select class="form-select" id="sectionPageSize"><option value="25"' + (pageState.size === 25 ? ' selected' : '') + '>25</option><option value="50"' + (pageState.size === 50 ? ' selected' : '') + '>50</option><option value="100"' + (pageState.size === 100 ? ' selected' : '') + '>100</option></select><button type="button" data-section-page="' + (pageState.page - 1) + '" ' + (pageState.page === 1 ? 'disabled' : '') + ' aria-label="Previous page">‹</button>' + pageList.map(page => '<button type="button" data-section-page="' + page + '" class="' + (page === pageState.page ? 'active' : '') + '" aria-current="' + (page === pageState.page ? 'page' : 'false') + '">' + page + '</button>').join('') + '<button type="button" data-section-page="' + (pageState.page + 1) + '" ' + (pageState.page === pages ? 'disabled' : '') + ' aria-label="Next page">›</button></div>' : '';
     pager.querySelectorAll('[data-section-page]').forEach(button => button.addEventListener('click', () => { pageState.page = Number(button.dataset.sectionPage); persistState(); serverPaged ? loadPage?.() : draw(visibleRecords); }));
@@ -809,7 +824,7 @@ async function renderAdminSection() {
     body.querySelectorAll('.admin-entry-details-open').forEach(button => button.addEventListener('click', () => {
       dismissActionMenu(button);
       const record = pageRecords[Number(button.dataset.row)]; if (!record) return;
-      openAdminDetailsDrawer({ eyebrow: 'Time entry', title: record.cells[0], trigger: button, href: 'time-entry-details.html?entry=' + encodeURIComponent(record.id), fields: [...(record.planning?[['Planned shift',window.ACEPlanningText?.({Planning:record.planning})||'']]:[]), ['Activities', window.ACEActivityText?.({ Activities: record.activities }) || 'No activities recorded'], ['Project', record.cells[1]], ['Clocked in', record.clockInAt ? time(record.clockInAt) : record.cells[2]], ['Clocked out', record.clockOutAt ? time(record.clockOutAt) : record.cells[3]], ['Worked', record.cells[4]], ['Overtime', record.cells[5]], ['Remarks', record.cells[6]]] });
+      openAdminDetailsDrawer({ eyebrow: 'Time entry', title: record.cells[0], trigger: button, href: 'time-entry-details.html?entry=' + encodeURIComponent(record.id), fields: [...(record.planning?[['Planned shift',window.ACEPlanningText?.({Planning:record.planning})||'']]:[]), ...(window.ACEActivityText?.({ Activities: record.activities }) ? [['Activities', window.ACEActivityText({ Activities: record.activities })]] : []), ['Project', record.cells[1]], ['Clocked in', record.clockInAt ? time(record.clockInAt) : record.cells[2]], ['Clocked out', record.clockOutAt ? time(record.clockOutAt) : record.cells[3]], ['Worked', record.cells[4]], ['Overtime', record.cells[5]], ['Remarks', record.cells[6]]] });
     }));
     body.querySelectorAll('.admin-project-details-open').forEach(button => button.addEventListener('click', async () => {
       dismissActionMenu(button);
@@ -896,22 +911,28 @@ async function renderAdminSection() {
     departmentFilter.value = activeFilters.departmentId || ''; roleFilter.value = activeFilters.role === 'CLIENT' ? 'Client' : activeFilters.role === 'ADMIN' ? 'Admin' : activeFilters.role === 'USER' ? 'Employee' : '';
     projectFilter.value = activeFilters.projectId || '';
   }
+  let syncEntryControls = () => {};
   if (key === 'entries') {
-    const employees = [...new Set(view.records.map(record => record.cells[0]))].sort((a, b) => a.localeCompare(b));
-    const projects = [...new Set(view.records.map(record => record.cells[1]))].sort((a, b) => a.localeCompare(b));
+    const employees = [...new Set([...(AppState.users||[]).map(user=>user.FullName).filter(Boolean),...view.records.map(record=>record.cells[0]),activeFilters.employee].filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+    const projects = [...new Set([...(AppState.projects||[]).map(project=>project.ProjectName),...view.records.map(record=>record.cells[1]),activeFilters.project].filter(name=>name&&name!=='—'))].sort((a,b)=>a.localeCompare(b));
     const filters = document.createElement('div'); filters.className = 'admin-user-filters admin-entry-filters';
-    filters.innerHTML = '<label>Employee<input class="form-input" id="entryEmployeeFilter" type="search" list="entryEmployeeOptions" placeholder="All employees" autocomplete="off"><datalist id="entryEmployeeOptions">' + employees.map(employee => '<option value="' + esc(employee) + '"></option>').join('') + '</datalist></label><label>Project<input class="form-input" id="entryProjectFilter" type="search" list="entryProjectOptions" placeholder="All projects" autocomplete="off"><datalist id="entryProjectOptions">' + projects.map(project => '<option value="' + esc(project) + '"></option>').join('') + '</datalist></label><label>Remarks<select class="form-select" id="entryRemarksFilter"><option value="">All entries</option><option value="with">With remarks</option><option value="without">No remarks</option></select></label>';
-    search.insertAdjacentElement('beforebegin', filters);
-    employeeFilter = filters.querySelector('#entryEmployeeFilter'); projectFilter = filters.querySelector('#entryProjectFilter'); remarksFilter = filters.querySelector('#entryRemarksFilter');
-    employeeFilter.value = activeFilters.employee || ''; projectFilter.value = activeFilters.project || ''; remarksFilter.value = activeFilters.remarks || '';
+    filters.innerHTML = '<label>Employee<select class="form-select" id="entryEmployeeFilter"><option value="">All employees</option>'+employees.map(name=>'<option value="'+esc(name)+'">'+esc(name)+'</option>').join('')+'</select></label><label>Project<select class="form-select" id="entryProjectFilter"><option value="">All projects</option>'+projects.map(name=>'<option value="'+esc(name)+'">'+esc(name)+'</option>').join('')+'</select></label><label>Feedback<select class="form-select" id="entryRemarksFilter"><option value="">All entries</option><option value="with">With remarks</option><option value="without">No remarks</option></select></label>';
+    const host=document.querySelector('.attendance-filter-bar'),clear=document.getElementById('clearEntryFilters'),anchor=clear?.closest('.ace-disabled-action')||clear;if(host)host.insertBefore(filters,anchor?.parentNode===host?anchor:null);else search.insertAdjacentElement('beforebegin',filters);
+    employeeFilter=filters.querySelector('#entryEmployeeFilter');projectFilter=filters.querySelector('#entryProjectFilter');remarksFilter=filters.querySelector('#entryRemarksFilter');
+    employeeFilter.value=activeFilters.employee||'';projectFilter.value=activeFilters.project||'';remarksFilter.value=activeFilters.remarks||'';
+    syncEntryControls=()=>{document.querySelectorAll('.attendance-status-tabs [data-entry-status]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.entryStatus===(activeFilters.status||''))));const clear=document.getElementById('clearEntryFilters');if(clear){clear.disabled=!activeFilters.q&&!activeFilters.status&&!activeFilters.employee&&!activeFilters.project&&!activeFilters.remarks;clear.dataset.disabledReason='No filters are applied.';}};
   }
+  let loadVersion = 0;
   loadPage = async () => {
-    const table = body.closest('.table-container'); table?.classList.add('is-data-refreshing'); table?.setAttribute('aria-busy', 'true');
+    const current = ++loadVersion; const table = body.closest('.table-container'); table?.classList.add('is-data-refreshing'); table?.setAttribute('aria-busy', 'true');
     try {
-      await applyLiveData(key, view, pageState, activeFilters);
-      renderSectionMetrics(view.stats); if (key === 'entries') renderActiveEntriesPanel(view.activeRecords); draw(view.records); setCount(view.records);
+      const nextView = { ...view }; await applyLiveData(key, nextView, { ...pageState }, { ...activeFilters });
+      if (current !== loadVersion || !body.isConnected) return;
+      if (key === 'entries' && nextView.total > 0 && !nextView.records.length && pageState.page > Math.ceil(nextView.total / pageState.size)) { pageState.page = Math.max(1, Math.ceil(nextView.total / pageState.size)); persistState(); return loadPage(); }
+      nextView.loadError = false; Object.assign(view, nextView);
+      renderSectionMetrics(view.stats); if (key === 'entries') renderActiveEntriesPanel(view.activeRecords || [], view.activeTotal, view.loadError); draw(view.records); setCount(view.records);
     } catch (error) { showToast(error.message || 'Could not load this page.', 'error'); }
-    finally { table?.classList.remove('is-data-refreshing'); table?.removeAttribute('aria-busy'); }
+    finally { if(current===loadVersion){table?.classList.remove('is-data-refreshing'); table?.removeAttribute('aria-busy');} }
   };
   const applyFilters = () => {
     if (serverPaged) {
@@ -922,7 +943,7 @@ async function renderAdminSection() {
       activeFilters.employee = employeeFilter?.value.trim() || '';
       activeFilters.project = projectFilter?.value.trim() || '';
       activeFilters.remarks = remarksFilter?.value || '';
-      pageState.page = 1; persistState(); void loadPage(); return;
+      pageState.page = 1; persistState(); syncEntryControls(); void loadPage(); return;
     }
     const term = search.value.trim().toLowerCase();
     const employeeTerm = employeeFilter?.value.trim().toLowerCase() || '';
@@ -948,7 +969,12 @@ async function renderAdminSection() {
   search.value = activeFilters.q || '';
   let filterTimer = null;
   search.addEventListener('input', () => { window.clearTimeout(filterTimer); filterTimer = window.setTimeout(applyFilters, 220); });
-  departmentFilter?.addEventListener('change', applyFilters); roleFilter?.addEventListener('change', applyFilters); employeeFilter?.addEventListener('input', applyFilters); projectFilter?.addEventListener('input', applyFilters); remarksFilter?.addEventListener('change', applyFilters);
+  departmentFilter?.addEventListener('change', applyFilters); roleFilter?.addEventListener('change', applyFilters); employeeFilter?.addEventListener(employeeFilter.tagName === 'SELECT' ? 'change' : 'input', applyFilters); projectFilter?.addEventListener(projectFilter.tagName === 'SELECT' ? 'change' : 'input', applyFilters); remarksFilter?.addEventListener('change', applyFilters);
+  if (key === 'entries') {
+    syncEntryControls();document.querySelectorAll('.attendance-status-tabs [data-entry-status]').forEach(button=>button.onclick=()=>{clearTimeout(filterTimer);activeFilters.status=button.dataset.entryStatus;applyFilters();});
+    if(document.getElementById('clearEntryFilters'))document.getElementById('clearEntryFilters').onclick=()=>{clearTimeout(filterTimer);search.value='';employeeFilter.value='';projectFilter.value='';remarksFilter.value='';activeFilters.status='';[employeeFilter,projectFilter,remarksFilter].forEach(select=>select._aceSelectRefresh?.());applyFilters();};
+    if(document.getElementById('refreshTimeEntries'))document.getElementById('refreshTimeEntries').onclick=()=>{clearTimeout(filterTimer);activeFilters.q=search.value.trim();syncEntryControls();void loadPage();};
+  }
 }
 // Also expose the renderer for the persistent dashboard shell. The normal
 // document-ready path remains for a direct browser refresh.

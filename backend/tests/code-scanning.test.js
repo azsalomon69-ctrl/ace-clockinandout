@@ -92,7 +92,7 @@ test('#5/#6: admin entry search sends names in a JSON body, never its URL', asyn
   const context = vm.createContext({ URLSearchParams, filters: { employee: 'Private Name', project: 'Private Project', q: 'private@example.test' }, pageState: { page: 2, size: 25 },
     liveRequest: async (url, options) => { calls.push({ url, options }); return { items: [], total: 0 }; } });
   const entries = admin.slice(admin.indexOf("} else if (key === 'entries')"));
-  vm.runInContext('globalThis.run = async () => {' + slice(entries, '    const params =', '    const [activeResponse]') + '};', context);
+  vm.runInContext('globalThis.run = async () => {' + slice(entries, '    const params =', '    const items = response.items || response;') + '};', context);
   await context.run();
   const search = calls.find(call => call.options?.method === 'POST');
   assert.ok(search, 'Search uses POST');
