@@ -1045,7 +1045,7 @@ if (!window.ACETimeControls) {
         const previous = active.input.value;
         active.input.value = active.date ? active.date.value + 'T' + value : value;
         if (!active.input.validity.valid) {
-            const message = active.input.validationMessage;
+            const message = (active.input.validity.rangeOverflow && active.input.dataset.timeFutureMessage) || active.input.validationMessage;
             active.input.value = previous;
             return fail(message || 'Choose a time within the allowed range.');
         }

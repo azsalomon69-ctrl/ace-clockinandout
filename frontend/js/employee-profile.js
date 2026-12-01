@@ -35,6 +35,7 @@
     const parse = input => new Date(input.value + '+08:00');
     const nowLocal = () => new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 16);
     start.max = end.max = nowLocal();
+    start.dataset.timeFutureMessage = end.dataset.timeFutureMessage = "This time is in the future. Earlier dates are allowed; choose a shift that has already finished.";
     const update = () => {
       const seconds = (parse(end) - parse(start)) / 1000;
       modal.querySelector('#manualEntryDuration').textContent = Number.isFinite(seconds) && seconds > 0 ? 'Total worked · ' + duration(seconds) : 'Choose clock-out after clock-in.';
