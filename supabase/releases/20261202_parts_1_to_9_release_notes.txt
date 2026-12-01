@@ -1,0 +1,57 @@
+PART 10 — STAGING VERIFICATION AND PRODUCTION RELEASE PREPARATION
+
+Scope
+Projects/campaign lifecycle, dated memberships and CSV assignments, VIEW/VIEW_PLAN
+manager access, shift planning and availability, templates/repeats/copy/move,
+publication notifications, client attendance reporting and planned/actual comparisons.
+No production deployment or database changes are authorized by this preparation.
+
+Verification completed locally, 2 December 2026
+- 379 automated tests and the security regression check passed.
+- Ten PostgreSQL scenarios passed against the upgraded isolated test database:
+  client access, client attendance filters/totals, project lifecycle, memberships,
+  manager permissions, planning, attendance reporting, shortcuts, notifications,
+  and attendance link lifecycle.
+- Built frontend checks cover admin, employee and client shells at 390/768/1440px,
+  light/dark themes, templates/repeats/copy/move, publication and employee notices,
+  disabled-action explanations, entry comparisons and export mode preservation.
+- Fixed repeat previews falling below the visible modal body after changing dates.
+- Frontend build passed with the staging API URL.
+These checks use local databases and mocked API browser fixtures. They do not
+confirm the currently deployed Render commit, hosted Supabase installation,
+real email delivery or real multi-user sessions.
+
+Staging acceptance
+1. Run 20261202_parts_1_to_9_readiness.sql in STAGING Supabase. It is read-only.
+   Every row must say READY with passed=true. Save any failing rows for diagnosis.
+2. As admin, create a project/campaign, assign an employee, grant another account
+   VIEW and then VIEW_PLAN. VIEW must not save shifts; VIEW_PLAN must be able to.
+   Neither account may see attendance from an unrelated project.
+3. Make a repeating draft shift, check its preview, publish it and open the
+   employee schedule. Change its times and confirm the employee sees the update.
+4. Clock in/out on the planned project; inspect planned/actual comparisons,
+   client history, employee totals and activity-based PDF/CSV/Excel. Confirm
+   Default Export retains its original shift-only format.
+5. Check short/mobile modals, both themes, calendar/time controls, sidebar
+   navigation and disabled-action tooltips. Manual Refresh should control client
+   attendance refresh; no automatic full skeleton reload every minute.
+
+Production sequence — only after explicit release approval
+1. Confirm staging acceptance and take the normal production database backup.
+2. Reconcile staging with current main, retaining later production fixes,
+   including Add time entry and Correct employee time calendar/time controls.
+   Do not reset main to staging or force-push it.
+3. Inspect production with the read-only readiness query. Apply only missing
+   migrations in numeric order after checking existing migration history.
+   0043_client_role.sql must finish/commit separately before 0044 uses CLIENT.
+   Follow 0044 through 0052 in order. Do not blindly rerun already applied files;
+   some migrations contain one-time trigger creation and function patches.
+4. Re-run readiness: all rows READY and true. Then deploy the matching API and
+   frontend commit and verify the deployed revision and configured production API.
+5. Repeat the role-scope and clock-in/out smoke tests with authorized test users.
+
+Recovery
+Do not delete planning/attendance tables or undo migrations automatically.
+If a release fails, preserve existing attendance, inspect API logs and coordinate
+an application rollback against the backward-compatible schema. Any schema/data
+repair requires a separate reviewed change. Keep production employee time intact.
