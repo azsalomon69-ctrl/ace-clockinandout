@@ -1129,34 +1129,23 @@ function applyTableLabels(root = document) {
 
 // Related work stays in actual pages, not local-only tabs. This preserves
 // refresh, browser history, and shareable links while keeping the sidebar calm.
-function mountRelatedPageTabs() {
-    const page = (window.location.pathname.split('/').pop() || '').toLowerCase();
-    const groups = {
-        'schedule-flex.html': { label: 'Work pages', tabs: [['Projects', 'projects.html'], ['Schedules', 'schedule-flex.html'], ['Time entries', 'admin-time-entries.html']] },
-        'reports.html': { label: 'Insights pages', tabs: [['Reports', 'reports.html'], ['Individual reports', 'individual-reports.html']] },
-        'individual-reports.html': { label: 'Insights pages', tabs: [['Reports', 'reports.html'], ['Individual reports', 'individual-reports.html']] }
-    };
-    const group = groups[page];
-    if (!group || document.getElementById('workspaceRelatedTabs')) return;
-    const header = document.querySelector('[data-workspace-tabs-anchor], .reports-header');
-    if (!header) return;
-    const nav = document.createElement('nav');
-    nav.id = 'workspaceRelatedTabs';
-    nav.className = 'workspace-page-tabs';
-    nav.setAttribute('aria-label', group.label);
-    nav.innerHTML = group.tabs.map(([label, href]) => `<a href="${href}"${href === page ? ' aria-current="page"' : ''}>${escapeHtml(label)}</a>`).join('');
-    header.insertAdjacentElement('afterend', nav);
-    // These are the only sibling views likely to be opened next. Prefetching
-    // their document shell avoids paying the navigation cost twice without
-    // eagerly loading every page or protected data set.
-    const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
-    if (!connection?.saveData && !/2g/.test(connection?.effectiveType || '')) {
-        group.tabs.filter(([, href]) => href !== page).forEach(([, href]) => {
-            if (document.head.querySelector(`link[rel="prefetch"][href$="${href}"]`)) return;
-            const preload = document.createElement('link'); preload.rel = 'prefetch'; preload.href = href; document.head.appendChild(preload);
-        });
-    }
-}
+const workspacePageGroups = {
+people:[['Users','users.html'],['Invitations','invitations.html'],['Client access','client-access.html'],['Archived users','deleted-users.html'],['Departments','departments.html']],
+work:[['Projects & campaigns','projects.html'],['Schedules','shift-planning/'],['Time entries','admin-time-entries.html'],['Holidays','holidays.html']],
+insights:[['Reports','reports.html'],['Individual reports','individual-reports.html']]
+};
+window.ACEMountRelatedPageTabs = function() {
+ if(AppState.currentUser?.Role!=='ADMIN')return;
+ const normalize=href=>href.replace(/^\/|\/$/g,'').replace(/\.html$/,'');
+ const route=normalize(location.pathname);
+ const key=route==='schedule-flex'?'work':Object.keys(workspacePageGroups).find(k=>workspacePageGroups[k].some(([,href])=>normalize(href)===route));
+ if(!key)return;
+ let nav=document.getElementById('adminSectionTabs')||document.getElementById('workspaceSectionTabs');
+ if(!nav){const anchor=document.querySelector('.admin-page-toolbar, .access-page-heading, .planning-heading, .scheduling-area-header, .reports-header, .admin-section-header');const wrap=document.querySelector('.admin-section-wrap, main.main-content');if(!anchor&&!wrap)return;nav=document.createElement('nav');nav.id='workspaceSectionTabs';if(anchor)anchor.after(nav);else wrap.prepend(nav);}
+ nav.className='admin-section-tabs workspace-section-tabs';nav.setAttribute('aria-label',key+' pages');
+ nav.innerHTML=workspacePageGroups[key].map(([label,href])=>'<a href="/'+href+'"'+((normalize(href)===route||(route==='schedule-flex'&&href==='shift-planning/'))?' aria-current="page"':'')+'>'+escapeHtml(label)+'</a>').join('');
+};
+function mountRelatedPageTabs(){window.ACEMountRelatedPageTabs();}
 
 // Move supporting copy into a shared help tip for compact workspace headers.
 const cardTipHeaders = [

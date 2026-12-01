@@ -623,35 +623,7 @@ window.ACEPrepareAdminSection = function prepareAdminSection() {
   if (description) description.textContent = view.description;
   document.getElementById('sectionTableTitle').textContent = view.title;
   document.getElementById('sectionTableHead').innerHTML = '<tr>' + view.columns.map(column => '<th>' + esc(column) + '</th>').join('') + '</tr>';
-  const tabGroups = {
-    users: [['Users', 'users.html'], ['Invitations', 'invitations.html']],
-    invitations: [['Users', 'users.html'], ['Invitations', 'invitations.html']],
-    projects: [['Projects', 'projects.html'], ['Schedules', 'schedule-flex.html'], ['Time entries', 'admin-time-entries.html']],
-    entries: [['Projects', 'projects.html'], ['Schedules', 'schedule-flex.html'], ['Time entries', 'admin-time-entries.html']],
-    departments: [['Departments', 'departments.html']],
-    audit: [['Audit log', 'audit-logs.html']]
-  };
-  const tabs = tabGroups[key] || [];
-  let tabBar = document.getElementById('adminSectionTabs');
-  if (tabs.length > 1) {
-    if (!tabBar) { tabBar = document.createElement('nav'); tabBar.id = 'adminSectionTabs'; tabBar.className = 'admin-section-tabs'; tabBar.setAttribute('aria-label', 'Related workspace pages'); const toolbar = document.querySelector('.admin-page-toolbar'); if (toolbar) toolbar.prepend(tabBar); else document.querySelector('.admin-section-header').after(tabBar); }
-    const activeHref = { users: 'users.html', invitations: 'invitations.html', projects: 'projects.html', entries: 'admin-time-entries.html' }[key];
-    tabBar.innerHTML = tabs.map(([label, href]) => {
-      const invitations = label === 'Invitations';
-      return '<a class="admin-section-tab' + (invitations ? ' admin-section-tab-invitations' : '') + '" href="' + href + '"' + (href === activeHref ? ' aria-current="page"' : '') + '>'
-        + (invitations ? icon('mail') + '<span>Invitations</span>' : esc(label)) + '</a>';
-    }).join('');
-    const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
-    if (!connection?.saveData && !/2g/.test(connection?.effectiveType || '')) {
-      tabs.filter(([, href]) => href !== activeHref).forEach(([, href]) => {
-        if (document.head.querySelector(`link[rel="prefetch"][href$="${href}"]`)) return;
-        const preload = document.createElement('link');
-        preload.rel = 'prefetch';
-        preload.href = href;
-        document.head.appendChild(preload);
-      });
-    }
-  } else tabBar?.remove();
+  window.ACEMountRelatedPageTabs?.();
   const actionButton = document.getElementById('sectionAction'); actionButton.hidden = !view.action;
   if (view.action) actionButton.innerHTML = icon(view.actionIcon) + view.action;
 
