@@ -61,7 +61,7 @@ export function registerClientRoutes(app,{db,authenticate,adminOnly,fail,audit})
   res.type('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet').send(XLSX.write(book,{type:'buffer',bookType:'xlsx'}));
  }catch(e){try{errors(res,e);}catch(error){next(error);}}});
  app.get('/v1/admin/client-access',authenticate,adminOnly,async(req,res,next)=>{try{
-  const queries=[db.from('profiles').select('id,full_name,email,status').eq('role','CLIENT').is('permanently_deleted_at',null).order('full_name'),db.from('projects').select('id,name,is_active').order('name'),db.from('client_project_access').select('user_id,project_id').is('revoked_at',null)];
+  const queries=[db.from('profiles').select('id,full_name,email,status,profile_picture_url').eq('role','CLIENT').is('permanently_deleted_at',null).order('full_name'),db.from('projects').select('id,name,is_active').order('name'),db.from('client_project_access').select('user_id,project_id,access_level').is('revoked_at',null)];
   const results=await Promise.all(queries);const error=results.find(r=>r.error)?.error;if(error)throw error;
   res.set('Cache-Control','no-store').json({clients:results[0].data,projects:results[1].data,access:results[2].data});
  }catch(e){next(e);}});

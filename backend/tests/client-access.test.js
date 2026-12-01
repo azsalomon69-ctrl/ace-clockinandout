@@ -74,3 +74,19 @@ test('activity PDF data is freshly authorized and scoped to the selected employe
 
 test('planned reporting validates statuses and always rechecks the authenticated project scope',async()=>{assert.equal(clientFilters({...filter,attendanceStatus:'OTHER'}),null);assert.equal(clientFilters({...filter,reporting:'RAW'}),null);const h=harness();await h.invoke('POST /v1/client/attendance/search',{...filter,reporting:'PLANNED',attendanceStatus:'LATE',p_actor:'forged'});assert.equal(h.calls[0].name,'client_attendance_v3');assert.equal(h.calls[0].args.p_actor,actor);assert.equal(h.calls[0].args.p_attendance,'LATE');});
 test('planned CSV and Excel include scheduled times, attendance differences and employee absence totals',async()=>{for(const format of ['CSV','XLSX']){const h=harness({total:1,items:[{employee_name:'Alex',project_name:'Support',clock_in_at:null,clock_out_at:null,worked_seconds:0,activities:[],planned_start_at:'2026-11-01T00:00:00Z',planned_end_at:'2026-11-01T08:00:00Z',difference_minutes:null,attendance_status:'NO_SHOW'}]});const r=await h.invoke('POST /v1/client/attendance/export',{...filter,format,reporting:'PLANNED',attendanceStatus:'NO_SHOW'});assert.equal(h.calls[0].args.p_attendance,'NO_SHOW');const rows=format==='CSV'?r.body:XLSX.utils.sheet_to_json(XLSX.read(r.body,{type:'buffer'}).Sheets.Attendance,{header:1});assert.ok(JSON.stringify(rows).includes('NO_SHOW'));assert.ok(JSON.stringify(rows).includes('Not clocked in'));assert.ok(JSON.stringify(rows).includes('Planned start'));}const h=harness({total:1,items:[{employee_name:'Alex',project_names:['Support'],shifts:3,active:0,worked_seconds:3600,planned_seconds:7200,late:1,absences:1}]});const r=await h.invoke('POST /v1/client/attendance/export',{...filter,format:'XLSX',reporting:'PLANNED',view:'employees'});const rows=XLSX.utils.sheet_to_json(XLSX.read(r.body,{type:'buffer'}).Sheets.Attendance,{header:1});assert.deepEqual(rows[1].slice(5),[7200,1,1]);});
+
+
+test('admin client directory returns current photos and access levels behind admin authorization',async()=>{
+ const routes=new Map(),calls=[],adminOnly=()=>{},authenticate=()=>{};
+ const clients=[{id:actor,full_name:'Client',email:'client@example.test',status:'ACTIVE',profile_picture_url:'https://example.test/new-photo.jpg'}];
+ const access=[{user_id:actor,project_id:project,access_level:'VIEW_PLAN'}];
+ const db={from(table){const query={select(columns){calls.push({table,columns});return this;},eq(){return this;},is(){return this;},order(){return this;},then(resolve,reject){return Promise.resolve({data:table==='profiles'?clients:table==='client_project_access'?access:[{id:project,name:'Support',is_active:true}],error:null}).then(resolve,reject);}};return query;}};
+ registerClientRoutes({get:(path,...handlers)=>routes.set(path,handlers),post(){},put(){}},{db,authenticate,adminOnly,fail(){},audit(){}});
+ const handlers=routes.get('/v1/admin/client-access');assert.equal(handlers[0],authenticate);assert.equal(handlers[1],adminOnly);
+ const res={set(){return this;},json(body){this.body=body;return this;}};
+ await handlers.at(-1)({},res,error=>{throw error;});
+ assert.equal(res.body.clients[0].profile_picture_url,clients[0].profile_picture_url);
+ assert.equal(res.body.access[0].access_level,'VIEW_PLAN');
+ assert(calls.find(c=>c.table==='profiles').columns.includes('profile_picture_url'));
+ assert(calls.find(c=>c.table==='client_project_access').columns.includes('access_level'));
+});

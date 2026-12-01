@@ -642,6 +642,12 @@ async function renderAdminSection() {
   try { savedState = JSON.parse(sessionStorage.getItem(stateKey) || '{}'); } catch { savedState = {}; }
   const pageState = { page: Number(savedState.page) || 1, size: Number(savedState.size) || 25 };
   const activeFilters = adminPageFilters.get(key) || {};
+  const accountLinkParams = new URLSearchParams(window.location.search);
+  if (key === 'users' && accountLinkParams.get('manage') && accountLinkParams.get('q')) {
+    for (const name of Object.keys(activeFilters)) delete activeFilters[name];
+    activeFilters.q = accountLinkParams.get('q').slice(0, 255); pageState.page = 1;
+    const accountUrl = new URL(window.location.href); accountUrl.searchParams.delete('q'); history.replaceState(history.state, '', accountUrl);
+  }
   adminPageFilters.set(key, activeFilters);
   const requestedRemarks = key === 'entries' ? new URLSearchParams(window.location.search).get('remarks') : null;
   if (requestedRemarks === 'with' || requestedRemarks === 'without') activeFilters.remarks = requestedRemarks;
@@ -869,6 +875,10 @@ async function renderAdminSection() {
   if (manageUserId) {
     const target = view.records.find(record => String(record.id) === String(manageUserId));
     if (target) requestAnimationFrame(() => modal(view, false, target));
+  }
+  if (key === 'users' && new URLSearchParams(window.location.search).get('invite') === 'CLIENT') {
+    const url = new URL(window.location.href); url.searchParams.delete('invite'); history.replaceState(history.state, '', url);
+    requestAnimationFrame(() => { modal(view, true); const role = document.getElementById('adminField1'); if (role) { role.value = 'CLIENT'; role.dispatchEvent(new Event('change', { bubbles: true })); } });
   }
   const search = document.getElementById('sectionSearch'); const count = document.getElementById('sectionResultCount') || document.createElement('span');
   count.id = 'sectionResultCount'; count.className = 'result-count'; tableTitle.append(' ', count);
