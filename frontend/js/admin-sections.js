@@ -98,6 +98,7 @@ async function applyLiveData(key, view, pageState = null, filters = {}) {
       if (projectName) names.push(projectName);
       projectsByUser.set(String(assignment.user_id), names);
     });
+    view.userProfiles = items; view.userAssignments = assignments; view.projectItems = projects;
     view.records = items.map(item => {
       const assignedProjects = projectsByUser.get(String(item.id)) || [];
       const projectLabel = item.role === 'USER' ? (assignedProjects.join(', ') || 'Unassigned') : '—';
@@ -575,6 +576,7 @@ window.ACEPrepareAdminSection = function prepareAdminSection() {
   const key = document.body.dataset.adminView;
   const view = ADMIN_SECTION_CONFIG[key];
   if (!view) return;
+  if (key === 'users' && document.getElementById('usersDirectoryWorkspace')) return;
   document.getElementById('sectionTitle').textContent = view.title;
   const description = document.getElementById('sectionDescription');
   if (description) description.textContent = view.description;
@@ -636,6 +638,7 @@ async function renderAdminSection() {
   }
   const key = document.body.dataset.adminView; const config = ADMIN_SECTION_CONFIG[key]; if (!config) return;
   if (key === 'projects') return window.mountProjectManagement();
+  if (key === 'users' && document.getElementById('usersDirectoryWorkspace')) return mountUsersDirectory();
   const serverPaged = ['users', 'entries', 'invitations', 'departments', 'projects', 'audit', 'inquiries'].includes(key);
   const stateKey = 'ace_admin_page_state_' + key;
   let savedState = {};
@@ -1046,3 +1049,55 @@ async function manageEmployees(project){
   await load();
  };
 })();
+
+// Users share the searchable directory pattern while retaining the established account forms.
+async function mountUsersDirectory(){
+ const root=document.getElementById('usersDirectoryWorkspace');if(!root)return;if(root._directory)return root._directory.reload();
+ const $=id=>document.getElementById(id),list=$('usersDirectoryList'),panel=$('usersAccountPanel'),search=$('sectionSearch');
+ const filters=adminPageFilters.get('users')||{};adminPageFilters.set('users',filters);
+ let saved={};try{saved=JSON.parse(sessionStorage.getItem('ace_admin_page_state_users')||'{}');}catch{}
+ const state={page:Math.max(1,Number(saved.page)||1),size:[10,25,50,100].includes(Number(saved.size))?Number(saved.size):25};
+ const params=new URLSearchParams(location.search);let manageId=params.get('manage'),inviteRole=params.get('invite'),selection='',version=0,loaded=false,view={...ADMIN_SECTION_CONFIG.users,records:[],total:0},timer;
+ if(manageId&&params.get('q')){for(const name of Object.keys(filters))delete filters[name];filters.q=params.get('q').slice(0,255);state.page=1;}
+ const consumeLink=()=>{const url=new URL(location.href);url.searchParams.delete('manage');url.searchParams.delete('q');url.searchParams.delete('invite');history.replaceState(history.state,'',url);};
+ search.value=filters.q||'';$('usersPageSize').value=String(state.size);
+ const avatar=record=>{let photo='';try{const url=new URL(record.avatarUrl);if(['https:','http:'].includes(url.protocol))photo=url.href;}catch{}const initial=(record.cells[0]||'User').trim().split(/\s+/).slice(0,2).map(s=>s[0]||'').join('').toUpperCase();return '<span class="access-avatar">'+esc(initial)+(photo?'<img src="'+esc(photo)+'" alt="" loading="lazy">':'')+'</span>';};
+ const photos=node=>node.querySelectorAll('.access-avatar img').forEach(img=>img.addEventListener('error',()=>img.remove(),{once:true}));
+ const canManage=record=>!record.isHeadAdmin||!!AppState.currentUser?.IsHeadAdmin;
+ function refreshControls(){root.querySelectorAll('.users-role-filters [data-user-role]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.userRole===(filters.role||''))));$('usersClearFilters').disabled=!filters.q&&!filters.role&&!filters.departmentId&&!filters.projectId;}
+ const persist=()=>{try{sessionStorage.setItem('ace_admin_page_state_users',JSON.stringify({page:state.page,size:state.size}));}catch{}};
+ function drawList(){
+  const pages=Math.max(1,Math.ceil(view.total/state.size));$('usersDirectoryCount').textContent=view.total;$('usersDirectoryPage').textContent=view.total?state.page+' / '+pages:'0 people';$('usersPrevious').disabled=state.page<=1;$('usersNext').disabled=state.page>=pages;
+  list.innerHTML=view.records.length?view.records.map(record=>'<button type="button" class="access-client-row'+(record.id===selection?' is-selected':'')+'" data-user-id="'+esc(record.id)+'" aria-pressed="'+(record.id===selection)+'">'+avatar(record)+'<span class="access-client-row-info"><strong>'+esc(record.cells[0])+'</strong><span>'+esc(record.cells[1])+'</span><small><i class="access-status-dot'+(record.cells[5]==='Active'?' is-active':'')+'"></i>'+esc(record.isHeadAdmin?'Head admin':record.cells[2])+'<span>·</span>'+esc(record.cells[5])+'</small></span>'+icon('chevron-right')+'</button>').join(''):'<div class="access-directory-empty">'+icon('users')+'<strong>'+(filters.q||filters.role||filters.departmentId||filters.projectId?'No matching people':'No users yet')+'</strong><p>'+(filters.q||filters.role||filters.departmentId||filters.projectId?'Try another search or clear the filters.':'Invite someone to add them to the workspace.')+'</p><button type="button" class="btn btn-outline btn-sm" id="usersEmptyAction">'+(filters.q||filters.role||filters.departmentId||filters.projectId?'Clear filters':'Invite user')+'</button></div>';
+  $('usersEmptyAction')?.addEventListener('click',()=>filters.q||filters.role||filters.departmentId||filters.projectId?clearFilters():invite());photos(list);
+ }
+ function drawAccount(){
+  const record=view.records.find(r=>r.id===selection);if(!record){panel.innerHTML='<div class="access-directory-empty">'+icon('users')+'<strong>No account selected</strong><p>Matching accounts will appear in the directory.</p></div>';return;}
+  const raw=view.userProfiles?.find(r=>r.id===record.id),employee=record.cells[2]==='Employee',client=record.cells[2]==='Client';
+  const assignments=(view.userAssignments||[]).filter(a=>String(a.user_id)===String(record.id)).map(a=>(view.projectItems||[]).find(p=>p.id===a.project_id)).filter(Boolean);
+  panel.innerHTML='<header class="access-client-identity"><div class="access-identity-person">'+avatar(record)+'<div><h2>'+esc(record.cells[0])+'</h2><p>'+esc(record.cells[1])+'</p><span class="access-account-status"><i class="access-status-dot'+(record.cells[5]==='Active'?' is-active':'')+'"></i>'+esc(record.cells[5])+' account</span></div></div><span class="users-account-role">'+esc(record.isHeadAdmin?'Head administrator':record.cells[2])+'</span></header><div class="users-account-actions">'+(canManage(record)?'<button type="button" class="btn btn-primary" id="tutorialUserActions">'+icon('settings')+(record.cells[5]==='Pending'?'Review account':'Manage account')+'</button>':'<span class="users-protected-account">'+icon('shield')+'Managed by the head administrator</span>')+(employee?'<a class="btn btn-outline" href="employee-profile.html?user='+encodeURIComponent(record.id)+'">'+icon('eye')+'Employee profile</a>':client?'<a class="btn btn-outline" href="client-access.html?client='+encodeURIComponent(record.id)+'">'+icon('key-round')+'Client access</a>':'')+'</div><section class="users-account-section"><h3>Account details</h3><dl class="users-account-details">'+[['Email',record.cells[1]],['Account type',record.isHeadAdmin?'Head administrator':record.cells[2]],['Department',record.cells[4]==='—'?'No department':record.cells[4]],['Status',record.cells[5]],...(raw?.created_at?[['Added',new Date(raw.created_at).toLocaleDateString('en-GB',{timeZone:'Asia/Manila',day:'numeric',month:'short',year:'numeric'})]]:[])].map(([label,value])=>'<div><dt>'+esc(label)+'</dt><dd>'+esc(value)+'</dd></div>').join('')+'</dl></section>'+(employee?'<section class="users-account-section"><div class="users-assignment-heading"><h3>Project assignments</h3><span>'+assignments.length+'</span></div><div class="users-assignment-list">'+(assignments.length?assignments.map(project=>'<div>'+icon('folder')+'<span>'+esc(project.name)+'</span><small>'+(project.is_active?'Active':'Inactive')+'</small></div>').join(''):'<p class="users-no-assignment">No projects assigned.</p>')+'</div><p class="users-account-help">Change project and schedule assignments in Manage account.</p></section>':client?'<section class="users-account-section"><h3>Attendance access</h3><p class="users-account-help">View or change the projects shared with this client from Client access.</p></section>':'');
+  $('tutorialUserActions')?.addEventListener('click',()=>modal(view,false,record));photos(panel);
+ }
+ function selectUser(id,scroll=false){selection=id;drawList();drawAccount();if(scroll&&matchMedia('(max-width:760px)').matches)requestAnimationFrame(()=>panel.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}));}
+ function invite(role){modal(view,true);if(role==='CLIENT'){const select=document.getElementById('adminField1');select.value='CLIENT';select.dispatchEvent(new Event('change',{bubbles:true}));}}
+ let metadata,departments;
+ function drawFilters(){for(const [id,items,all]of [['usersDepartment',departments,'All departments'],['usersProject',view.projectItems||[],'All projects']]){const select=$(id),value=id==='usersDepartment'?filters.departmentId:filters.projectId;select.innerHTML='<option value="">'+all+'</option>'+(id==='usersProject'?'<option value="__UNASSIGNED__">Unassigned employees</option>':'')+items.map(item=>'<option value="'+esc(item.id)+'">'+esc(item.name)+'</option>').join('');select.value=value||'';select.disabled=false;select._aceSelectRefresh?.();}refreshControls();}
+ async function reload(){
+  const current=++version;list.setAttribute('aria-busy','true');$('usersRefresh').disabled=true;$('usersRefresh').textContent='Refreshing…';refreshControls();
+  const next={...ADMIN_SECTION_CONFIG.users,records:[],total:0};
+  try{const results=await Promise.all([applyLiveData('users',next,{...state},{...filters}),departments?Promise.resolve(departments):(metadata ||= liveRequest('/v1/departments'))]);if(!root.isConnected||current!==version)return;departments=results[1];view=next;loaded=true;
+   const pages=Math.max(1,Math.ceil(view.total/state.size));if(state.page>pages){state.page=pages;persist();return reload();}
+   AppState.departments=departments.map(departmentRecord);AppState.projects=(view.projectItems||[]).map(projectRecord);AppState.userProjects=(view.userAssignments||[]).map(a=>({UserId:a.user_id,ProjectId:a.project_id,AssignedAt:a.assigned_at,IsActive:true}));
+   drawFilters();selectUser(view.records.some(r=>r.id===manageId)?manageId:view.records.some(r=>r.id===selection)?selection:view.records[0]?.id||'');
+   if(manageId){const record=view.records.find(r=>r.id===manageId);manageId=null;consumeLink();if(record&&canManage(record))requestAnimationFrame(()=>modal(view,false,record));}
+   const quick=sessionStorage.getItem('ace_workspace_quick_action');if(inviteRole==='CLIENT'||quick==='invite-user'){const role=inviteRole;inviteRole=null;consumeLink();if(quick==='invite-user')sessionStorage.removeItem('ace_workspace_quick_action');requestAnimationFrame(()=>invite(role));}
+  }catch(error){if(!root.isConnected||current!==version)return;metadata=null;showToast(error.message||'Could not load users.','error');if(!loaded){list.innerHTML='<div class="access-directory-empty"><strong>Users could not be loaded</strong><p>Please try again.</p><button class="btn btn-outline btn-sm" type="button" id="usersRetry">Try again</button></div>';panel.innerHTML='<div class="access-directory-empty">'+icon('users')+'<strong>Account details unavailable</strong><p>Retry loading the directory to view accounts.</p></div>';$('usersDirectoryCount').textContent='—';$('usersRetry').onclick=reload;}}
+  finally{if(root.isConnected&&current===version){list.setAttribute('aria-busy','false');$('usersRefresh').disabled=false;$('usersRefresh').textContent='Refresh';}}
+ }
+ function applyFilters(){filters.q=search.value.trim();filters.departmentId=$('usersDepartment').value;filters.projectId=$('usersProject').value;state.page=1;persist();void reload();}
+ function clearFilters(){for(const key of Object.keys(filters))delete filters[key];search.value='';$('usersDepartment').value='';$('usersProject').value='';state.page=1;persist();if(departments)drawFilters();else refreshControls();void reload();}
+ list.addEventListener('click',event=>{const row=event.target.closest('[data-user-id]');if(row)selectUser(row.dataset.userId,true);});search.addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(applyFilters,220);});
+ root.querySelectorAll('.users-role-filters [data-user-role]').forEach(button=>button.addEventListener('click',()=>{clearTimeout(timer);filters.role=button.dataset.userRole;applyFilters();}));$('usersDepartment').onchange=applyFilters;$('usersProject').onchange=applyFilters;$('usersClearFilters').onclick=clearFilters;$('usersRefresh').onclick=reload;
+ $('usersPrevious').onclick=()=>{if(state.page<=1)return;state.page--;persist();void reload();};$('usersNext').onclick=()=>{if(state.page>=Math.ceil(view.total/state.size))return;state.page++;persist();void reload();};$('usersPageSize').onchange=()=>{state.size=Number($('usersPageSize').value);state.page=1;persist();void reload();};$('sectionAction').onclick=()=>invite();
+ root._directory={reload};await reload();
+}
