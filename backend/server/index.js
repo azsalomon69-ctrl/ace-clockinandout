@@ -1,3 +1,4 @@
+import { resolveAuditLabels, auditNameSearch } from './audit-labels.js';
 import { auditRequestDetails, auditRecordDetails, recoverLegacyAuditInsert } from './audit-details.js';
 import { enrichPlannedAttendance } from './planned-attendance.js';
 import { registerPlanningRoutes } from './shift-planning.js';
@@ -1590,15 +1591,16 @@ app.delete('/v1/reports/:id', authenticate, adminOnly, async (req, res, next) =>
 app.get('/v1/audit-logs', authenticate, adminOnly, async (req, res, next) => { try {
   const paging = pageParams(req);
   const search = String(req.query.q || '').slice(0,200).replace(/[,()]/g,' ');
+  const matchingIds = await auditNameSearch(db,search);
   const build = rich => {
     let request = db.from('audit_logs').select('*, profiles(full_name,email)', paging.paged ? {count:'exact'} : undefined).order('created_at',{ascending:false});
-    if(search)request=request.or(['action','description',...(rich?['details->>inputs','details->>changes','details->>record','details->>actor']:[])].map(field=>field+'.ilike.%'+search+'%').join(','));
+    if(search)request=request.or(['action','description',...(rich?['details->>inputs','details->>changes','details->>record','details->>actor']:[])].map(field=>field+'.ilike.%'+search+'%').concat(matchingIds.map(id=>'description.ilike.%'+id+'%')).join(','));
     return paging.paged?request:request.limit(250);
   };
-  try { res.json(await pagedResult(build(true),paging)); }
+  try { res.json(await resolveAuditLabels(db, await pagedResult(build(true),paging))); }
   catch(error) {
     if(!['PGRST204','42703'].includes(error.code)||!/\bdetails\b/i.test(error.message||''))throw error;
-    res.json(await pagedResult(build(false),paging));
+    res.json(await resolveAuditLabels(db, await pagedResult(build(false),paging)));
   }
 } catch(error){next(error);} });
 

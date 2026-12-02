@@ -165,7 +165,7 @@ async function applyLiveData(key, view, pageState = null, filters = {}) {
   } else if (key === 'audit') {
     const params = new URLSearchParams(); if (pageState) { params.set('page', pageState.page); params.set('pageSize', pageState.size); } if (filters.q) params.set('q', filters.q);
     const response = await liveRequest('/v1/audit-logs' + (params.size ? '?' + params : '')); const items = response.items || response; view.total = response.total ?? items.length;
-    view.records = items.map(item => ({ id: item.id, auditEvent: item, cells: [time(item.created_at), item.details?.actor?.name || item.details?.actor?.email || item.profiles?.full_name || item.profiles?.email || 'System', auditAction(item.action), humanizeEnum(item.entity_type), item.description || '—', '#' + item.id] }));
+    view.records = items.map(item => ({ id: item.id, auditEvent: item, cells: [time(item.created_at), item.details?.actor?.name || item.details?.actor?.email || item.profiles?.full_name || item.profiles?.email || 'System', auditAction(item.action), humanizeEnum(item.entity_type), item.display_description || item.description || '—', '#' + item.id] }));
     view.stats = [[items.length, 'Recorded events'], [items.filter(item => item.action === 'LOGIN').length, 'Sign-ins'], [items.filter(item => /REPORT/i.test(item.action)).length, 'Reports exported']];
   }
 }
@@ -548,20 +548,20 @@ function openTimeEntryExport(records) {
 
 function auditDetailsMarkup(event) {
  const details=event.details || {};
- const labels={clock_in_at:'Clock in',clock_out_at:'Clock out',started_at:'Activity started',ended_at:'Activity ended',start_at:'Starts',end_at:'Ends',duration_seconds:'Worked time',user_id:'Employee ID',employee_id:'Employee ID',project_id:'Project ID',full_name:'Name',department_id:'Department ID',final_note:'Clock-out note',manual_reason:'Reason',overtime_approved_seconds:'Approved overtime seconds'};
+ const labels={clock_in_at:'Clock in',clock_out_at:'Clock out',started_at:'Activity started',ended_at:'Activity ended',start_at:'Starts',end_at:'Ends',duration_seconds:'Worked time',user_id:'Employee',employee_id:'Employee',project_id:'Project',full_name:'Name',department_id:'Department',schedule_id:'Schedule',final_note:'Clock-out note',manual_reason:'Reason',overtime_approved_seconds:'Approved overtime seconds'};
  const label=key=>labels[key] || humanizeEnum(key);
- const value=(v,key)=>v!=null&&['duration_seconds','overtime_approved_seconds'].includes(key)&&Number.isFinite(Number(v))?Math.floor(Math.max(0,Number(v))/3600)+'h '+Math.floor(Math.max(0,Number(v))%3600/60)+'m '+Math.floor(Math.max(0,Number(v))%60)+'s':v===null||v===undefined?'Not set':typeof v==='boolean'?(v?'Yes':'No'):Array.isArray(v)?v.map(item=>value(item)).join(' · '):typeof v==='object'?Object.entries(v).map(([k,val])=>label(k)+': '+value(val,k)).join('\n'):typeof v==='string'&&/^\d{4}-\d\d-\d\dT/.test(v)&&Number.isFinite(Date.parse(v))?new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Manila',dateStyle:'medium',timeStyle:'medium'}).format(new Date(v))+' PH':String(v);
- const rows=obj=>Object.entries(obj||{}).map(([k,v])=>'<div><dt>'+esc(label(k))+'</dt><dd>'+esc(value(v,k))+'</dd></div>').join('');
+ const value=(v,key)=>Array.isArray(v)&&key==='projectIds'?v.map(id=>event.reference_names?.[String(id).toLowerCase()]||'Unavailable project').join(' · '):typeof v==='string'&&['user_id','employee_id','project_id','userId','employeeId','projectId','department_id','departmentId','schedule_id','scheduleId'].includes(key)?(event.reference_names?.[v.toLowerCase()]||'Unavailable reference'):v!=null&&['duration_seconds','overtime_approved_seconds'].includes(key)&&Number.isFinite(Number(v))?Math.floor(Math.max(0,Number(v))/3600)+'h '+Math.floor(Math.max(0,Number(v))%3600/60)+'m '+Math.floor(Math.max(0,Number(v))%60)+'s':v===null||v===undefined?'Not set':typeof v==='boolean'?(v?'Yes':'No'):Array.isArray(v)?v.map(item=>value(item)).join(' · '):typeof v==='object'?Object.entries(v).map(([k,val])=>label(k)+': '+value(val,k)).join('\n'):typeof v==='string'&&/^\d{4}-\d\d-\d\dT/.test(v)&&Number.isFinite(Date.parse(v))?new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Manila',dateStyle:'medium',timeStyle:'medium'}).format(new Date(v))+' PH':String(v);
+ const rows=obj=>Object.entries(obj||{}).filter(([k])=>k!=='id').map(([k,v])=>'<div><dt>'+esc(label(k))+'</dt><dd>'+esc(value(v,k))+'</dd></div>').join('');
  let html='';
  for(const change of details.changes || []) {
   const before=change.before||{},after=change.after||{};
-  const keys=[...new Set([...Object.keys(before),...Object.keys(after)])].filter(k=>JSON.stringify(before[k])!==JSON.stringify(after[k]));
+  const keys=[...new Set([...Object.keys(before),...Object.keys(after)])].filter(k=>k!=='id'&&JSON.stringify(before[k])!==JSON.stringify(after[k]));
   if(!keys.length)continue;
   html+='<section class="admin-details-drawer-section audit-change-section"><h3>'+esc(humanizeEnum(change.table))+'</h3><div class="audit-change-heading"><span>Field</span><span>Before</span><span>After</span></div>'+keys.map(k=>'<div class="audit-change-row"><strong>'+esc(label(k))+'</strong><span>'+esc(value(before[k],k))+'</span><span>'+esc(value(after[k],k))+'</span></div>').join('')+'</section>';
  }
  if(details.inputs&&Object.keys(details.inputs).length)html+='<section class="admin-details-drawer-section audit-input-section"><h3>Submitted details</h3><dl>'+rows(details.inputs)+'</dl></section>';
  if(details.record&&!(details.changes||[]).length)html+='<section class="admin-details-drawer-section audit-input-section"><h3>Record at the time</h3><dl>'+rows(details.record)+'</dl></section>';
- const context={...(event.entity_id?{'Target record ID':event.entity_id}:{}),...(event.request_id?{'Request ID':event.request_id}:{}),...(event.ip_address?{'IP address':event.ip_address}:{}),...(event.user_agent?{'Browser / device':event.user_agent}:{})};
+ const context={...(event.display_description&&event.display_description!==event.description?{'Original recorded description':event.description}:{}),...(event.entity_id?{'Target record ID':event.entity_id}:{}),...(event.request_id?{'Request ID':event.request_id}:{}),...(event.ip_address?{'IP address':event.ip_address}:{}),...(event.user_agent?{'Browser / device':event.user_agent}:{})};
  if(Object.keys(context).length)html+='<details class="audit-technical-context"><summary>Technical details</summary><dl>'+rows(context)+'</dl></details>';
  if(!details.inputs&&!details.record&&!(details.changes||[]).length)html+='<p class="audit-legacy-note">Additional change details were not captured for this event.</p>';
  return html;

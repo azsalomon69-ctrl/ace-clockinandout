@@ -44,7 +44,7 @@ async function searchAudit(error){
  let handlers;const filters=[],forwarded=[];let attempts=0;
  const query={select(){return this},order(){return this},or(value){filters.push(value);return this},limit(){return this}};
  const start=server.indexOf("app.get('/v1/audit-logs'");
- vm.runInNewContext(server.slice(start,server.indexOf('\napp.use(',start)),{app:{get:(path,...args)=>handlers=args},authenticate(){},adminOnly(){},pageParams:()=>({paged:false}),db:{from:()=>query},pagedResult:async()=>{if(attempts++===0&&error)throw error;return []}});
+ vm.runInNewContext(server.slice(start,server.indexOf('\napp.use(',start)),{app:{get:(path,...args)=>handlers=args},authenticate(){},adminOnly(){},pageParams:()=>({paged:false}),resolveAuditLabels:async(db,result)=>result,auditNameSearch:async()=>[],db:{from:()=>query},pagedResult:async()=>{if(attempts++===0&&error)throw error;return []}});
  const res={json(value){this.body=value;}};
  await handlers.at(-1)({query:{q:'Employee name'}},res,e=>forwarded.push(e));return {filters,forwarded,res};
 }
@@ -54,4 +54,9 @@ test('audit search includes captured inputs and falls back safely before the mig
 });
 test('audit search does not hide an unrelated database failure',async()=>{
  const error={code:'XX000',message:'Database unavailable'};const result=await searchAudit(error);assert.equal(result.filters.length,1);assert.equal(result.forwarded[0],error);
+});
+
+test('event details resolve employee and project reference names',()=>{
+ const html=markup({reference_names:{'employee-id':'Ethan Salomon','project-id':'Information Technology'},details:{changes:[{table:'time_entries',before:{project_id:null},after:{project_id:'project-id',user_id:'employee-id'}}]}});
+ assert.match(html,/Ethan Salomon/);assert.match(html,/Information Technology/);assert(!html.includes('employee-id'));
 });
