@@ -78,11 +78,12 @@
             if (version !== detailVersion) return;
             const payload = receipt?.payload || review.evidence;
             const canAccept = !review.decision && receipt && review.code !== 'ACTION_PAYLOAD_MISMATCH' &&
-                (payload.type !== 'clock_out' || (shift && !shift.clock_out_at && !shift.deleted_at &&
-                    Date.parse(shift.clock_in_at) <= Date.parse(receipt.tapped_at))) &&
+                (payload.type !== 'clock_out' || (shift && !shift.deleted_at &&
+                    (shift.clock_out_at || Date.parse(shift.clock_in_at) <= Date.parse(receipt.tapped_at)))) &&
                 (payload.type !== 'clock_in' || !shift);
             const unavailableReason = review.code === 'ACTION_PAYLOAD_MISMATCH' ? 'The action contains conflicting information and cannot be accepted.' : !receipt ? 'There is no original receipt to apply. Verify the employee’s time before adding or correcting an entry.' : shift?.deleted_at ? 'This shift was removed. Review the recorded entry before making a correction.' : payload.type === 'clock_out' && shift?.clock_out_at ? 'This shift already has a clock-out. Open the recorded shift and use Correct time to change it.' : 'This tap cannot be applied to the current shift. Review the recorded entry before correcting its time.';
             document.querySelectorAll('[data-review]').forEach(button => { const active = button.dataset.review === id; button.classList.toggle('is-selected', active); button.setAttribute('aria-pressed', String(active)); });
+            const alreadyClosed = canAccept && payload.type === 'clock_out' && Boolean(shift?.clock_out_at);
             const employee = review.employee?.full_name || review.employee?.email || review.user_id;
             const outcome = review.decision === 'accepted' ? 'Accepted' : review.decision === 'rejected' ? 'Declined' : 'Needs a decision';
             const reason = shift?.stopped_by_at && review.code === 'SHIFT_NOT_OPEN'
@@ -126,11 +127,11 @@
                 ]));
             } else {
                 panel.insertAdjacentHTML('beforeend', `<form class="clock-review-decision">
-                    ${canAccept ? '<p>Accept applies the original tap time after ACE rechecks the shift.</p>' :
+                    ${canAccept ? (alreadyClosed ? '<div class="clock-review-guidance"><strong>Shift already closed</strong><p>Accept resolves the employee’s pending clock-out request and keeps the recorded shift times unchanged.</p></div>' : '<p>Accept applies the original tap time after ACE rechecks the shift.</p>') :
                         '<div class="clock-review-guidance"><strong>Why Accept is unavailable</strong><p>' + esc(unavailableReason) + '</p></div>'}
                     <label class="clock-review-reason">Decision reason <small>Required for the audit log</small><textarea placeholder="Explain what you verified and why you chose this decision…" class="form-textarea" name="reason" required maxlength="1000"></textarea></label>
                     <p role="status"></p>
-                    <div class="clock-review-actions">${canAccept ? '<button type="submit" class="btn btn-primary" value="accepted">' + icon('check') + 'Accept original tap</button>' : '<span class="clock-review-unavailable" tabindex="0" title="' + esc(unavailableReason) + '"><button type="button" class="btn btn-outline" disabled>Accept unavailable</button></span>'}
+                    <div class="clock-review-actions">${canAccept ? '<button type="submit" class="btn btn-primary" value="accepted">' + icon('check') + (alreadyClosed ? 'Accept and resolve request' : 'Accept original tap') + '</button>' : '<span class="clock-review-unavailable" tabindex="0" title="' + esc(unavailableReason) + '"><button type="button" class="btn btn-outline" disabled>Accept unavailable</button></span>'}
                     ${!canAccept && shift && !shift.deleted_at ? '<a class="btn btn-primary" href="/time-entry-details?entry=' + encodeURIComponent(shift.id) + '">' + icon('square-pen') + 'Correct recorded time</a>' : ''}
                     <button type="submit" class="btn btn-outline clock-review-reject" value="rejected">${icon('x')}Reject request</button></div>
                 </form>`);
