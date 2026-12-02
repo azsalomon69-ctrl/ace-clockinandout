@@ -1442,6 +1442,7 @@ function installPageFadeNavigation() {
     if (document.body.dataset.pageFadeReady === 'true') return;
     document.body.dataset.pageFadeReady = 'true';
     let navigating = false;
+    let mountedRoute = window.location.pathname + window.location.search;
     const routeModules = {
         'deleted-users.js': 'mountDeletedUsers',
         'schedule-flex.js': 'mountScheduleFlex',
@@ -1570,6 +1571,7 @@ function installPageFadeNavigation() {
             if (unsupportedModule) { window.location.assign(destination.href); return; }
             main.className = nextMain.className;
             main.innerHTML = nextMain.innerHTML;
+            mountedRoute = destination.pathname + destination.search;
             const nextView = parsed.body.dataset.adminView;
             if (nextView) document.body.dataset.adminView = nextView;
             else delete document.body.dataset.adminView;
@@ -1613,6 +1615,9 @@ function installPageFadeNavigation() {
     });
 
     window.addEventListener('popstate', () => {
+        // Hash-only history changes stay within the mounted document. Assigning
+        // that same URL again can re-enter popstate and overflow the stack.
+        if (mountedRoute === window.location.pathname + window.location.search || navigating) return;
         if (document.body.classList.contains('has-app-shell')) void navigateDashboardRoute(window.location.href, false);
     });
 }
