@@ -36,3 +36,5 @@
 html[data-theme="dark"] .planning-dialog{color-scheme:dark}
 html[data-theme="light"] .planning-dialog{color-scheme:light}
 .planning-dialog :is(.form-input,.form-select,.form-textarea,.ace-select-trigger,.client-date-trigger,.ace-time-trigger){transition:border-color .15s,outline-color .15s}
+
+.planning-expired-summary{padding:14px;border:1px solid var(--ace-border);border-radius:8px;background:var(--ace-surface-input);font-size:13px}.planning-expired-summary p{margin:6px 0}.planning-expired-summary span{font-size:11px;color:var(--ace-text-secondary)}
