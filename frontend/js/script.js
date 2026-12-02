@@ -1660,18 +1660,28 @@ function initializeAppShell() {
     let mobileReturnFocus = null;
     const setMobileNavigation = (open, { restoreFocus = true } = {}) => {
         if (open && !document.body.classList.contains('shell-mobile-open')) mobileReturnFocus = document.activeElement;
+        const hidden = !open && compactNavigation.matches;
+        if (!hidden) { sidebar.inert = false; sidebar.removeAttribute('aria-hidden'); }
+        // Move focus before hiding the sidebar. This also covers link navigation
+        // and a desktop-to-mobile resize while a sidebar link is focused.
+        if (hidden && (sidebar.contains(document.activeElement) || restoreFocus)) {
+            let target = restoreFocus && mobileReturnFocus instanceof HTMLElement && document.contains(mobileReturnFocus) && !sidebar.contains(mobileReturnFocus) ? mobileReturnFocus : document.querySelector('main.main-content');
+            if (target?.matches('main')) target.setAttribute('tabindex','-1');
+            target?.focus({preventScroll:true});
+            if (sidebar.contains(document.activeElement)) mobileToggle.focus({preventScroll:true});
+        }
         document.body.classList.toggle('shell-mobile-open', open);
-        sidebar.setAttribute('aria-hidden', String(!open && compactNavigation.matches));
+        sidebar.inert = hidden;
+        if (hidden) sidebar.setAttribute('aria-hidden','true');
         mobileToggle.setAttribute('aria-expanded', String(open));
         mobileToggle.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
         employeeBottomNav?.querySelector('[data-bottom-nav-more]')?.setAttribute('aria-expanded', String(open));
-        if (open) requestAnimationFrame(() => sidebar.querySelector('.shell-link.active, .shell-nav-group-toggle, .shell-link, .shell-account')?.focus());
-        else if (restoreFocus && mobileReturnFocus instanceof HTMLElement && document.contains(mobileReturnFocus)) mobileReturnFocus.focus();
+        if (open) requestAnimationFrame(() => { if(document.body.classList.contains('shell-mobile-open')) sidebar.querySelector('.shell-link.active, .shell-nav-group-toggle, .shell-link, .shell-account')?.focus(); });
         window.dispatchEvent(new CustomEvent('ace:sidebar-state-change', { detail: { mobileOpen: open } }));
     };
     window.ACECloseMobileNavigation = setMobileNavigation.bind(null, false);
     setMobileNavigation(false, { restoreFocus: false });
-    compactNavigation.addEventListener('change', () => sidebar.setAttribute('aria-hidden', String(!document.body.classList.contains('shell-mobile-open') && compactNavigation.matches)));
+    compactNavigation.addEventListener('change', () => setMobileNavigation(document.body.classList.contains('shell-mobile-open'), {restoreFocus:false}));
     mobileToggle.addEventListener('click', () => setMobileNavigation(!document.body.classList.contains('shell-mobile-open')));
     overlay.addEventListener('click', () => setMobileNavigation(false));
     sidebar.querySelectorAll('.shell-link').forEach(link => link.addEventListener('click', () => setMobileNavigation(false, { restoreFocus: false })));
@@ -3299,10 +3309,11 @@ function applySuppliedIcons() {
         generateReportBtn: 'file-text', inviteUserBtn: 'user-plus', manageDepartmentsBtn: 'building', manageProjectsBtn: 'folder',
         mainClockInBtn: 'timer', mainClockOutBtn: 'log-out', clockInBtn: 'timer', clockOutBtn: 'log-out', sessionClockOutBtn: 'log-out',
         applyFiltersBtn: 'funnel', clearFiltersBtn: 'eraser', exportCsvBtn: 'download', exportXlsxBtn: 'download', exportPdfBtn: 'download',
-        viewAllEntriesBtn: 'eye'
+        viewAllEntriesBtn: 'eye', logoutBtn:'log-out', recordActivityBtn:'file-text', planningSettings:'settings', manageSchedulesBtn:'calendar-days'
     };
     const inferIcon = text => {
         const value = String(text || '').toLowerCase();
+        if (/sign out|log out|logout/.test(value)) return 'log-out';
         if (value.includes('sign in') || value.includes('log in') || value.includes('login')) return 'log-in';
         if (value.includes('clock out')) return 'log-out';
         if (value.includes('secure') || value.includes('security') || value.includes('permission')) return 'shield';
@@ -3317,7 +3328,7 @@ function applySuppliedIcons() {
         if (value.includes('project') || value.includes('folder')) return 'folder';
         if (value.includes('audit')) return 'brick-wall-shield';
         if (value.includes('report') || value.includes('analytic') || value.includes('chart') || value.includes('month')) return 'chart-column-big';
-        if (value.includes('calendar') || value.includes('date') || value.includes('week')) return 'calendar-days';
+        if (value.includes('schedule') || value.includes('calendar') || value.includes('date') || value.includes('week')) return 'calendar-days';
         if (value.includes('clock') || value.includes('time') || value.includes('hour') || value.includes('duration') || value.includes('entries')) return 'timer';
         if (value.includes('invite') || value.includes('add user')) return 'user-plus';
         if (value.includes('user') || value.includes('profile') || value.includes('account') || value.includes('active')) return 'users';
@@ -3336,11 +3347,13 @@ function applySuppliedIcons() {
         return 'info';
     };
     document.querySelectorAll('svg:not(.help-bot-mascot)').forEach(svg => {
+        if(svg.closest('.btn-google'))return;
         const owner = svg.closest('button, a, .stat-card, .summary-card, .feature-card, .step-card, .info-feature, .modal-header, .input-group, .settings-tab, .profile-avatar') || svg.parentElement;
         const button = svg.closest('button');
         const inputGroup = svg.closest('.input-group');
         const input = inputGroup?.querySelector('input');
         let name = button && buttonIcons[button.id];
+        if(!name&&button?.matches('.btn'))name=inferActionIcon(button.textContent||button.getAttribute('aria-label'));
         if (!name && button?.classList.contains('password-toggle')) name = 'eye';
         if (!name && svg.closest('.modal-close')) name = 'x';
         if (!name && !button && input) name = input.type === 'password' || input.id.toLowerCase().includes('password') ? 'key-round' : 'mail';
@@ -3361,23 +3374,53 @@ function applySuppliedIcons() {
     // buttons retain their purpose-built treatment. Routed pages and dialogs
     // can add buttons after this initial pass, so the same small helper is used
     // by the observer below as well.
+    function inferActionIcon(text) {
+        const label=String(text||'').trim().toLowerCase();
+        if (/^(clear|reset)/.test(label)) return 'eraser';
+        if (/^(refresh|reload|retry|try again|check again)/.test(label)) return 'refresh-cw';
+        if (/^restore/.test(label)) return 'rotate-ccw';
+        if (/^(delete|remove|revoke|reject)/.test(label)) return 'trash';
+        if (/^(archive|move to deleted)/.test(label)) return 'archive';
+        if (/^(save|apply|confirm|accept|approve|done|publish)/.test(label)) return 'check';
+        if (/^(cancel|close|discard)/.test(label)) return 'x';
+        if (/^(export|download)/.test(label)) return 'download';
+        if (/^import/.test(label)) return 'file-text';
+        if (/^copy/.test(label)) return 'copy';
+        if (/^plan/.test(label)) return 'calendar-days';
+        if (/^(submit|send)/.test(label)) return /message|feedback|remark/.test(label)?'message-circle-more':'mail';
+        if (/^(edit|change|correct)/.test(label)) return 'square-pen';
+        if (/^(new|add|create)/.test(label)) return /user|client|employee/.test(label)?'user-plus':'plus';
+        if (/^invite/.test(label)) return 'user-plus';
+        if (/^sign out|^log out|^logout/.test(label)) return 'log-out';
+        if (/^view|^open/.test(label)) return 'eye';
+        if (/activity/.test(label)) return 'file-text';
+        return inferIcon(text);
+    };
     const addActionButtonIcon = button => {
-        if (!(button instanceof HTMLButtonElement) || button.dataset.aceButtonIconReady === 'true') return;
-        button.dataset.aceButtonIconReady = 'true';
-        if (button.matches('.btn-google, .password-toggle, .modal-close, .toast-close')) return;
-        const name = buttonIcons[button.id] || inferIcon(button.textContent || button.getAttribute('aria-label'));
-        if (!name || name === 'info' && !/learn|help|details/i.test(button.textContent || '')) return;
-        if (button.querySelector('img, svg')) return;
+        if (!(button instanceof HTMLElement) || button.matches('.btn-google,.password-toggle') || button.getAttribute('aria-busy')==='true' || button.querySelector('.btn-busy-spinner')) return;
+        if(button.matches('.modal-close,.toast-close,.project-more-button')&&!button.querySelector('img,svg')) {
+            button.innerHTML=suppliedIconMarkup(button.matches('.project-more-button')?'ellipsis':'x');
+            if(!button.hasAttribute('aria-label'))button.setAttribute('aria-label','Close');
+            return;
+        }
+        if(!button.matches('button.btn,a.btn')||button.querySelector('img,svg'))return;
+        const name=buttonIcons[button.id] || inferActionIcon(button.textContent || button.getAttribute('aria-label'));
+        if(!name || name==='info'&&!/learn|help|details/i.test(button.textContent||''))return;
         button.insertAdjacentHTML('afterbegin', suppliedIconMarkup(name));
     };
-    document.querySelectorAll('button.btn').forEach(addActionButtonIcon);
+    const selector='button.btn,a.btn,.modal-close,.toast-close,.project-more-button';
+    document.querySelectorAll(selector).forEach(addActionButtonIcon);
     if (!window.aceActionButtonIconObserver) {
-        window.aceActionButtonIconObserver = new MutationObserver(records => records.forEach(record => record.addedNodes.forEach(node => {
-            if (!(node instanceof Element)) return;
-            if (node.matches?.('button.btn')) addActionButtonIcon(node);
-            node.querySelectorAll?.('button.btn').forEach(addActionButtonIcon);
-        })));
-        window.aceActionButtonIconObserver.observe(document.body, { childList: true, subtree: true });
+        window.aceActionButtonIconObserver = new MutationObserver(records => {
+            const targets=new Set();
+            records.forEach(record=>{
+                const owner=record.target instanceof Element?record.target.closest(selector):record.target.parentElement?.closest(selector);
+                if(owner)targets.add(owner);
+                record.addedNodes.forEach(node=>{if(!(node instanceof Element))return;if(node.matches(selector))targets.add(node);node.querySelectorAll(selector).forEach(button=>targets.add(button));});
+            });
+            targets.forEach(addActionButtonIcon);
+        });
+        window.aceActionButtonIconObserver.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-busy']});
     }
 }
 
@@ -3572,11 +3615,12 @@ function openModal(modalId) {
     const modal = document.getElementById(modalId);
     if (modal) {
         modal._trigger = document.activeElement;
+        modal.inert = false;
         modal.classList.add('active');
         modal.setAttribute('aria-hidden', 'false');
         document.body.classList.add('modal-open');
         const focusTarget = modal._focusTarget || modal.querySelector('input:not([disabled]), select:not([disabled]), textarea:not([disabled]), button');
-        window.setTimeout(() => focusTarget?.focus(), 30);
+        window.setTimeout(() => {if(modal.classList.contains('active')&&!modal.inert)focusTarget?.focus();}, 30);
     }
 
 }
@@ -3594,10 +3638,19 @@ function closeModal(modalId) {
     const modal = document.getElementById(modalId);
     if (modal?.dataset.accountSaving === 'true') return;
     if (modal) {
-        modal.classList.remove('active');
+        const trigger = modal._trigger;
+        if (trigger?.isConnected && !modal.contains(trigger)) trigger.focus?.({preventScroll:true});
+        if (modal.contains(document.activeElement)) {
+            const parent = [...document.querySelectorAll('.modal.active')].find(node=>node!==modal);
+            const fallback = parent?.querySelector('button:not([disabled]),input:not([disabled])') || document.querySelector('main.main-content');
+            if(fallback?.matches('main'))fallback.setAttribute('tabindex','-1');
+            fallback?.focus({preventScroll:true});
+            if(modal.contains(document.activeElement))document.activeElement?.blur?.();
+        }
+        modal.inert = true;
         modal.setAttribute('aria-hidden', 'true');
+        modal.classList.remove('active');
         if (!document.querySelector('.modal.active')) document.body.classList.remove('modal-open');
-        modal._trigger?.focus?.();
     }
 }
 

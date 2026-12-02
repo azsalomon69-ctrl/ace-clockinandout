@@ -257,7 +257,7 @@ test('action buttons retain visible icons after dynamic page content is added', 
   const styles = readFileSync(new URL('../../frontend/css/app.css', import.meta.url), 'utf8');
   assert.match(shellSource, /const addActionButtonIcon = button =>/, 'Button icon insertion should be reusable for later page content');
   assert.match(shellSource, /window\.aceActionButtonIconObserver = new MutationObserver/, 'Dynamically rendered action buttons should receive icons');
-  assert.match(shellSource, /document\.querySelectorAll\('button\.btn'\)\.forEach\(addActionButtonIcon\)/, 'Existing action buttons should receive icons on first render');
+  assert.match(shellSource, /document\.querySelectorAll\(selector\)\.forEach\(addActionButtonIcon\)/, 'Existing action buttons should receive icons on first render');
   assert.match(shellSource, /button\.insertAdjacentHTML\('afterbegin', suppliedIconMarkup\(name\)\);/, 'Dynamically rendered action buttons should receive a real image icon');
   assert.doesNotMatch(shellSource, /(?:dataset\.aceButtonIcon\s*=|--ace-button-icon)/, 'Button icons must not depend on mask-only state');
   assert.match(styles, /html\[data-theme="dark"\] \.btn-primary > \.ui-icon \{[\s\S]*?filter: brightness\(0\)!important;/, 'Icons on white primary actions must remain black and visible');
