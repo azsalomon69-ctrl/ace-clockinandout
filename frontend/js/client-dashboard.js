@@ -266,7 +266,7 @@
     const quickLabels={ON_SHIFT:'On shift',NOT_ARRIVED:'Not arrived',LATE:'Late',NO_SHOW:'No-show',FINISHED_TODAY:'Finished today'};
     function updateQuickFilterState(){
         const selected=$('clientAttendanceStatus').value;
-        $('clientNoShowMetric').hidden=mode!=='ACTIVE';
+        $('clientNoShowMetric').hidden=mode!=='ACTIVE';$('clientCountHint').hidden=mode!=='ACTIVE';
         document.querySelectorAll('[data-attendance-quick]').forEach(button=>{button.disabled=mode!=='ACTIVE';button.setAttribute('aria-pressed',String(mode==='ACTIVE'&&selected===button.dataset.attendanceQuick));});
         $('clientQuickFilterStatus').hidden=mode!=='ACTIVE'||!quickLabels[selected];
         $('clientQuickFilterLabel').textContent=quickLabels[selected]?'Showing: '+quickLabels[selected]:'';
