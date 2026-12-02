@@ -41,7 +41,7 @@ test('prepares real data containers after parsing, without replacing the page la
 });
 test('table cells follow actual page headers and preserve populated content', () => {
   function nodes(root, tag) { return [ ...(root.tagName === tag ? [root] : []), ...(root.childNodes || []).flatMap(node => nodes(node, tag)) ]; }
-  for (const page of ['admin-dashboard','reports','time-entries','schedule-flex','deleted-users','deleted-time-entries']) {
+  for (const page of ['admin-dashboard','reports','time-entries','schedule-flex','deleted-time-entries']) {
     const html = parse(readFileSync(new URL(page + '.html', frontend), 'utf8'));
     const count = nodes(nodes(html, 'thead')[0], 'th').length;
     const f = fixture(count); f.events.DOMContentLoaded();
@@ -57,4 +57,8 @@ test('startup cleanup keeps independently loading records animated and re-enable
   assert.match(cleanup, /skeleton:not\(\.data-loading-line\)/);
   assert.doesNotMatch(source, /fetch\(|setInterval\(|ACEAuth/);
   assert.doesNotMatch(source, /shell-skeleton-intro|shell-skeleton-cards|main.innerHTML/);
+});
+
+test('People directories use matching list and detail skeletons instead of a table placeholder',()=>{
+ for(const page of ['departments','deleted-users']){const html=readFileSync(new URL(page+'.html',frontend),'utf8');assert.match(html,/id="peopleDirectoryWorkspace"/);assert.match(html,/id="peopleDirectoryList" aria-busy="true"/);assert.match(html,/id="peopleDetailsPanel"/);assert.equal((html.match(/class="access-client-skeleton"/g)||[]).length,4);assert.match(html,/access-editor-placeholder/);}
 });

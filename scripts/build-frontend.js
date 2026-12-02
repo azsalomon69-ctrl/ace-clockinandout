@@ -144,7 +144,7 @@ async function buildPages(assetMap) {
       const normalized = sourcePath.replace(/^(?:\.\/|\/)/, '');
       const target = assetMap.get(normalized);
       if(!target)return match;
-      const name=path.posix.basename(normalized),modules={'deleted-users.js':'archived-users','schedule-flex.js':'work-hours','deleted-time-entries.js':'deleted-entries','individual-reports.js':'individual-reports','employee-profile.js':'employee-profile','client-access-admin.js':'client-access','admin-sections.js':'admin-sections','shift-planning.js':'shift-planning'};
+      const name=path.posix.basename(normalized),modules={'people-directories.js':'people-directories','deleted-users.js':'archived-users','schedule-flex.js':'work-hours','deleted-time-entries.js':'deleted-entries','individual-reports.js':'individual-reports','employee-profile.js':'employee-profile','client-access-admin.js':'client-access','admin-sections.js':'admin-sections','shift-planning.js':'shift-planning'};
       const globals={'api-config.js':'core','supabase.js':'core','supabase-auth.js':'core','sidebar.js':'core','script.js':'core','xlsx.js':'core','initial-skeletons.js':'core','select-controls.js':'select','client-date-controls.js':'calendar','onboarding-config.js':'onboarding-config','onboarding.js':'onboarding'};
       const tag=attribute==='src'?(modules[name]?' data-ace-module="'+modules[name]+'"':globals[name]?' data-ace-global="'+globals[name]+'"':''):name==='shift-planning.css'?' data-ace-style="planning"':'';
       return attribute+'='+quote+(sourcePath.startsWith('/')?'/':'')+target+quote+tag;

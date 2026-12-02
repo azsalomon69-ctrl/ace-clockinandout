@@ -320,6 +320,7 @@ function modal(view, primary, record, options = {}) {
         : primary && key === 'projects' ? [['Project name', 'text', 'e.g. Customer Portal'], ['Description', 'textarea', 'Describe the project scope']]
           : manage ? [['Role', 'select', 'USER'], ['Department', 'select', ''], ['Project assignment', 'select', ''], ['Schedule assignment', 'select', '']] : review ? [['Approval', 'select', 'ACTIVE']] : [];
   node.classList.toggle('account-manager-modal', manage);
+  node.classList.toggle('department-editor-modal', key === 'departments');
   node.querySelector('.modal-title').textContent = manage ? 'Manage account' : primary ? view.action : label + ' ' + view.title.toLowerCase();
   const summary = record ? '<div class="detail-summary"><strong>' + esc(record.cells[0]) + '</strong><p>' + record.cells.slice(1, -1).map(esc).join(' · ') + '</p></div>' : '';
   if (!fields.length) {
@@ -441,10 +442,11 @@ function modal(view, primary, record, options = {}) {
     catch (error) { showToast(error.message || 'Could not archive user.', 'error'); }
   });
   node.querySelector('.admin-delete-record')?.addEventListener('click', async () => {
+    if(key==='departments'&&!await window.ACEUI.confirm({title:'Delete department?',message:'This removes '+record.cells[0]+'. Existing attendance records are kept.',confirmLabel:'Delete department',danger:true}))return;
     try {
       const path = key === 'entries' ? '/v1/time-entries/' + record.id : '/v1/' + key + '/' + record.id;
       await liveRequest(path, { method: 'DELETE' });
-      closeModal('adminActionModal'); showToast('Record deleted.', 'success'); window.setTimeout(() => window.location.reload(), 350);
+      closeModal('adminActionModal'); showToast('Record deleted.', 'success'); if(options.onSaved)await options.onSaved();else window.setTimeout(() => window.location.reload(), 350);
     } catch (error) { showToast(error.message || 'Could not delete record.', 'error'); }
   });
   node.querySelector('form').addEventListener('submit', async event => {
@@ -464,11 +466,11 @@ function modal(view, primary, record, options = {}) {
     }
     try {
       const first = document.getElementById('adminField0').value;
-      let invitation;
+      let invitation;let savedDepartment;
       if (primary && ['users', 'invitations'].includes(key)) invitation = await liveRequest('/v1/invitations', { method: 'POST', body: JSON.stringify({ email: first, role: document.getElementById('adminField1').value, departmentId: document.getElementById('adminField2').value || null }) });
       else if (key === 'departments') {
         const userIds = (document.getElementById('adminField2Selected')?.value || '').split(',').filter(Boolean);
-        const department = await liveRequest(edit ? '/v1/departments/' + record.id : '/v1/departments', { method: edit ? 'PATCH' : 'POST', body: JSON.stringify({ name: first, description: document.getElementById('adminField1').value }) });
+        const department = savedDepartment = await liveRequest(edit ? '/v1/departments/' + record.id : '/v1/departments', { method: edit ? 'PATCH' : 'POST', body: JSON.stringify({ name: first, description: document.getElementById('adminField1').value }) });
         await Promise.all(userIds.map(userId => liveRequest('/v1/users/' + userId + '/department', { method: 'PATCH', body: JSON.stringify({ departmentId: department.id }) })));
         const scheduleId = document.getElementById('adminField3')?.value;
         if (scheduleId) await Promise.all(userIds.map(userId => liveRequest('/v1/users/' + userId + '/schedule', { method: 'PUT', body: JSON.stringify({ scheduleId }) })));
@@ -503,6 +505,8 @@ function modal(view, primary, record, options = {}) {
         renderAdminSection().catch(error => console.error('Could not refresh invitations after creation.', error));
       } else if (manage) {
         showToast('Account updated.', 'success'); await refreshAccountContext();
+      } else if(options.onSaved) {
+        showToast('Department saved.', 'success'); await options.onSaved(savedDepartment);
       } else {
         showToast('Saved to the live database.', 'success');
         window.setTimeout(() => window.location.reload(), 350);
@@ -636,6 +640,7 @@ function renderSectionMetrics(metrics) {
 // Paint interface copy without requesting records or trusting cached data.
 window.ACEPrepareAdminSection = function prepareAdminSection() {
   const key = document.body.dataset.adminView;
+  if(document.getElementById('peopleDirectoryWorkspace')){window.ACEMountRelatedPageTabs?.();return;}
   const view = ADMIN_SECTION_CONFIG[key];
   if (!view) return;
   if (key === 'users' && document.getElementById('usersDirectoryWorkspace')) return;
@@ -671,6 +676,7 @@ async function renderAdminSection() {
     return;
   }
   const key = document.body.dataset.adminView; const config = ADMIN_SECTION_CONFIG[key]; if (!config) return;
+  if (key === 'departments' && document.getElementById('peopleDirectoryWorkspace')) return window.mountPeopleDirectories?.();
   if (key === 'projects') return window.mountProjectManagement();
   if (key === 'users' && document.getElementById('usersDirectoryWorkspace')) return mountUsersDirectory();
   const serverPaged = ['users', 'entries', 'invitations', 'departments', 'projects', 'audit', 'inquiries'].includes(key);
@@ -1171,4 +1177,10 @@ window.ACEOpenAccountManager = async (account, options = {}) => {
   if(current!==accountManagerRequestVersion||(!renderingAccount&&node.dataset.accountLoading!==String(current))||!node.classList.contains('active')||options.contextNode&&!options.contextNode.isConnected)return;
   node.querySelector('.modal-body').innerHTML='<div class="account-manager-loading"><div class="account-section-empty"><strong>Account could not be opened</strong><p>'+esc(error.message||'Please try again.')+'</p></div><div class="account-manager-loading-footer"><button type="button" class="btn btn-outline" id="closeAccountLoad">Close</button><button type="button" class="btn btn-primary" id="retryAccountLoad">Try again</button></div></div>';node.querySelector('#closeAccountLoad').onclick=()=>closeModal(node.id);node.querySelector('#retryAccountLoad').onclick=()=>window.ACEOpenAccountManager(account,options);
  }
+};
+
+window.ACEOpenDepartmentEditor=function(department,options={}){
+ const record=department?{id:department.id,cells:[department.name,department.description||'',date(department.created_at),'Active','Edit']}:null;
+ modal(ADMIN_SECTION_CONFIG.departments,!record,record,{...options,viewKey:'departments'});
+ const node=document.getElementById('adminActionModal');if(node){node.querySelector('.modal-title').textContent=department?'Edit '+department.name:'Add department';if(options.trigger)node._trigger=options.trigger;}
 };
