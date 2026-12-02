@@ -26,3 +26,13 @@
 .planning-content.is-selecting-range{user-select:none}
 .planning-board td[data-cell-date] button,.planning-board td[data-cell-date] label{cursor:pointer}
 @media(pointer:coarse){.planning-board td[data-cell-date]{cursor:auto}}
+
+/* Use the same theme surfaces for native and enhanced form controls. */
+.planning-page .planning-toolbar :is(.form-input,.form-select,.ace-select-trigger),
+.planning-dialog :is(.form-input,.form-select,.form-textarea,.ace-select-trigger,.client-date-trigger,.ace-time-trigger){background:var(--ace-surface-input)!important;color:var(--ace-text-primary)!important;border:1px solid var(--ace-border)!important;box-shadow:none!important}
+.planning-dialog select option{background:var(--ace-surface-input);color:var(--ace-text-primary)}
+.planning-dialog :is(input,textarea)::placeholder{color:var(--ace-text-tertiary);opacity:1}
+.planning-dialog :is(.form-input,.form-select,.ace-select-trigger,.client-date-trigger,.ace-time-trigger):focus-visible{outline:2px solid var(--ace-accent);outline-offset:2px}
+html[data-theme="dark"] .planning-dialog{color-scheme:dark}
+html[data-theme="light"] .planning-dialog{color-scheme:light}
+.planning-dialog :is(.form-input,.form-select,.form-textarea,.ace-select-trigger,.client-date-trigger,.ace-time-trigger){transition:border-color .15s,outline-color .15s}
