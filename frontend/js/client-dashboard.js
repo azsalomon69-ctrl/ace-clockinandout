@@ -21,6 +21,7 @@
     const difference = r => r.difference_minutes == null ? '—' : (r.difference_minutes>0?'+':'')+r.difference_minutes+' min';
     const tableLabels = summary => summary ? ['Employee','Projects','Shifts','Working now','Worked','Planned','Late','Absences'] : ['Employee','Project','Planned','Clock in','Clock out','Worked','Difference','Status','Activities'];
     const actualTime=(r,end=false)=>!r.clock_in_at?'<span class="client-muted">—</span>':displayTime(end?r.clock_out_at:r.clock_in_at);
+    let accountRole='Client';
     let selectedProjects = [], projectsList = [], skeletonRowCount = 3, accessRevision = 0, checkingAccess = false;
     const accessKey = projects => JSON.stringify(projects.map(p => [p.id,p.access_level || "VIEW"]).sort((a,b)=>a[0].localeCompare(b[0])));
     let mode = 'ACTIVE', page = 1, total = 0, rows = [], generation = 0, busy = false, hasAccess = false;
@@ -102,7 +103,7 @@
         try {
             const projects = await window.ACEAuth.request('/v1/client/projects');
             if (current !== generation) return;
-            projectsList = projects;$('clientPlanShifts').hidden=!projects.some(p=>p.access_level==='VIEW_PLAN');
+            projectsList = projects;updateAccessLabels(projects);
             selectedProjects = selectedProjects.filter(id => projects.some(p => p.id === id));
             renderProjectChoices();
             hasAccess = projects.length > 0;
@@ -218,9 +219,23 @@
         window.setTimeout(() => window.print(),50);
     }
     window.addEventListener('afterprint', () => { document.body.classList.remove('printing-report'); $('printableReport').hidden = true; $('printableReport').replaceChildren(); });
+    function updateAccessLabels(projects) {
+        const planning=projects.filter(p=>p.access_level==='VIEW_PLAN').length;
+        const label=!projects.length?'No project access':planning?'View & plan':'View only';
+        $('clientAccessBadge').textContent=label;
+        $('clientMenuPermissions').textContent=accountRole+' · '+label;
+        $('clientProfileRole').textContent=accountRole;
+        $('clientPlanShifts').hidden=!planning;
+        $('clientProfileAccess').textContent=!projects.length?'No projects are currently assigned.':
+            'View attendance in '+projects.length+' project'+(projects.length===1?'':'s')+'. '+
+            (planning?'Plan shifts in '+planning+' project'+(planning===1?'':'s')+'. ':'')+'Recorded attendance cannot be edited.';
+        $('clientHelpPermissions').textContent=planning?
+            'You can view hours, activities and exports for assigned projects. You can plan shifts only in projects marked View & plan. You cannot edit recorded attendance or manage employee accounts.':
+            'You can view hours, activities and exports for assigned projects. You cannot plan shifts, edit recorded attendance or manage employee accounts.';
+    }
     function renderProjectChoices() {
         $('clientProjectLabel').textContent = selectedProjects.length ? selectedProjects.length + ' project' + (selectedProjects.length === 1 ? '' : 's') : 'All my projects';
-        $('clientProjectChoices').innerHTML = projectsList.map(p => '<label><input type="checkbox" value="' + escape(p.id) + '"' + (selectedProjects.includes(p.id) ? ' checked' : '') + '><span>' + escape(p.name) + (p.is_active ? '' : ' · inactive') + '</span></label>').join('');
+        $('clientProjectChoices').innerHTML = projectsList.map(p => '<label><input type="checkbox" value="' + escape(p.id) + '"' + (selectedProjects.includes(p.id) ? ' checked' : '') + '><span>' + escape(p.name) + ' · '+(p.access_level==='VIEW_PLAN'?'View & plan':'View only')+(p.is_active ? '' : ' · inactive') + '</span></label>').join('');
     }
     $('clientProjectChoices').addEventListener('change', e => {
         if (e.target.type !== 'checkbox') return;
@@ -253,7 +268,7 @@
         mode = value; page = 1; updateMetricLabels();
         for (const tab of ['clientNow', 'clientHistory']) { $(tab).classList.toggle('is-active', tab === id); $(tab).setAttribute('aria-pressed', String(tab === id)); }
         document.querySelectorAll('[data-history]').forEach(el => el.hidden = mode === 'ACTIVE');
-        $('clientTableTitle').textContent = mode ? 'Working now' : 'Attendance history'; void refresh();
+        $('clientTableTitle').textContent = mode ? 'Today’s attendance' : 'Attendance history'; void refresh();
     });
     $('clientEmptyAction').addEventListener('click', () => {
         if (mode === 'ACTIVE') { $('clientHistory').click(); return; }
@@ -389,7 +404,7 @@
     }
     function invalidateAccess(projects) {
         accessRevision++;generation++;busy=false;clear();
-        projectsList=projects;selectedProjects=selectedProjects.filter(id=>projects.some(p=>p.id===id));
+        projectsList=projects;updateAccessLabels(projects);selectedProjects=selectedProjects.filter(id=>projects.some(p=>p.id===id));
         hasAccess=projects.length>0;renderProjectChoices();
         $('clientEmployee').innerHTML='<option value="">All employees</option>';
         $('clientActivityList')?.replaceChildren();
@@ -417,6 +432,7 @@
             if (!['CLIENT','USER'].includes(profile.role)) { window.location.replace(profile.role === 'ADMIN' ? '/admin-dashboard' : '/user-dashboard'); return; }
             if (profile.status !== 'ACTIVE') { showState('error', 'Your account is not active. Contact your administrator.'); return; }
             if(profile.role==='USER'){document.querySelector('.client-brand small').textContent='Manager account';document.querySelector('.client-account-label small').textContent='Manager';document.querySelector('.client-menu-identity small').textContent='Campaign manager';const back=document.createElement('a');back.href='/user-dashboard';back.className='client-manager-back';back.textContent='My dashboard';$('clientAccountMenu').appendChild(back);}
+            accountRole=profile.role==='USER'?'Campaign manager':'Client';
             updateAccountIdentity(profile);if(window.location.search&&new URLSearchParams(window.location.search).get('account')==='1')$('clientAccountDialog').showModal();
             await refresh();watchAccess();
         } catch (e) { showState('error', 'Sign in again to view employee attendance.'); }

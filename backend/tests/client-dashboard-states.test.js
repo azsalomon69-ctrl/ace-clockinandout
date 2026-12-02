@@ -76,3 +76,14 @@ test('planning link appears only for View & plan and disappears after downgrade'
 });
 
 test('live planning totals and missing clock-ins are rendered without false active rows',async()=>{const h=harness({projects:[{id:'p',name:'Support'}],data:{items:[{id:'planned',user_id:'u',employee_name:'Alex',project_name:'Support',clock_in_at:null,clock_out_at:null,planned_start_at:'2026-11-27T00:00Z',planned_end_at:'2026-11-27T08:00Z',attendance_status:'NO_SHOW',worked_seconds:0,activities:[]}],total:1,employees:4,active:2,not_arrived:3,late:1,finished_today:5,worked_seconds:3600}});await settle();assert.equal(h.elements.get('clientEmployees').textContent,2);assert.equal(h.elements.get('clientShifts').textContent,3);assert.equal(h.elements.get('clientWorked').textContent,1);assert.equal(h.elements.get('clientActive').textContent,5);assert.ok(h.elements.get('clientRows').innerHTML.includes('No-show'));assert.ok(!h.elements.get('clientRows').innerHTML.includes('In progress'));assert.ok(h.elements.get('clientRows').innerHTML.includes('data-label="Planned"'));});
+
+test('today tab and account access labels distinguish attendance visibility from planning rights',async()=>{
+ const h=harness({projects:[{id:'a',name:'Support',access_level:'VIEW_PLAN'},{id:'b',name:'Sales',access_level:'VIEW'}]});await settle();
+ assert.equal(h.elements.get('clientAccessBadge').textContent,'View & plan');assert.equal(h.elements.get('clientProfileRole').textContent,'Client');
+ assert.match(h.elements.get('clientProfileAccess').textContent,/View attendance in 2 projects\. Plan shifts in 1 project/);
+ assert.match(h.elements.get('clientHelpPermissions').textContent,/only in projects marked View & plan/);
+ h.elements.get('clientHistory').click();await settle();h.elements.get('clientNow').click();await settle();assert.equal(h.elements.get('clientTableTitle').textContent,'Today’s attendance');
+ h.state.projects=[{id:'b',name:'Sales',access_level:'VIEW'}];await h.tick();assert.equal(h.elements.get('clientAccessBadge').textContent,'View only');assert.equal(h.elements.get('clientPlanShifts').hidden,true);
+ assert.match(h.elements.get('clientHelpPermissions').textContent,/cannot plan shifts/);
+ h.state.projects=[];await h.tick();assert.equal(h.elements.get('clientAccessBadge').textContent,'No project access');
+});
