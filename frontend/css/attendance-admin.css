@@ -17,3 +17,15 @@ body[data-admin-view="entries"] .attendance-ledger .table{display:block;min-widt
 @media(max-width:760px){#sectionTableBody .attendance-row>td{display:block;grid-template-columns:none;gap:0;text-align:left}#sectionTableBody .attendance-row>.attendance-worked{text-align:right}#sectionTableBody .attendance-row>.attendance-actions{display:flex;justify-content:flex-end}.attendance-person-identity{width:100%;text-align:left}.attendance-project .entry-plan-metrics{grid-template-columns:minmax(0,1fr) auto}.attendance-clock dl{width:100%}.attendance-clock dd{min-width:0}.attendance-clock small{white-space:nowrap}}
 
 .attendance-filter-bar>.ace-disabled-action{flex:0 0 auto;min-height:38px}.attendance-filter-bar>.ace-disabled-action>.btn{width:100%;font-size:10px;min-height:38px;padding:8px 11px}@media(max-width:760px){.attendance-filter-bar>.ace-disabled-action{flex:1 1 calc(50% - 6px)}}
+/* Keep every header action inside the mobile content width. */
+@media(max-width:760px){
+ .attendance-page-heading .admin-section-header-actions{min-width:0;max-width:100%}
+ .attendance-page-heading .time-entry-toolbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;min-width:0;gap:8px}
+ .attendance-page-heading .time-entry-toolbar>.btn{width:100%;min-width:0!important;max-width:100%;min-height:44px;white-space:normal;line-height:1.4;justify-content:center;text-align:center;gap:6px;padding:9px 8px}
+ .attendance-page-heading .time-entry-toolbar>.btn .ui-icon{flex-shrink:0;margin:0;width:15px;height:15px}
+ .attendance-page-heading .time-entry-toolbar:has(#queuedClockReviewLink)>#sectionAction{grid-column:1/-1}
+}
+@media(max-width:760px){
+ .attendance-page-heading .time-entry-toolbar{align-items:stretch}
+ .attendance-page-heading .time-entry-toolbar>.btn{height:100%;box-sizing:border-box;margin:0}
+}
