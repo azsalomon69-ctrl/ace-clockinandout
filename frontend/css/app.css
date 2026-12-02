@@ -18910,3 +18910,11 @@ html[data-theme="dark"] .membership-section-title>img{background:transparent!imp
 .workspace-page-tabs.scheduling-area-tabs a[aria-current="page"] { color:#fff; background:#07566c; border-color:#07566c; }
 html[data-theme="dark"] .workspace-page-tabs.scheduling-area-tabs a[aria-current="page"] { background:#087d94; border-color:#087d94; }
 @media(max-width:620px){.workspace-section-tabs{width:100%}.workspace-section-tabs a{min-height:38px}}
+
+/* Audit evidence stays readable within the existing shared details drawer. */
+.audit-change-section h3,.audit-input-section h3 {margin:0 0 12px;font-size:.9rem;font-weight:600;color:var(--ace-text-primary)}
+.audit-change-heading,.audit-change-row{display:grid;grid-template-columns:minmax(85px,.8fr) minmax(0,1fr) minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:1px solid var(--ace-border,#d3e8ec)}
+.audit-change-heading{font-size:.7rem;font-weight:600;color:var(--ace-text-secondary);text-transform:uppercase;letter-spacing:.05em}
+.audit-change-row{font-size:.8rem;line-height:1.55}.audit-change-row strong{font-weight:600}.audit-change-row span,.audit-input-section dd{white-space:pre-wrap;overflow-wrap:anywhere;min-width:0}.audit-change-row span:last-child{color:var(--ace-text-primary)}
+.audit-technical-context{margin:16px 24px;padding:12px 0;border-top:1px solid var(--ace-border,#d3e8ec)}.audit-technical-context summary{cursor:pointer;font-size:.8rem;font-weight:600;color:var(--ace-text-secondary)}.audit-technical-context dl{font-size:.78rem;overflow-wrap:anywhere}.audit-technical-context dt{margin-top:12px;color:var(--ace-text-secondary)}.audit-technical-context dd{margin:4px 0 0}.audit-legacy-note{margin:0 24px 24px;font-size:.8rem;color:var(--ace-text-secondary)}
+@media(max-width:480px){.audit-change-heading{display:none}.audit-change-row{grid-template-columns:1fr 1fr}.audit-change-row strong{grid-column:1/-1}.audit-change-row span:before{display:block;font-size:.65rem;color:var(--ace-text-secondary)}.audit-change-row span:nth-child(2):before{content:'Before'}.audit-change-row span:nth-child(3):before{content:'After'}}

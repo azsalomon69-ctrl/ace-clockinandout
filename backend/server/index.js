@@ -1,3 +1,4 @@
+import { auditRequestDetails, auditRecordDetails, recoverLegacyAuditInsert } from './audit-details.js';
 import { enrichPlannedAttendance } from './planned-attendance.js';
 import { registerPlanningRoutes } from './shift-planning.js';
 import { registerManagerRoutes } from './project-managers.js';
@@ -618,8 +619,9 @@ async function guardProfileLifecycle(req, res, target, changes, { operation }) {
   return true;
 }
 
-async function audit(req, action, entityType, entityId, description) {
-  await db.from('audit_logs').insert({ user_id: req.profile?.id || null, action, entity_type: entityType, entity_id: isUuid(entityId) ? entityId : null, description, ip_address: req.ip, user_agent: req.get('user-agent'), request_id: req.requestId }).then(({ error }) => { if (error) console.error(`audit log request_id=${req.requestId}:`, error.message); });
+async function audit(req, action, entityType, entityId, description, record = null) {
+  const event = { user_id: req.profile?.id || null, action, entity_type: entityType, entity_id: isUuid(entityId) ? entityId : null, description, details: { ...auditRequestDetails(req), ...(record ? {record: auditRecordDetails(record)} : {}) }, ip_address: req.ip, user_agent: req.get('user-agent'), request_id: req.requestId };
+  await db.from('audit_logs').insert(event).then(result => recoverLegacyAuditInsert(db, result, event)).then(({ error }) => { if (error) console.error(`audit log request_id=${req.requestId}:`, error.message); });
 }
 // Render uses this endpoint to decide whether this instance can actually
 // serve requests.  A process-only check hides broken Supabase credentials or
@@ -827,9 +829,9 @@ app.post('/v1/auth/session-end', authenticate, async (req, res, next) => { try {
 registerClientRoutes(app, { db, authenticate, adminOnly, fail, audit });
 
 app.get('/v1/departments', authenticate, activeOnly, async (req, res, next) => { try { const paging = pageParams(req); const load = () => { let request = db.from('departments').select('*', paging.paged ? { count: 'exact' } : undefined).order('name'); if (req.query.q) request = request.or(`name.ilike.%${String(req.query.q).replace(/[,()]/g, ' ')}%,description.ilike.%${String(req.query.q).replace(/[,()]/g, ' ')}%`); return pagedResult(request, paging); }; res.json(!paging.paged && !req.query.q ? await cached(referenceDataCache, 'departments', referenceDataTtlMs, load) : await load()); } catch (error) { next(error); } });
-app.post('/v1/departments', authenticate, adminOnly, async (req, res, next) => { try { const name = requireText(req.body.name, 'Department name'); const description = optionalText(req.body.description, 1000); if (description === undefined) return fail(res, 400, 'Description must be text up to 1000 characters'); const item = await query(db.from('departments').insert({ name, description }).select().single()); clearReferenceData('departments'); await audit(req, 'CREATE', 'DEPARTMENT', item.id, `Created department ${item.name}`); res.status(201).json(item); } catch (error) { next(error); } });
-app.patch('/v1/departments/:id', authenticate, adminOnly, async (req, res, next) => { try { const changes = {}; if (req.body.name !== undefined) changes.name = requireText(req.body.name, 'Department name'); if (req.body.description !== undefined) { changes.description = optionalText(req.body.description, 1000); if (changes.description === undefined) return fail(res, 400, 'Description must be text up to 1000 characters'); } if (!Object.keys(changes).length) return fail(res, 400, 'No editable department fields supplied'); const item = await query(db.from('departments').update(changes).eq('id', req.params.id).select().single()); clearReferenceData('departments'); await audit(req, 'UPDATE', 'DEPARTMENT', item.id, `Updated department ${item.name}`); res.json(item); } catch (error) { next(error); } });
-app.delete('/v1/departments/:id', authenticate, adminOnly, async (req, res, next) => { try { const item = await query(db.from('departments').delete().eq('id', req.params.id).select().single()); clearReferenceData('departments'); await audit(req, 'DELETE', 'DEPARTMENT', item.id, `Deleted department ${item.name}`); res.json(item); } catch (error) { next(error); } });
+app.post('/v1/departments', authenticate, adminOnly, async (req, res, next) => { try { const name = requireText(req.body.name, 'Department name'); const description = optionalText(req.body.description, 1000); if (description === undefined) return fail(res, 400, 'Description must be text up to 1000 characters'); const item = await query(db.from('departments').insert({ name, description }).select().single()); clearReferenceData('departments'); await audit(req, 'CREATE', 'DEPARTMENT', item.id, `Created department ${item.name}`, item); res.status(201).json(item); } catch (error) { next(error); } });
+app.patch('/v1/departments/:id', authenticate, adminOnly, async (req, res, next) => { try { const changes = {}; if (req.body.name !== undefined) changes.name = requireText(req.body.name, 'Department name'); if (req.body.description !== undefined) { changes.description = optionalText(req.body.description, 1000); if (changes.description === undefined) return fail(res, 400, 'Description must be text up to 1000 characters'); } if (!Object.keys(changes).length) return fail(res, 400, 'No editable department fields supplied'); const item = await query(db.from('departments').update(changes).eq('id', req.params.id).select().single()); clearReferenceData('departments'); await audit(req, 'UPDATE', 'DEPARTMENT', item.id, `Updated department ${item.name}`, item); res.json(item); } catch (error) { next(error); } });
+app.delete('/v1/departments/:id', authenticate, adminOnly, async (req, res, next) => { try { const item = await query(db.from('departments').delete().eq('id', req.params.id).select().single()); clearReferenceData('departments'); await audit(req, 'DELETE', 'DEPARTMENT', item.id, `Deleted department ${item.name}`, item); res.json(item); } catch (error) { next(error); } });
 
 app.get('/v1/projects', authenticate, activeOnly, async (req,res,next)=>{try{
  const paging=pageParams(req),status=req.query.status,type=req.query.type;
@@ -839,9 +841,9 @@ app.get('/v1/projects', authenticate, activeOnly, async (req,res,next)=>{try{
  const decorate=items=>items.map(item=>({...item,is_available:projectAvailable(item)}));res.json(Array.isArray(result)?decorate(result):{...result,items:decorate(result.items)});
 }catch(error){next(error);}});
 app.get('/v1/projects/summary',authenticate,adminOnly,async(req,res,next)=>{try{const {data,error}=await db.rpc('project_management_summary',{p_actor:req.profile.id});if(error)throw error;res.set('Cache-Control','no-store').json(data);}catch(error){next(error);}});
-app.post('/v1/projects',authenticate,adminOnly,async(req,res,next)=>{try{const {changes,error}=projectPayload(req.body,true);if(error)return fail(res,400,error);const item=await query(db.from('projects').insert(changes).select().single());clearReferenceData('projects');await audit(req,'CREATE','PROJECT',item.id,'Created '+item.type.toLowerCase()+' '+item.name);res.status(201).json(item);}catch(error){next(error);}});
-app.patch('/v1/projects/:id',authenticate,adminOnly,async(req,res,next)=>{try{const {changes,error}=projectPayload(req.body);if(error)return fail(res,400,error);const item=await query(db.from('projects').update(changes).eq('id',req.params.id).select().single());clearReferenceData('projects');await audit(req,'UPDATE','PROJECT',item.id,'Updated '+item.name+' · '+item.status);res.json(item);}catch(error){next(error);}});
-app.delete('/v1/projects/:id',authenticate,adminOnly,async(req,res,next)=>{try{const item=await query(db.from('projects').delete().eq('id',req.params.id).select().single());clearReferenceData('projects');await audit(req,'DELETE','PROJECT',item.id,'Deleted project '+item.name);res.json(item);}catch(error){next(error);}});
+app.post('/v1/projects',authenticate,adminOnly,async(req,res,next)=>{try{const {changes,error}=projectPayload(req.body,true);if(error)return fail(res,400,error);const item=await query(db.from('projects').insert(changes).select().single());clearReferenceData('projects');await audit(req,'CREATE','PROJECT',item.id,'Created '+item.type.toLowerCase()+' '+item.name,item);res.status(201).json(item);}catch(error){next(error);}});
+app.patch('/v1/projects/:id',authenticate,adminOnly,async(req,res,next)=>{try{const {changes,error}=projectPayload(req.body);if(error)return fail(res,400,error);const item=await query(db.from('projects').update(changes).eq('id',req.params.id).select().single());clearReferenceData('projects');await audit(req,'UPDATE','PROJECT',item.id,'Updated '+item.name+' · '+item.status,item);res.json(item);}catch(error){next(error);}});
+app.delete('/v1/projects/:id',authenticate,adminOnly,async(req,res,next)=>{try{const item=await query(db.from('projects').delete().eq('id',req.params.id).select().single());clearReferenceData('projects');await audit(req,'DELETE','PROJECT',item.id,'Deleted project '+item.name,item);res.json(item);}catch(error){next(error);}});
 
 app.get('/v1/schedules', authenticate, adminOnly, async (req, res, next) => { try { const paging = pageParams(req); let request = db.from('work_schedules').select('*, user_schedule_assignments(user_id)', paging.paged ? { count: 'exact' } : undefined).order('name'); if (req.query.q) request = request.ilike('name', `%${String(req.query.q).replace(/[%_,()]/g, ' ')}%`); res.json(await pagedResult(request, paging)); } catch (error) { next(error); } });
 app.get('/v1/my-schedule', authenticate, activeOnly, async (req, res, next) => { try { const assignment = await query(db.from('user_schedule_assignments').select('assigned_at, work_schedules(*)').eq('user_id', req.profile.id).maybeSingle()); res.json(assignment?.work_schedules || null); } catch (error) { next(error); } });
@@ -860,7 +862,7 @@ app.delete('/v1/schedules/:id', authenticate, adminOnly, async (req, res, next) 
   if (error) throw error;
   if (count > 0) return fail(res, 409, `This schedule is assigned to ${count} employee${count === 1 ? '' : 's'}. Unassign them first.`);
   const schedule = await query(db.from('work_schedules').delete().eq('id', req.params.id).select('id,name').single());
-  await audit(req, 'DELETE_SCHEDULE', 'SCHEDULE', schedule.id, `Deleted schedule ${schedule.name}`);
+  await audit(req, 'DELETE_SCHEDULE', 'SCHEDULE', schedule.id, `Deleted schedule ${schedule.name}`, schedule);
   res.json(schedule);
 } catch (error) { next(error); } });
 
@@ -1056,7 +1058,7 @@ app.delete('/v1/invitations/:id', sensitiveActionLimiter, authenticate, adminOnl
   if (!invitation) return fail(res, 404, 'Invitation not found.');
   if (invitation.status !== 'PENDING') return fail(res, 409, 'Only pending invitations can be cancelled.');
   await query(db.from('invitations').delete().eq('id', invitation.id).select().single());
-  await audit(req, 'CANCEL_INVITATION', 'INVITATION', invitation.id, `Cancelled invitation for ${invitation.email}`);
+  await audit(req, 'CANCEL_INVITATION', 'INVITATION', invitation.id, `Cancelled invitation for ${invitation.email}`, invitation);
   res.status(204).end();
 } catch (error) { next(error); } });
 
@@ -1574,17 +1576,31 @@ app.post('/v1/time-entry-exports', authenticate, adminOnly, async (req, res, nex
   const safeFilters = { ...(filters.exportMode ? { exportMode: filters.exportMode } : {}), ...(projectId ? { projectId } : {}), ...(userId ? { userId } : {}), ...(status ? { status } : {}) };
   const report = await query(db.from('reports').insert({ created_by_user_id: req.profile.id, report_type: 'CUSTOM', date_from: dateFrom, date_to: dateTo, filters: safeFilters, total_records: count || 0 }).select().single());
   await query(db.from('report_exports').insert({ report_id: report.id, exported_by_user_id: req.profile.id, file_name: `time-entries-${dateFrom}-to-${dateTo}.${format.toLowerCase()}`, file_type: format, file_url: null }));
-  await query(db.from('audit_logs').insert({ user_id: req.profile.id, action: 'EXPORT_TIME_ENTRIES', entity_type: 'REPORT', entity_id: report.id, description: `Exported ${count || 0} time entries as ${format} for ${dateFrom} to ${dateTo}`, ip_address: req.ip, user_agent: req.get('user-agent'), request_id: req.requestId }));
+  const exportAudit = { user_id: req.profile.id, action: 'EXPORT_TIME_ENTRIES', entity_type: 'REPORT', entity_id: report.id, description: `Exported ${count || 0} time entries as ${format} for ${dateFrom} to ${dateTo}`, details: auditRequestDetails(req), ip_address: req.ip, user_agent: req.get('user-agent'), request_id: req.requestId };
+  await query(db.from('audit_logs').insert(exportAudit).then(result => recoverLegacyAuditInsert(db, result, exportAudit)));
   res.status(201).json(report);
 } catch (error) { next(error); } });
 
 app.delete('/v1/reports/:id', authenticate, adminOnly, async (req, res, next) => { try {
   const report = await query(db.from('reports').delete().eq('id', req.params.id).select().single());
-  await audit(req, 'DELETE_REPORT', 'REPORT', report.id, `Deleted generated ${report.report_type} report`);
+  await audit(req, 'DELETE_REPORT', 'REPORT', report.id, `Deleted generated ${report.report_type} report`, report);
   res.json(report);
 } catch (error) { next(error); } });
 
-app.get('/v1/audit-logs', authenticate, adminOnly, async (req, res, next) => { try { const paging = pageParams(req); let request = db.from('audit_logs').select('*, profiles(full_name,email)', paging.paged ? { count: 'exact' } : undefined).order('created_at', { ascending: false }); if (req.query.q) request = request.or(`action.ilike.%${String(req.query.q).replace(/[,()]/g, ' ')}%,description.ilike.%${String(req.query.q).replace(/[,()]/g, ' ')}%`); if (!paging.paged) request = request.limit(250); res.json(await pagedResult(request, paging)); } catch (error) { next(error); } });
+app.get('/v1/audit-logs', authenticate, adminOnly, async (req, res, next) => { try {
+  const paging = pageParams(req);
+  const search = String(req.query.q || '').slice(0,200).replace(/[,()]/g,' ');
+  const build = rich => {
+    let request = db.from('audit_logs').select('*, profiles(full_name,email)', paging.paged ? {count:'exact'} : undefined).order('created_at',{ascending:false});
+    if(search)request=request.or(['action','description',...(rich?['details->>inputs','details->>changes','details->>record','details->>actor']:[])].map(field=>field+'.ilike.%'+search+'%').join(','));
+    return paging.paged?request:request.limit(250);
+  };
+  try { res.json(await pagedResult(build(true),paging)); }
+  catch(error) {
+    if(!['PGRST204','42703'].includes(error.code)||!/\bdetails\b/i.test(error.message||''))throw error;
+    res.json(await pagedResult(build(false),paging));
+  }
+} catch(error){next(error);} });
 
 app.use((error, _, res, __) => {
   // Keep diagnostics server-side. Never return database/provider details,
