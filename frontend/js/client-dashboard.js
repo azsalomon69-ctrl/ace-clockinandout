@@ -21,7 +21,7 @@
     const difference = r => r.difference_minutes == null ? '—' : (r.difference_minutes>0?'+':'')+r.difference_minutes+' min';
     const tableLabels = summary => summary ? ['Employee','Projects','Shifts','Working now','Worked','Planned','Late','Absences'] : ['Employee','Project','Planned','Clock in','Clock out','Worked','Difference','Status','Activities'];
     const actualTime=(r,end=false)=>!r.clock_in_at?'<span class="client-muted">—</span>':displayTime(end?r.clock_out_at:r.clock_in_at);
-    let accountRole='Client';
+    let accountRole='Client',directoryMode=false,directoryPage=1,directoryTotal=0,directoryRows=[];
     let selectedProjects = [], projectsList = [], skeletonRowCount = 3, accessRevision = 0, checkingAccess = false;
     const accessKey = projects => JSON.stringify(projects.map(p => [p.id,p.access_level || "VIEW"]).sort((a,b)=>a[0].localeCompare(b[0])));
     let mode = 'ACTIVE', page = 1, total = 0, rows = [], generation = 0, busy = false, hasAccess = false;
@@ -29,7 +29,7 @@
     const filters = () => ({ from: $('clientFrom').value, to: $('clientTo').value, status: mode, projectIds: selectedProjects.length ? selectedProjects : undefined, employeeId: $('clientEmployee').value || undefined, view: $('clientView').value || 'shifts', reporting:'PLANNED', attendanceStatus:$('clientAttendanceStatus').value||undefined, page });
     const exportEnabled = enabled => { $('clientPdf').disabled = $('clientCsv').disabled = $('clientExcel').disabled = !enabled; };
     const clear = () => {
-        rows = []; total = 0; $('clientPlanShifts').hidden=true;$('clientQuickFilterStatus').hidden=true;
+        rows = []; total = 0; directoryRows=[];$('clientDirectoryRows').replaceChildren();$('clientDirectoryMessage').textContent='';$('clientPlanShifts').hidden=true;$('clientQuickFilterStatus').hidden=true;
         $('clientRows').replaceChildren();
         ['clientEmployees', 'clientShifts', 'clientActive', 'clientWorked', 'clientNoShows'].forEach(id => $(id).textContent = '—');
         $('clientActivityDialog').hidePopover();
@@ -94,7 +94,7 @@
         exportEnabled(total > 0);
     }
     async function refresh() {
-        if (mode !== 'ACTIVE' && (!$('clientFrom').value || !$('clientTo').value || $('clientTo').value < $('clientFrom').value || (Date.parse($('clientTo').value) - Date.parse($('clientFrom').value)) / 86400000 > 366)) {
+        if (!directoryMode && mode !== 'ACTIVE' && (!$('clientFrom').value || !$('clientTo').value || $('clientTo').value < $('clientFrom').value || (Date.parse($('clientTo').value) - Date.parse($('clientFrom').value)) / 86400000 > 366)) {
             $('clientMessage').textContent = 'Choose a valid date range of up to 12 months.';
             return;
         }
@@ -112,6 +112,7 @@
             renderProjectChoices();
             hasAccess = projects.length > 0;
             if (!hasAccess) { showState('no-access'); $('clientMessage').textContent = ''; return; }
+            if(directoryMode){await loadDirectory(current);return;}
             const data = await window.ACEAuth.request('/v1/client/attendance/search', { method: 'POST', body: JSON.stringify(filters()) });
             if (current !== generation) return;
             if (!data.items.length && data.total > 0 && page > 1) { page = 1; return refresh(); }
@@ -121,12 +122,12 @@
             const employee = $('clientEmployee').value;
             $('clientEmployee').innerHTML = '<option value="">All employees</option>' + (data.employee_options || []).map(e => '<option value="' + escape(e.id) + '">' + escape(e.name || 'Employee') + '</option>').join('');
             $('clientEmployee').value = employee;
-            renderResults(data);
+            renderResults(data);setDirectoryLayout();
             $('clientMessage').textContent = 'Last updated ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
         } catch (error) {
             if (current !== generation) return;
             clear();
-            showState('error', error.status === 403 ? 'Your attendance access may have changed. Contact your administrator or try again.' : 'We couldn’t load your attendance. Check your connection and try again.');
+            showState('error', error.status === 403 ? 'Your attendance access may have changed. Contact your administrator or try again.' : directoryMode?'We couldn’t load employees. Refresh to try again.':'We couldn’t load your attendance. Check your connection and try again.');
             $('clientMessage').textContent = '';
         } finally {
             if (current === generation) { busy = false; $('clientRefresh').disabled = false; }
@@ -139,7 +140,7 @@
     });
     async function download(format, override) {
         const revision = accessRevision;
-        if (busy || !hasAccess || total === 0) return;
+        if (busy || !hasAccess || (override?employeeProfileTotal===0:total===0)) return;
         const button = override ? $(format === 'PDF' ? 'clientEmployeePdf' : format === 'CSV' ? 'clientEmployeeCsv' : 'clientEmployeeExcel') : $(format === 'PDF' ? 'clientPdf' : format === 'CSV' ? 'clientCsv' : 'clientExcel');
         button.disabled = true;
         try {
@@ -154,11 +155,12 @@
             ++generation; busy = false; clear(); $('clientRefresh').disabled = false;
             showState('error', 'The export could not be downloaded. Refresh to check your project access and try again.');
             $('clientMessage').textContent = '';
-        } finally { if (total > 0) button.disabled = false; }
+        } finally { if (override?employeeProfileTotal>0:total>0) button.disabled = false; }
     }
+    let employeeProfilePerson=null,employeeProfileTotal=0;
     let employeeProfileId = null, employeeProfilePage = 1, employeeProfileArgs = null, employeeProfileGeneration = 0;
     function closeEmployeeProfile() {
-        employeeProfileId = null; employeeProfileArgs = null; employeeProfileGeneration++;
+        employeeProfileId = null; employeeProfileArgs = null;employeeProfilePerson=null;employeeProfileTotal=0; employeeProfileGeneration++;
         $('clientEmployeeDialog').close(); $('clientEmployeeRows').replaceChildren(); $('clientEmployeeIdentity').replaceChildren();
         $('clientEmployeeStats').replaceChildren(); $('clientEmployeeContent').hidden = true;
         $('printableReport').replaceChildren(); $('printableReport').hidden = true;
@@ -172,26 +174,31 @@
             if (generation !== employeeProfileGeneration) return;
             if (!data.items.length && data.total > 0 && employeeProfilePage > 1) { employeeProfilePage = 1; return loadEmployeeProfile(); }
             $('clientEmployeeRows').replaceChildren();
-            if (!data.items.length) { $('clientEmployeeStatus').textContent = 'No attendance is available for this employee in the selected projects and dates.'; return; }
-            const person = data.items[0];
+            employeeProfileTotal=data.total;
+            $('clientEmployeeStats').hidden=!data.items.length;
+            document.querySelectorAll('#clientEmployeeContent>.client-employee-history-heading,#clientEmployeeContent>.client-table-scroll,#clientEmployeeContent>.client-pagination').forEach(section=>section.hidden=!data.items.length);
+            ['clientEmployeePdf','clientEmployeeCsv','clientEmployeeExcel'].forEach(id=>$(id).disabled=!data.total);
+            const person = data.items[0]||employeeProfilePerson||{employee_name:'Employee'};
             $('clientEmployeeTitle').textContent = person.employee_name || 'Employee';
             $('clientEmployeeIdentity').innerHTML = '<span class="client-person-avatar">' + employeeAvatar(person) + '</span><div><strong>' + escape(person.employee_name || 'Employee') + '</strong><span>Attendance in projects shared with your account</span></div>';
             $('clientEmployeeStats').innerHTML = [['Shifts',data.shifts ?? data.total],['Worked time',hours(data.worked_seconds)],['Working now',data.active],['Late',data.late||0],['Absences',data.absences||0]].map(([label,value]) => '<article><div><span>' + label + '</span><strong>' + escape(value) + '</strong></div></article>').join('');
             $('clientEmployeeRows').innerHTML = data.items.map(row => '<tr><td data-label="Project"><span class="client-project-tag">' + escape(row.project_name) + '</span></td><td data-label="Planned">'+plannedTime(row)+'</td><td data-label="Clock in">' + actualTime(row) + '</td><td data-label="Clock out">' + actualTime(row,true) + '</td><td data-label="Worked">' + hours(row.worked_seconds) + '</td><td data-label="Status">'+attendanceBadge(row)+'</td><td data-label="Difference">'+escape(difference(row))+'</td><td data-label="Activities"><div class="client-profile-activities">' + (row.activities || []).map(a => '<div><span>' + escape(a.description) + '</span><time>' + activityClock(a.ended_at ? a.duration_seconds : (Date.now()-Date.parse(a.started_at))/1000) + '</time></div>').join('') + '</div></td></tr>').join('');
-            $('clientEmployeeStatus').textContent = ''; $('clientEmployeeContent').hidden = false;
+            if(!data.items.length)$('clientEmployeeRows').innerHTML='<tr><td colspan="8" class="client-directory-empty">No attendance recorded in these projects and dates.</td></tr>';
+            $('clientEmployeeStatus').textContent = data.total?'':'No attendance recorded for this period.'; $('clientEmployeeContent').hidden = false;
             $('clientEmployeePage').textContent = 'Page ' + employeeProfilePage + ' of ' + Math.max(1, Math.ceil(data.total / 25));
             $('clientEmployeePrevious').disabled = employeeProfilePage <= 1; $('clientEmployeeNext').disabled = employeeProfilePage * 25 >= data.total;
         } catch { if (generation === employeeProfileGeneration) { $('clientEmployeeIdentity').replaceChildren(); $('clientEmployeeRows').replaceChildren(); $('clientEmployeeStats').replaceChildren(); $('clientEmployeeStatus').textContent = 'Attendance unavailable. Your access may have changed. Close this profile and refresh.'; } }
     }
     const activityClock = value => { const seconds = Math.max(0, Math.floor(Number(value) || 0)); return [Math.floor(seconds/3600),Math.floor(seconds%3600/60),seconds%60].map(n => String(n).padStart(2,'0')).join(':'); };
-    $('clientRows').addEventListener('click', e => {
-        const trigger = e.target.closest('[data-employee]'); if (!trigger) return;
-        employeeProfileId = trigger.dataset.employee; employeeProfilePage = 1;
-        employeeProfileArgs = { ...filters(), employeeId: employeeProfileId, status: null, view: 'shifts', page: 1 };
-        $('clientEmployeeTitle').textContent = 'Employee attendance';
-        $('clientEmployeeScope').textContent = employeeProfileArgs.from + ' to ' + employeeProfileArgs.to + ' · Philippine time · Only projects you can access';
-        $('clientEmployeeDialog').showModal(); void loadEmployeeProfile();
-    });
+    function openEmployeeProfile(id,person=null){
+        employeeProfileId=id;employeeProfilePerson=person;employeeProfileTotal=0;employeeProfilePage=1;
+        employeeProfileArgs={...filters(),employeeId:id,status:null,attendanceStatus:undefined,view:'shifts',page:1};
+        $('clientEmployeeTitle').textContent=person?.employee_name||'Employee attendance';
+        $('clientEmployeeScope').textContent=employeeProfileArgs.from+' to '+employeeProfileArgs.to+' · Philippine time · Only projects you can access';
+        ['clientEmployeePdf','clientEmployeeCsv','clientEmployeeExcel'].forEach(id=>$(id).disabled=true);
+        $('clientEmployeeDialog').showModal();void loadEmployeeProfile();
+    }
+    $('clientRows').addEventListener('click', e => {const trigger=e.target.closest('[data-employee]');if(trigger)openEmployeeProfile(trigger.dataset.employee,rows.find(row=>row.user_id===trigger.dataset.employee));});
     $('clientEmployeeClose').addEventListener('click', closeEmployeeProfile);
     $('clientEmployeeDialog').addEventListener('close', closeEmployeeProfile);
     $('clientEmployeePrevious').addEventListener('click', () => { if (employeeProfilePage > 1) { employeeProfilePage--; void loadEmployeeProfile(); } });
@@ -223,6 +230,31 @@
         window.setTimeout(() => window.print(),50);
     }
     window.addEventListener('afterprint', () => { document.body.classList.remove('printing-report'); $('printableReport').hidden = true; $('printableReport').replaceChildren(); });
+    function setDirectoryLayout(){
+        $('clientDirectoryPanel').hidden=!directoryMode;
+        $('clientResults').hidden=directoryMode;$('clientAttendanceStats').hidden=directoryMode;
+        $('clientCountHint').hidden=directoryMode||mode!=='ACTIVE';if(directoryMode)$('clientQuickFilterStatus').hidden=true;
+        document.querySelectorAll('#clientFilters>label').forEach(label=>label.hidden=directoryMode||(label.hasAttribute('data-history')&&mode==='ACTIVE'));
+    }
+    async function loadDirectory(current){
+        $('clientDirectoryRows').innerHTML=Array.from({length:4},()=>'<tr aria-hidden="true"><td><span class="client-skeleton-cell client-skeleton-person"></span></td><td><span class="client-skeleton-cell"></span></td></tr>').join('');
+        const data=await window.ACEAuth.request('/v1/client/employees/search',{method:'POST',body:JSON.stringify({projectIds:selectedProjects.length?selectedProjects:undefined,search:$('clientDirectorySearch').value.trim(),page:directoryPage})});
+        if(current!==generation)return;
+        if(!data.items.length&&data.total>0&&directoryPage>1){directoryPage=1;return refresh();}
+        directoryRows=data.items;directoryTotal=data.total;
+        $('clientState').hidden=true;$('clientWorkspace').hidden=false;setResultsLoading(false);setDirectoryLayout();
+        $('clientDirectoryRows').innerHTML=data.items.length?data.items.map(row=>'<tr><td data-label="Employee"><div class="client-person"><span class="client-person-avatar" aria-hidden="true">'+employeeAvatar(row)+'</span><button type="button" class="client-employee-link" data-directory-employee="'+escape(row.user_id)+'">'+escape(row.employee_name||'Employee')+'</button></div></td><td data-label="Projects"><div class="client-directory-projects">'+row.project_names.map(name=>'<span class="client-project-tag">'+escape(name)+'</span>').join('')+'</div></td></tr>').join(''):'<tr><td colspan="2" class="client-directory-empty">'+($('clientDirectorySearch').value.trim()?'No employees match your search. Try another name.':'No current employees are assigned to these projects yet.')+'</td></tr>';
+        $('clientDirectoryPage').textContent=data.total?((directoryPage-1)*25+1)+'–'+Math.min(directoryPage*25,data.total)+' of '+data.total+' employees':'0 employees';
+        $('clientDirectoryPrevious').disabled=directoryPage<=1;$('clientDirectoryNext').disabled=directoryPage*25>=data.total;
+        $('clientMessage').textContent='Last updated '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+    }
+    $('clientDirectoryTab').addEventListener('click',()=>{directoryMode=true;directoryPage=1;for(const id of ['clientNow','clientHistory','clientDirectoryTab']){$(id).classList.toggle('is-active',id==='clientDirectoryTab');$(id).setAttribute('aria-pressed',String(id==='clientDirectoryTab'));}setDirectoryLayout();void refresh();});
+    $('clientDirectorySearchForm').addEventListener('submit',e=>{e.preventDefault();directoryPage=1;void refresh();});
+    $('clientDirectorySearch').addEventListener('search',()=>{directoryPage=1;void refresh();});
+    $('clientDirectoryPrevious').addEventListener('click',()=>{if(directoryPage>1){directoryPage--;void refresh();}});
+    $('clientDirectoryNext').addEventListener('click',()=>{if(directoryPage*25<directoryTotal){directoryPage++;void refresh();}});
+    $('clientDirectoryRows').addEventListener('error',e=>{const image=e.target;if(!image.matches?.('.client-person-avatar img'))return;const name=image.closest('.client-person').querySelector('[data-directory-employee]').textContent;image.parentNode.textContent=name.trim().split(/\s+/).map(word=>Array.from(word)[0]).slice(0,2).join('');},true);
+    $('clientDirectoryRows').addEventListener('click',e=>{const trigger=e.target.closest('[data-directory-employee]');if(trigger)openEmployeeProfile(trigger.dataset.directoryEmployee,directoryRows.find(row=>row.user_id===trigger.dataset.directoryEmployee));});
     function updateAccessLabels(projects) {
         const planning=projects.filter(p=>p.access_level==='VIEW_PLAN').length;
         const label=!projects.length?'No project access':planning?'View & plan':'View only';
@@ -279,12 +311,12 @@
     $('clientClearQuickFilter').addEventListener('click',()=>{if(busy)return;$('clientAttendanceStatus').value='';$('clientAttendanceStatus')._aceSelectRefresh?.();page=1;updateQuickFilterState();void refresh();});
     updateMetricLabels();
     $('clientFrom').value = day().slice(0, 8) + '01'; $('clientTo').value = day();
-    $('clientFilters').addEventListener('submit', e => { e.preventDefault(); $('clientProjectPicker').open = false; page = 1; void refresh(); });
+    $('clientFilters').addEventListener('submit', e => { e.preventDefault();directoryPage=1; $('clientProjectPicker').open = false; page = 1; void refresh(); });
     $('clientRefresh').addEventListener('click', () => void refresh());
     $('clientStateAction').addEventListener('click', () => void refresh());
     for (const [id, value] of [['clientNow', 'ACTIVE'], ['clientHistory', null]]) $(id).addEventListener('click', () => {
-        mode = value; page = 1; if(mode!=='ACTIVE'&&['ON_SHIFT','NOT_ARRIVED','FINISHED_TODAY'].includes($('clientAttendanceStatus').value)){$('clientAttendanceStatus').value='';$('clientAttendanceStatus')._aceSelectRefresh?.();}updateMetricLabels();updateQuickFilterState();
-        for (const tab of ['clientNow', 'clientHistory']) { $(tab).classList.toggle('is-active', tab === id); $(tab).setAttribute('aria-pressed', String(tab === id)); }
+        directoryMode=false;setDirectoryLayout();mode = value; page = 1; if(mode!=='ACTIVE'&&['ON_SHIFT','NOT_ARRIVED','FINISHED_TODAY'].includes($('clientAttendanceStatus').value)){$('clientAttendanceStatus').value='';$('clientAttendanceStatus')._aceSelectRefresh?.();}updateMetricLabels();updateQuickFilterState();
+        for (const tab of ['clientNow', 'clientHistory','clientDirectoryTab']) { $(tab).classList.toggle('is-active', tab === id); $(tab).setAttribute('aria-pressed', String(tab === id)); }
         document.querySelectorAll('[data-history]').forEach(el => el.hidden = mode === 'ACTIVE');
         $('clientTableTitle').textContent = mode ? 'Today’s attendance' : 'Attendance history'; void refresh();
     });

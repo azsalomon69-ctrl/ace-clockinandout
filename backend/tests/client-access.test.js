@@ -102,3 +102,9 @@ test('CSV and Excel use the selected zone with Israel winter/summer offsets and 
 test('PDF response preserves selected timezone and invalid export zones never access attendance',async()=>{
  const h=harness({total:0,items:[]});const pdf=await h.invoke('POST /v1/client/attendance/export',{...filter,format:'PDF',exportTimeZone:'Asia/Jerusalem'});assert.equal(pdf.body.exportTimeZone,'Asia/Jerusalem');const bad=harness();const res=await bad.invoke('POST /v1/client/attendance/export',{...filter,format:'CSV',exportTimeZone:'Europe/London'});assert.equal(res.code,400);assert.equal(bad.calls.length,0);
 });
+
+test('client directory uses trusted actor, bounded name search and authorized projects only',async()=>{
+ const h=harness({items:[],total:0});const r=await h.invoke('POST /v1/client/employees/search',{projectIds:[project,project],search:' Alice ',page:2,p_actor:'forged'});assert.equal(r.code,200);assert.equal(r.headers['Cache-Control'],'no-store');assert.equal(h.calls[0].name,'client_employee_directory');assert.equal(h.calls[0].args.p_actor,actor);assert.equal(h.calls[0].args.p_search,'Alice');assert.equal(h.calls[0].args.p_size,25);assert.equal(h.calls[0].args.p_projects.length,1);
+ const bad=harness();assert.equal((await bad.invoke('POST /v1/client/employees/search',{projectIds:['bad']})).code,400);assert.equal(bad.calls.length,0);
+ const denied=harness(null,{message:'PROJECT_ACCESS_DENIED'});assert.equal((await denied.invoke('POST /v1/client/employees/search',{projectIds:[project]})).code,403);
+});

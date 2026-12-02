@@ -32,6 +32,12 @@ export function registerClientRoutes(app,{db,authenticate,adminOnly,fail,audit})
   const {data,error}=await db.rpc('client_projects',{p_actor:req.profile.id});if(error)return errors(res,error);
   res.set('Cache-Control','no-store').json(data);
  }catch(e){next(e);}});
+ app.post('/v1/client/employees/search',authenticate,async(req,res,next)=>{try{
+  const body=req.body||{},projects=body.projectIds??null,search=body.search??'',page=body.page??1;
+  if((projects!==null&&(!Array.isArray(projects)||projects.length>100||projects.some(id=>!uuid(id))))||typeof search!=='string'||search.length>120||!Number.isInteger(page)||page<1||page>100000)return fail(res,400,'Choose valid projects, employee search and page');
+  const {data,error}=await db.rpc('client_employee_directory',{p_actor:req.profile.id,p_projects:projects===null?null:[...new Set(projects)],p_search:search.trim(),p_page:page,p_size:25});
+  if(error)return errors(res,error);res.set('Cache-Control','no-store').json(data);
+ }catch(e){try{errors(res,e);}catch(error){next(error);}}});
  app.post('/v1/client/attendance/search',authenticate,async(req,res,next)=>{try{
   const args=clientFilters(req.body);if(!args)return fail(res,400,'Choose valid projects, dates and page');
   const data=await freshRead(req,args);
