@@ -1425,6 +1425,8 @@ app.patch('/v1/time-entries/:id/admin-time', authenticate, adminOnly, async (req
   if (error) {
     if (error.code === 'P0001' && error.message === 'ENTRY_NOT_FOUND') return fail(res, 404, 'Time entry is unavailable');
     if (error.code === 'P0001' && error.message === 'NOT_EMPLOYEE_ENTRY') return fail(res, 403, 'Only employee time entries can be corrected by an administrator');
+    if (/ACTIVITY_TIME_CONFLICT/.test(error.message)) return fail(res, 409, 'Recorded activity times conflict with this correction. Multiple activities must retain their recorded timeline');
+    if (/TIME_ENTRY_OVERLAP|MANUAL_ENTRY_CONFLICT/.test(error.message)) return fail(res, 409, 'This time overlaps an existing entry. Review the employee history before saving');
     throw error;
   }
   res.json(entry);
