@@ -68,8 +68,10 @@ const reportDate = value => {
     if (!value) return '—';
     return formatAppDate(`${value}T00:00:00`);
 };
-const reportDateTime = value => {
-    return formatAppDateTime(value);
+const reportDateTime = (value, timeZone) => {
+    if (!timeZone) return formatAppDateTime(value);
+    if (!value || !Number.isFinite(Date.parse(value))) return '—';
+    return new Intl.DateTimeFormat('en-GB',{timeZone:timeZone==='Asia/Jerusalem'?'Asia/Jerusalem':'Asia/Manila',day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false,timeZoneName:'shortOffset'}).format(new Date(value));
 };
 const defaultScheduleWeekdays = [1, 2, 3, 4, 5];
 const isScheduledToday = (schedule, date = new Date()) => {
@@ -3946,10 +3948,10 @@ async function openClockInModal() {
     }
 }
 
-function projectActivityText(entry) {
+function projectActivityText(entry, timeZone) {
     return recordedActivities(entry.Activities || entry.activities).map(activity =>
         [activity.project_id ? activity.project_name || 'No project' : 'No project', activity.description,
-            reportDateTime(activity.started_at) + ' – ' + reportDateTime(activity.ended_at),
+            reportDateTime(activity.started_at,timeZone) + ' – ' + reportDateTime(activity.ended_at,timeZone),
             activity.note || '', activity.completion_note || '',
             formatClockDuration(activityDurationSeconds(activity)) + (activity.ended_at ? '' : ' · In progress')].filter(Boolean).join(' · ')).join('\n');
 }
@@ -4443,6 +4445,7 @@ async function handleGenerateReport(e, exportMode = 'ACTIVITY') {
     
     const previewFilters = {
         exportMode,
+        exportTimeZone: window.ACEExportTimeZone || 'Asia/Manila',
         departmentId: departmentId || null,
         projectId: projectId || null,
         userId: userId || null
@@ -4492,7 +4495,7 @@ function ensureGeneratedReportModal() {
     modal.querySelectorAll('.modal-close, .report-preview-close').forEach(button => button.addEventListener('click', () => closeModal('generatedReportModal')));
     modal.addEventListener('click', event => { if (event.target === modal) closeModal('generatedReportModal'); });
     bindExportModeChoice(modal.querySelector('#printGeneratedReportBtn'), mode => {
-        renderGeneratedReport({ ...modal._report, Filters: { ...modal._report?.Filters, exportMode: mode } }, { printOnly: true });
+        renderGeneratedReport({ ...modal._report, Filters: { ...modal._report?.Filters, exportMode: mode, exportTimeZone:window.ACEExportTimeZone||'Asia/Manila' } }, { printOnly: true });
         printGeneratedReport();
     });
     bindExportModeChoice(modal.querySelector('#exportGeneratedReportExcelBtn'), mode => exportExcelReport(modal._report || modal.dataset.reportId || null, mode));
@@ -4523,8 +4526,9 @@ function renderGeneratedReport(report, options = {}) {
     modal._report = report;
     const reportElement = modal.querySelector('#printableReport');
     const entries = filterEntriesForReport(report);
+    const exportZone=report.Filters?.exportTimeZone==='Asia/Jerusalem'?'Asia/Jerusalem':'Asia/Manila';
     const totalSeconds = entries.reduce((sum, entry) => sum + entryWorkedSeconds(entry), 0);
-    reportElement.innerHTML = `<section class="print-report-table"><h2>Time entry details</h2><p><strong>Total worked:</strong> ${formatDuration(totalSeconds)}</p><table><thead><tr><th>Employee</th><th>Project</th><th>Clock in</th><th>Clock out</th><th>Worked</th><th>Clock-out note</th><th>Status</th></tr></thead><tbody>${entries.length ? entries.map(entry => { const user = AppState.users.find(item => item.UserId === entry.UserId); const project = entry.ProjectName || AppState.projects.find(item => item.ProjectId === entry.ProjectId)?.ProjectName || 'Unassigned'; return `<tr><td>${escapeHtml(user?.FullName || 'Unknown')}</td><td>${escapeHtml(project)}</td><td>${reportDateTime(entry.ClockInAt)}</td><td>${entry.ClockOutAt ? reportDateTime(entry.ClockOutAt) : 'Active'}</td><td>${entry.ClockOutAt ? formatDuration(entryWorkedSeconds(entry)) : formatClockDuration(entryWorkedSeconds(entry)) + ' · Active'}</td><td>${escapeHtml(entry.FinalNote || '—')}</td><td>${entry.ClockOutAt ? 'Completed' : 'Active'}${entry.QueuedClockSyncedLate ? ' · Confirmed · Synced late' : ''}</td></tr>${report.Filters?.exportMode !== 'DEFAULT' && entry.Planning ? '<tr class="print-plan-row"><td colspan="7">'+escapeHtml(entryPlanningText(entry))+'</td></tr>' : ''}${report.Filters?.exportMode !== 'DEFAULT' && recordedActivities(entry.Activities).length ? '<tr class="print-activity-row"><td colspan="7">' + recordedActivities(entry.Activities).map(activity => '<div class="print-activity-line"><span>' + escapeHtml(activity.project_id ? activity.project_name || 'No project' : 'No project') + '</span><span>' + escapeHtml([activity.description, activity.note, activity.completion_note].filter(Boolean).join(' · ')) + '</span><span>' + formatClockDuration(activityDurationSeconds(activity)) + (activity.ended_at ? '' : ' · Active') + '</span></div>').join('') + '</td></tr>' : ''}`; }).join('') : '<tr><td colspan="7">No entries match this report.</td></tr>'}</tbody></table></section>`;
+    reportElement.innerHTML = `<section class="print-report-table"><h2>Time entry details</h2><p>Times shown in ${exportZone==='Asia/Jerusalem'?'Israel time · Asia/Jerusalem':'Philippine time · Asia/Manila'}</p><p><strong>Total worked:</strong> ${formatDuration(totalSeconds)}</p><table><thead><tr><th>Employee</th><th>Project</th><th>Clock in</th><th>Clock out</th><th>Worked</th><th>Clock-out note</th><th>Status</th></tr></thead><tbody>${entries.length ? entries.map(entry => { const user = AppState.users.find(item => item.UserId === entry.UserId); const project = entry.ProjectName || AppState.projects.find(item => item.ProjectId === entry.ProjectId)?.ProjectName || 'Unassigned'; return `<tr><td>${escapeHtml(user?.FullName || 'Unknown')}</td><td>${escapeHtml(project)}</td><td>${reportDateTime(entry.ClockInAt,exportZone)}</td><td>${entry.ClockOutAt ? reportDateTime(entry.ClockOutAt,exportZone) : 'Active'}</td><td>${entry.ClockOutAt ? formatDuration(entryWorkedSeconds(entry)) : formatClockDuration(entryWorkedSeconds(entry)) + ' · Active'}</td><td>${escapeHtml(entry.FinalNote || '—')}</td><td>${entry.ClockOutAt ? 'Completed' : 'Active'}${entry.QueuedClockSyncedLate ? ' · Confirmed · Synced late' : ''}</td></tr>${report.Filters?.exportMode !== 'DEFAULT' && entry.Planning ? '<tr class="print-plan-row"><td colspan="7">'+escapeHtml(entryPlanningText(entry,exportZone))+'</td></tr>' : ''}${report.Filters?.exportMode !== 'DEFAULT' && recordedActivities(entry.Activities).length ? '<tr class="print-activity-row"><td colspan="7">' + recordedActivities(entry.Activities).map(activity => '<div class="print-activity-line"><span>' + escapeHtml(activity.project_id ? activity.project_name || 'No project' : 'No project') + '</span><span>' + escapeHtml([activity.description, activity.note, activity.completion_note].filter(Boolean).join(' · ')) + '</span><span>' + formatClockDuration(activityDurationSeconds(activity)) + (activity.ended_at ? '' : ' · Active') + '</span></div>').join('') + '</td></tr>' : ''}`; }).join('') : '<tr><td colspan="7">No entries match this report.</td></tr>'}</tbody></table></section>`;
     if (!options.printOnly) openModal('generatedReportModal');
 }
 
@@ -5188,7 +5192,7 @@ async function generateAdminAnalyticsReport(exportFormat = 'PDF', exportMode = '
     }
     const filters = getAdminAnalyticsFilters();
     try {
-        const saved = await window.ACEAuth.request('/v1/reports', { method: 'POST', body: JSON.stringify({ reportType: 'TEAM_PERFORMANCE', dateFrom: toAnalyticsDateValue(filters.periodStart), dateTo: toAnalyticsDateValue(filters.periodEnd), filters: { exportMode, departmentId: getAnalyticsDepartmentId() || null, projectId: getAnalyticsProjectId() || null, userId: getAnalyticsEmployeeId() || null } }) });
+        const saved = await window.ACEAuth.request('/v1/reports', { method: 'POST', body: JSON.stringify({ reportType: 'TEAM_PERFORMANCE', dateFrom: toAnalyticsDateValue(filters.periodStart), dateTo: toAnalyticsDateValue(filters.periodEnd), filters: { exportMode, exportTimeZone:window.ACEExportTimeZone||'Asia/Manila', departmentId: getAnalyticsDepartmentId() || null, projectId: getAnalyticsProjectId() || null, userId: getAnalyticsEmployeeId() || null } }) });
         const report = reportRecord(saved);
         AppState.reports.unshift(report);
         if (exportFormat === 'XLSX') {
@@ -5905,23 +5909,24 @@ function loadExcelLibrary() {
 }
 function reportWorkbookData(report) {
     const entries = filterEntriesForReport(report);
+    const exportZone=report.Filters?.exportTimeZone==='Asia/Jerusalem'?'Asia/Jerusalem':'Asia/Manila',zoneLabel=exportZone==='Asia/Jerusalem'?'Israel time':'Philippine time';
     const includeActivities = report.Filters?.exportMode !== 'DEFAULT';
     const includePlanning=includeActivities&&entries.some(entry=>entry.Planning);
-    const timeEntries = [['Employee', 'Project', 'Clock in', 'Clock out', 'Worked seconds', 'Worked time', 'Clock-out note', 'Status']];
+    const timeEntries = [['Employee', 'Project', 'Clock in ('+zoneLabel+')', 'Clock out ('+zoneLabel+')', 'Worked seconds', 'Worked time', 'Clock-out note', 'Status']];
     if (includeActivities) timeEntries[0].push('Project activity breakdown');
-    if(includePlanning)timeEntries[0].push('Planned start','Planned end','Attendance','Worked minus planned (minutes)');
+    if(includePlanning)timeEntries[0].push('Planned start ('+zoneLabel+')','Planned end ('+zoneLabel+')','Attendance','Worked minus planned (minutes)');
     entries.forEach(entry => {
         const user = AppState.users.find(item => item.UserId === entry.UserId);
         const project = entry.ProjectName || AppState.projects.find(item => item.ProjectId === entry.ProjectId)?.ProjectName || 'Unassigned';
         const workedSeconds = entryWorkedSeconds(entry);
         const row = [
-            user?.FullName || 'Unknown', project, reportDateTime(entry.ClockInAt),
-            entry.ClockOutAt ? reportDateTime(entry.ClockOutAt) : 'Active',
+            user?.FullName || 'Unknown', project, reportDateTime(entry.ClockInAt,exportZone),
+            entry.ClockOutAt ? reportDateTime(entry.ClockOutAt,exportZone) : 'Active',
             workedSeconds, formatDuration(workedSeconds),
             entry.FinalNote || '', (entry.ClockOutAt ? 'Completed' : 'Active') + (entry.QueuedClockSyncedLate ? ' · Confirmed · Synced late' : '')
         ];
-        if (includeActivities) row.push(projectActivityText(entry));
-        if(includePlanning){const plan=entry.Planning;row.push(plan?reportDateTime(plan.planned_start_at):'',plan?reportDateTime(plan.planned_end_at):'',plan?(plan.attendance_status==='LATE'?'Late':'On time'):'',plan?.difference_minutes??'');}
+        if (includeActivities) row.push(projectActivityText(entry,exportZone));
+        if(includePlanning){const plan=entry.Planning;row.push(plan?reportDateTime(plan.planned_start_at,exportZone):'',plan?reportDateTime(plan.planned_end_at,exportZone):'',plan?(plan.attendance_status==='LATE'?'Late':'On time'):'',plan?.difference_minutes??'');}
         timeEntries.push(row);
     });
     const totalSeconds = entries.reduce((sum, entry) => sum + entryWorkedSeconds(entry), 0);
@@ -5947,8 +5952,11 @@ function bindExportModeChoice(button, run) {
     menu.setAttribute('popover', 'auto');
     menu.setAttribute('role', 'dialog');
     menu.setAttribute('aria-label', 'Export content');
-    menu.innerHTML = '<header><strong>Export content</strong></header><div class="export-mode-options"><button type="button" data-export-mode="ACTIVITY"><strong>Activity Based</strong><span>Activities, notes and time per activity</span></button><button type="button" data-export-mode="DEFAULT"><strong>Default Export</strong><span>Clock-in, clock-out and shift totals</span></button></div>';
+    menu.innerHTML = '<header><strong>Export options</strong></header><div class="export-timezone-choice"><span>Time zone</span><div role="group" aria-label="Export time zone"><button type="button" data-export-zone="Asia/Manila" aria-pressed="true">PH time</button><button type="button" data-export-zone="Asia/Jerusalem" aria-pressed="false">Israel time</button></div><small>Same entries and hours; timestamps use your chosen zone.</small></div><div class="export-mode-options"><button type="button" data-export-mode="ACTIVITY"><strong>Activity Based</strong><span>Activities, notes and time per activity</span></button><button type="button" data-export-mode="DEFAULT"><strong>Default Export</strong><span>Clock-in, clock-out and shift totals</span></button></div>';
     button.after(menu);
+    const syncZone=()=>menu.querySelectorAll('[data-export-zone]').forEach(option=>option.setAttribute('aria-pressed',String(option.dataset.exportZone===(window.ACEExportTimeZone||'Asia/Manila'))));
+    menu.addEventListener('toggle',()=>{if(menu.matches(':popover-open'))syncZone();});
+    menu.querySelectorAll('[data-export-zone]').forEach(option=>option.addEventListener('click',()=>{window.ACEExportTimeZone=option.dataset.exportZone;syncZone();}));
     menu.querySelectorAll('[data-export-mode]').forEach(option => option.addEventListener('click', async () => {
         menu.hidePopover();
         button.focus();
@@ -5981,7 +5989,7 @@ async function exportExcelReport(reportId, exportMode) {
         ReportId: 'PREVIEW', CreatedByUserId: AppState.currentUser?.UserId || '', ReportType: 'CUSTOM',
         DateFrom: '', DateTo: '', Filters: {}, GeneratedAt: new Date().toISOString(), TotalRecords: AppState.timeEntries.length
     };
-    if (exportMode) report = { ...report, Filters: { ...report.Filters, exportMode } };
+    if (exportMode) report = { ...report, Filters: { ...report.Filters, exportMode, exportTimeZone:window.ACEExportTimeZone||'Asia/Manila' } };
     try {
         const XLSX = await loadExcelLibrary();
         const timeEntries = reportWorkbookData(report);
@@ -5995,7 +6003,7 @@ async function exportExcelReport(reportId, exportMode) {
 }
 function exportReport(reportId, fileType, exportMode = 'ACTIVITY') {
     const original = reportId ? AppState.reports.find(report => report.ReportId === reportId) : null;
-    const selected = original ? { ...original, Filters: { ...original.Filters, exportMode } } : null;
+    const selected = original ? { ...original, Filters: { ...original.Filters, exportMode, exportTimeZone:window.ACEExportTimeZone||'Asia/Manila' } } : null;
     const reports = selected ? [selected] : AppState.reports;
     if (fileType === 'PDF') {
         const entries = AppState.timeEntries.filter(entry => entry.ClockInAt);
@@ -6006,7 +6014,7 @@ function exportReport(reportId, fileType, exportMode = 'ACTIVITY') {
             ReportType: 'CUSTOM',
             DateFrom: timestamps.length ? new Date(Math.min(...timestamps)).toISOString().slice(0, 10) : '',
             DateTo: timestamps.length ? new Date(Math.max(...timestamps)).toISOString().slice(0, 10) : '',
-            Filters: { exportMode },
+            Filters: { exportMode, exportTimeZone:window.ACEExportTimeZone||'Asia/Manila' },
             GeneratedAt: new Date().toISOString(),
             TotalRecords: entries.length
         };
@@ -6020,7 +6028,7 @@ function exportReport(reportId, fileType, exportMode = 'ACTIVITY') {
 }
 window.ACEReportActions = {
     preview({ dateFrom, dateTo, filters = {}, format = 'VIEW', exportMode }) {
-        const report = { ReportId: '', CreatedByUserId: AppState.currentUser?.UserId || '', ReportType: 'INDIVIDUAL', DateFrom: dateFrom, DateTo: dateTo, Filters: { ...filters, ...(exportMode ? { exportMode } : {}) }, GeneratedAt: new Date().toISOString(), TotalRecords: 0 };
+        const report = { ReportId: '', CreatedByUserId: AppState.currentUser?.UserId || '', ReportType: 'INDIVIDUAL', DateFrom: dateFrom, DateTo: dateTo, Filters: { ...filters, exportTimeZone:filters.exportTimeZone||window.ACEExportTimeZone||'Asia/Manila', ...(exportMode ? { exportMode } : {}) }, GeneratedAt: new Date().toISOString(), TotalRecords: 0 };
         if (format === 'CSV') return downloadTimeEntryCsv(report);
         if (format === 'XLSX') return exportExcelReport(report);
         renderGeneratedReport(report);
@@ -6235,7 +6243,7 @@ window.ACEMountPlanningShell = profile => {
 
 window.ACEUpdateShiftUnread=count=>{if(AppState.currentUser?.Role!=='USER')return;AppState.currentUser.UnreadShiftUpdates=Math.max(0,Number(count)||0);try{localStorage.setItem('ace_current_user',JSON.stringify(AppState.currentUser));}catch{}window.ACERenderNotifications?.();};
 
-function entryPlanningText(entry){const plan=entry.Planning||entry.planning_comparison;if(!plan)return '';return 'Planned: '+reportDateTime(plan.planned_start_at)+' – '+reportDateTime(plan.planned_end_at)+' · '+(plan.attendance_status==='LATE'?'Late ('+Math.max(0,Number(plan.arrival_difference_minutes)||0)+' min)':'On time')+(plan.difference_minutes==null?'':' · Worked − planned: '+(plan.difference_minutes>0?'+':'')+plan.difference_minutes+' min');}
+function entryPlanningText(entry,timeZone){const plan=entry.Planning||entry.planning_comparison;if(!plan)return '';return 'Planned: '+reportDateTime(plan.planned_start_at,timeZone)+' – '+reportDateTime(plan.planned_end_at,timeZone)+' · '+(plan.attendance_status==='LATE'?'Late ('+Math.max(0,Number(plan.arrival_difference_minutes)||0)+' min)':'On time')+(plan.difference_minutes==null?'':' · Worked − planned: '+(plan.difference_minutes>0?'+':'')+plan.difference_minutes+' min');}
 function entryPlanningSummary(entry){
  const plan=entry.Planning||entry.planning_comparison;if(!plan)return '';
  const late=plan.attendance_status==='LATE',difference=plan.difference_minutes,hasDifference=difference!=null&&Number.isFinite(Number(difference));

@@ -82,7 +82,7 @@ test('export rows use the accepted shift timestamps and show late sync separatel
 });
 
 test('saved reports retain the chosen export mode',async()=>{
-  for(const exportMode of ['ACTIVITY','DEFAULT']){
+  for(const exportMode of ['ACTIVITY','DEFAULT'])for(const exportTimeZone of ['Asia/Manila','Asia/Jerusalem']){
     let handler,saved;
     const builder={
       select(){return this;},single(){return this;},is(){return this;},gte(){return this;},lt(){return this;},
@@ -95,8 +95,8 @@ test('saved reports retain the chosen export mode',async()=>{
       query:async()=>({id:'report',...saved}),audit:async()=>{},fail(){assert.fail('Valid mode rejected');}
     });
     const response={status(){return this;},json(value){this.body=value;}};
-    await handler({body:{dateFrom:'2026-11-01',dateTo:'2026-11-25',filters:{exportMode}},profile:{id:'admin'}},response,error=>{throw error;});
-    assert.equal(response.body.filters.exportMode,exportMode);
+    await handler({body:{dateFrom:'2026-11-01',dateTo:'2026-11-25',filters:{exportMode,exportTimeZone}},profile:{id:'admin'}},response,error=>{throw error;});
+    assert.equal(response.body.filters.exportMode,exportMode);assert.equal(response.body.filters.exportTimeZone,exportTimeZone);
   }
 });
 test('invalid saved-report export modes are rejected before accessing data',async()=>{

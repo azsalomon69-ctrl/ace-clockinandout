@@ -39,6 +39,9 @@ export function registerClientRoutes(app,{db,authenticate,adminOnly,fail,audit})
  }catch(e){try{errors(res,e);}catch(error){next(error);}}});
  app.post('/v1/client/attendance/export',authenticate,async(req,res,next)=>{try{
   const args=clientFilters(req.body,true);const format=req.body.format;
+  const exportTimeZone=req.body.exportTimeZone??'Asia/Manila';
+  if(!['Asia/Manila','Asia/Jerusalem'].includes(exportTimeZone))return fail(res,400,'Choose Philippine or Israel time');
+  const zoneLabel=exportTimeZone==='Asia/Jerusalem'?'Israel time':'Philippine time';
   if(!args||!['CSV','XLSX','PDF'].includes(format))return fail(res,400,'Choose PDF, CSV or Excel and valid filters');
   const data=await freshRead(req,args);
   if(data.total>10000)return fail(res,422,'Narrow the date range before exporting more than 10,000 shifts');
@@ -47,14 +50,15 @@ export function registerClientRoutes(app,{db,authenticate,adminOnly,fail,audit})
    const detail=summary?await freshRead(req,{...args,p_view:'shifts'}):data;
    if(detail.total>10000)return fail(res,422,'Narrow the date range before exporting more than 10,000 shifts');
    await audit(req,'CLIENT_EXPORT','REPORT',null,'Exported authorized attendance as activity-based PDF');
-   return res.set('Cache-Control','no-store').json({...data,export_view:args.p_view,from:args.p_from,to:args.p_to,activity_items:detail.items});
+   return res.set('Cache-Control','no-store').json({...data,export_view:args.p_view,from:args.p_from,to:args.p_to,exportTimeZone,activity_items:detail.items});
   }
   const planned=req.body.reporting==='PLANNED';
-  const rows=summary?[['Employee','Projects','Shifts','Working now','Worked seconds']]:[['Employee','Project','Clock in (Philippine time)','Clock out (Philippine time)','Worked seconds','Status','Recorded activities']];
-  const time=value=>value?new Date(value).toLocaleString('en-GB',{timeZone:'Asia/Manila',hour12:false}):'';
-  for(const row of data.items)if(summary)rows.push([safeSpreadsheetText(row.employee_name),safeSpreadsheetText((row.project_names||[]).join('; ')),row.shifts,row.active,row.worked_seconds]);else rows.push([safeSpreadsheetText(row.employee_name),safeSpreadsheetText(row.project_name),time(row.clock_in_at),time(row.clock_out_at),row.worked_seconds,row.clock_out_at?'Completed':'Active',safeSpreadsheetText(row.activities.map(a=>a.description+' ('+(a.ended_at?Number(a.duration_seconds)||0:Math.max(0,Math.floor((Date.now()-Date.parse(a.started_at))/1000)))+' seconds)').join('; '))]);
-  if(planned){const columns=summary?['Planned seconds','Late arrivals','Absences']:['Planned start (Philippine time)','Planned end (Philippine time)','Difference minutes','Attendance status'];rows[0].push(...columns);data.items.forEach((row,i)=>rows[i+1].push(...(summary?[row.planned_seconds||0,row.late||0,row.absences||0]:[time(row.planned_start_at),time(row.planned_end_at),row.difference_minutes??'',row.attendance_status||''])));if(!summary)data.items.forEach((row,i)=>{if(!row.clock_in_at)rows[i+1][5]='Not clocked in';});}
-  await audit(req,'CLIENT_EXPORT','REPORT',null,`Exported ${data.total} authorized shifts as ${format}`);
+  const rows=summary?[['Employee','Projects','Shifts','Working now','Worked seconds']]:[['Employee','Project','Clock in ('+zoneLabel+')','Clock out ('+zoneLabel+')','Worked seconds','Status','Recorded activities']];
+  const time=value=>value?new Intl.DateTimeFormat('en-GB',{timeZone:exportTimeZone,day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false,timeZoneName:'shortOffset'}).format(new Date(value)):'';
+  for(const row of data.items)if(summary)rows.push([safeSpreadsheetText(row.employee_name),safeSpreadsheetText((row.project_names||[]).join('; ')),row.shifts,row.active,row.worked_seconds]);else rows.push([safeSpreadsheetText(row.employee_name),safeSpreadsheetText(row.project_name),time(row.clock_in_at),time(row.clock_out_at),row.worked_seconds,row.clock_out_at?'Completed':'Active',safeSpreadsheetText(row.activities.map(a=>a.description+' ['+time(a.started_at)+' – '+(a.ended_at?time(a.ended_at):'Active')+'] ('+(a.ended_at?Number(a.duration_seconds)||0:Math.max(0,Math.floor((Date.now()-Date.parse(a.started_at))/1000)))+' seconds)').join('; '))]);
+  if(planned){const columns=summary?['Planned seconds','Late arrivals','Absences']:['Planned start ('+zoneLabel+')','Planned end ('+zoneLabel+')','Difference minutes','Attendance status'];rows[0].push(...columns);data.items.forEach((row,i)=>rows[i+1].push(...(summary?[row.planned_seconds||0,row.late||0,row.absences||0]:[time(row.planned_start_at),time(row.planned_end_at),row.difference_minutes??'',row.attendance_status||''])));if(!summary)data.items.forEach((row,i)=>{if(!row.clock_in_at)rows[i+1][5]='Not clocked in';});}
+  if(summary){rows[0].push('Export time zone');for(let i=1;i<rows.length;i++)rows[i].push(zoneLabel);}
+  await audit(req,'CLIENT_EXPORT','REPORT',null,`Exported ${data.total} authorized shifts as ${format} (${exportTimeZone})`);
   res.set('Cache-Control','no-store').attachment('client-attendance.'+format.toLowerCase());
   if(format==='CSV')return res.type('text/csv').send('\uFEFF'+rows.map(row=>row.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n'));
   const book=XLSX.utils.book_new();XLSX.utils.book_append_sheet(book,XLSX.utils.aoa_to_sheet(rows),'Attendance');

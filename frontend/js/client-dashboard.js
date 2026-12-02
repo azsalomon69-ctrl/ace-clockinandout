@@ -127,13 +127,18 @@
             if (current === generation) { busy = false; $('clientRefresh').disabled = false; }
         }
     }
+    let exportTimeZone='Asia/Manila';
+    document.querySelectorAll('.client-export-actions').forEach(container=>{
+        const label=document.createElement('label');label.className='client-export-timezone';label.innerHTML='<span>Export time zone</span><select class="form-select" aria-label="Export time zone"><option value="Asia/Manila">PH time</option><option value="Asia/Jerusalem">Israel time</option></select>';
+        container.prepend(label);label.querySelector('select').addEventListener('change',e=>{exportTimeZone=e.target.value;document.querySelectorAll('.client-export-timezone select').forEach(select=>{select.value=exportTimeZone;select._aceSelectRefresh?.();});});
+    });
     async function download(format, override) {
         const revision = accessRevision;
         if (busy || !hasAccess || total === 0) return;
         const button = override ? $(format === 'PDF' ? 'clientEmployeePdf' : format === 'CSV' ? 'clientEmployeeCsv' : 'clientEmployeeExcel') : $(format === 'PDF' ? 'clientPdf' : format === 'CSV' ? 'clientCsv' : 'clientExcel');
         button.disabled = true;
         try {
-            const response = await window.ACEAuth.authorizedFetch('/v1/client/attendance/export', { method: 'POST', body: JSON.stringify({ ...(override || filters()), format }) });
+            const response = await window.ACEAuth.authorizedFetch('/v1/client/attendance/export', { method: 'POST', body: JSON.stringify({ ...(override || filters()), format, exportTimeZone }) });
             if (!response.ok) { const error = await window.ACEAuth.responseBody(response); throw Error(error.error || 'Export unavailable'); }
             if (format === 'PDF') { const report=await response.json(); if(revision===accessRevision)renderPdf(report); return; }
             const blob=await response.blob();if(revision!==accessRevision)return;
@@ -188,9 +193,12 @@
     $('clientEmployeeNext').addEventListener('click', () => { employeeProfilePage++; void loadEmployeeProfile(); });
     for (const [id,format] of [['clientEmployeePdf','PDF'],['clientEmployeeCsv','CSV'],['clientEmployeeExcel','XLSX']]) $(id).addEventListener('click', () => { if (employeeProfileArgs) void download(format,employeeProfileArgs); });
     function renderPdf(data) {
+        const zone=data.exportTimeZone==='Asia/Jerusalem'?'Asia/Jerusalem':'Asia/Manila';
+        const time=value=>value?new Intl.DateTimeFormat('en-GB',{timeZone:zone,day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false,timeZoneName:'shortOffset'}).format(new Date(value)):'—';
         const report = $('printableReport'); report.replaceChildren();
         const add = (tag,text,parent = report,className) => { const node = document.createElement(tag); node.textContent = text; if (className) node.className = className; parent.appendChild(node); return node; };
         const section = title => { const block = add('section','',report,'print-report-table'); add('h2',title,block); return block; };
+        add('p','Times shown in '+(zone==='Asia/Jerusalem'?'Israel time · Asia/Jerusalem':'Philippine time · Asia/Manila'),report);
         if (data.export_view === 'employees') {
             const block = section('Employee totals'),total = add('p','',block); add('strong','Total worked: ',total); total.append(document.createTextNode(hours(data.worked_seconds)));
             const table = add('table','',block), head = add('tr','',add('thead','',table)), body = add('tbody','',table);

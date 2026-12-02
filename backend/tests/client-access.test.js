@@ -73,7 +73,7 @@ test('activity PDF data is freshly authorized and scoped to the selected employe
 });
 
 test('planned reporting validates statuses and always rechecks the authenticated project scope',async()=>{assert.equal(clientFilters({...filter,attendanceStatus:'OTHER'}),null);assert.equal(clientFilters({...filter,reporting:'RAW'}),null);const h=harness();await h.invoke('POST /v1/client/attendance/search',{...filter,reporting:'PLANNED',attendanceStatus:'LATE',p_actor:'forged'});assert.equal(h.calls[0].name,'client_attendance_v3');assert.equal(h.calls[0].args.p_actor,actor);assert.equal(h.calls[0].args.p_attendance,'LATE');});
-test('planned CSV and Excel include scheduled times, attendance differences and employee absence totals',async()=>{for(const format of ['CSV','XLSX']){const h=harness({total:1,items:[{employee_name:'Alex',project_name:'Support',clock_in_at:null,clock_out_at:null,worked_seconds:0,activities:[],planned_start_at:'2026-11-01T00:00:00Z',planned_end_at:'2026-11-01T08:00:00Z',difference_minutes:null,attendance_status:'NO_SHOW'}]});const r=await h.invoke('POST /v1/client/attendance/export',{...filter,format,reporting:'PLANNED',attendanceStatus:'NO_SHOW'});assert.equal(h.calls[0].args.p_attendance,'NO_SHOW');const rows=format==='CSV'?r.body:XLSX.utils.sheet_to_json(XLSX.read(r.body,{type:'buffer'}).Sheets.Attendance,{header:1});assert.ok(JSON.stringify(rows).includes('NO_SHOW'));assert.ok(JSON.stringify(rows).includes('Not clocked in'));assert.ok(JSON.stringify(rows).includes('Planned start'));}const h=harness({total:1,items:[{employee_name:'Alex',project_names:['Support'],shifts:3,active:0,worked_seconds:3600,planned_seconds:7200,late:1,absences:1}]});const r=await h.invoke('POST /v1/client/attendance/export',{...filter,format:'XLSX',reporting:'PLANNED',view:'employees'});const rows=XLSX.utils.sheet_to_json(XLSX.read(r.body,{type:'buffer'}).Sheets.Attendance,{header:1});assert.deepEqual(rows[1].slice(5),[7200,1,1]);});
+test('planned CSV and Excel include scheduled times, attendance differences and employee absence totals',async()=>{for(const format of ['CSV','XLSX']){const h=harness({total:1,items:[{employee_name:'Alex',project_name:'Support',clock_in_at:null,clock_out_at:null,worked_seconds:0,activities:[],planned_start_at:'2026-11-01T00:00:00Z',planned_end_at:'2026-11-01T08:00:00Z',difference_minutes:null,attendance_status:'NO_SHOW'}]});const r=await h.invoke('POST /v1/client/attendance/export',{...filter,format,reporting:'PLANNED',attendanceStatus:'NO_SHOW'});assert.equal(h.calls[0].args.p_attendance,'NO_SHOW');const rows=format==='CSV'?r.body:XLSX.utils.sheet_to_json(XLSX.read(r.body,{type:'buffer'}).Sheets.Attendance,{header:1});assert.ok(JSON.stringify(rows).includes('NO_SHOW'));assert.ok(JSON.stringify(rows).includes('Not clocked in'));assert.ok(JSON.stringify(rows).includes('Planned start'));}const h=harness({total:1,items:[{employee_name:'Alex',project_names:['Support'],shifts:3,active:0,worked_seconds:3600,planned_seconds:7200,late:1,absences:1}]});const r=await h.invoke('POST /v1/client/attendance/export',{...filter,format:'XLSX',reporting:'PLANNED',view:'employees'});const rows=XLSX.utils.sheet_to_json(XLSX.read(r.body,{type:'buffer'}).Sheets.Attendance,{header:1});assert.deepEqual(rows[1].slice(5),[7200,1,1,'Philippine time']);});
 
 
 test('admin client directory returns current photos and access levels behind admin authorization',async()=>{
@@ -89,4 +89,16 @@ test('admin client directory returns current photos and access levels behind adm
  assert.equal(res.body.access[0].access_level,'VIEW_PLAN');
  assert(calls.find(c=>c.table==='profiles').columns.includes('profile_picture_url'));
  assert(calls.find(c=>c.table==='client_project_access').columns.includes('access_level'));
+});
+
+test('CSV and Excel use the selected zone with Israel winter/summer offsets and stable durations',async()=>{
+ for(const [stamp,expected] of [['2026-12-01T09:00:00Z','11:00:00 GMT+2'],['2026-07-01T09:00:00Z','12:00:00 GMT+3']])for(const format of ['CSV','XLSX']){
+  const data={total:1,items:[{employee_name:'Employee',project_name:'Support',clock_in_at:stamp,clock_out_at:new Date(Date.parse(stamp)+3600000).toISOString(),worked_seconds:3600,activities:[]}]};
+  const h=harness(data);const res=await h.invoke('POST /v1/client/attendance/export',{...filter,format,exportTimeZone:'Asia/Jerusalem'});
+  const text=format==='CSV'?res.body:XLSX.utils.sheet_to_csv(XLSX.read(res.body,{type:'buffer'}).Sheets.Attendance);
+  assert.match(text,/Israel time/);assert(text.includes(expected),text);assert.match(text,/3600/);
+ }
+});
+test('PDF response preserves selected timezone and invalid export zones never access attendance',async()=>{
+ const h=harness({total:0,items:[]});const pdf=await h.invoke('POST /v1/client/attendance/export',{...filter,format:'PDF',exportTimeZone:'Asia/Jerusalem'});assert.equal(pdf.body.exportTimeZone,'Asia/Jerusalem');const bad=harness();const res=await bad.invoke('POST /v1/client/attendance/export',{...filter,format:'CSV',exportTimeZone:'Europe/London'});assert.equal(res.code,400);assert.equal(bad.calls.length,0);
 });
