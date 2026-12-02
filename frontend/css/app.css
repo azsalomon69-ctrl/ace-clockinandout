@@ -18954,3 +18954,6 @@ html[data-theme="dark"]{--ace-primary-button-bg:var(--ace-accent);--ace-primary-
 @media(prefers-reduced-motion:reduce){:root body .btn{transition:none}}
 
 .client-calendar-nav .ui-icon{width:16px;height:16px;filter:var(--ace-button-neutral-icon)}
+
+/* Select menus inside modal dialogs belong to the browser top layer. */
+.ace-select-menu[popover]{inset:auto;margin:0;color:var(--ace-text-primary);background:var(--ace-surface-modal)}

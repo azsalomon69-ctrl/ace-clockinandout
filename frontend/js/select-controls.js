@@ -9,6 +9,7 @@ function closeAceSelectMenus(except = null) {
         control.classList.remove('is-open');
         control.querySelector('.ace-select-trigger')?.setAttribute('aria-expanded', 'false');
         const menu = control._aceSelectMenu;
+        if(menu?.matches(':popover-open'))menu.hidePopover();
         menu?.classList.remove('is-open');
         const placeholder = control._aceSelectMenuPlaceholder;
         if (menu && placeholder?.parentNode) placeholder.replaceWith(menu);
@@ -118,7 +119,10 @@ function enhanceSelectControl(select) {
         const placeholder = document.createComment('select menu position');
         menu.before(placeholder);
         control._aceSelectMenuPlaceholder = placeholder;
-        document.body.append(menu);
+        const dialog = select.closest('dialog');
+        (dialog || document.body).append(menu);
+        if (dialog) { menu.setAttribute('popover','manual'); menu.showPopover(); }
+        else menu.removeAttribute('popover');
         positionAceSelectMenu(control);
         search.value = ''; filterOptions(); search.focus();
     });
@@ -137,6 +141,7 @@ function initializeSelectControls(root = document) {
     if (aceSelectObserver) return;
     document.addEventListener('pointerdown', event => { if (!event.target.closest('.ace-select,.ace-select-menu')) closeAceSelectMenus(); });
     document.addEventListener('keydown', event => { if (event.key === 'Escape') closeAceSelectMenus(); });
+    document.addEventListener('close', event => { if(event.target instanceof HTMLDialogElement) closeAceSelectMenus(); },true);
     window.addEventListener('resize', positionOpenAceSelectMenus);
     document.addEventListener('scroll', positionOpenAceSelectMenus, true);
     aceSelectObserver = new MutationObserver(records => records.forEach(record => {
