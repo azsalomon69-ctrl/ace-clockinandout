@@ -37,8 +37,11 @@ export function shouldWakeRender(scheduledTime) {
   const beforeTomorrow = activityBuckets[(day + 1) % 7].some(start =>
     minute >= 1440 + start - 20 && minute < 1440 + start + 30);
 
+  // Daily 8 AM coverage requested in addition to observed activity.
+  const morningWindow = minute >= 7 * 60 + 40 && minute < 8 * 60 + 30;
+
   // Retain the previous wake windows; the activity report only adds coverage.
-  return inActivityWindow || beforeTomorrow || time >= 2330 || time <= 40
+  return morningWindow || inActivityWindow || beforeTomorrow || time >= 2330 || time <= 40
     || weekdays.includes(day) && ((time >= 1400 && time <= 1520) || (time >= 1550 && time <= 1710))
     || overnightShiftDays.includes(day) && ((time >= 130 && time <= 210) || (time >= 630 && time <= 710))
     || weekend.includes(day) && time >= 2020 && time <= 2110;

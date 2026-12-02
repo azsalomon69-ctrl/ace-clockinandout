@@ -52,3 +52,14 @@ test('worker skips quiet periods and calls only the existing production health e
     assert.equal(calls[0][1].method, 'GET');
   } finally { globalThis.fetch = original; }
 });
+
+
+test('daily 8 AM coverage begins at 7:40 AM Manila and ends at 8:30 AM', () => {
+  for (let day = 22; day <= 28; day++) {
+    assert.equal(shouldWakeRender(manila(day, '07:39')), false);
+    assert.equal(shouldWakeRender(manila(day, '07:40')), true);
+    assert.equal(shouldWakeRender(manila(day, '08:00')), true);
+    assert.equal(shouldWakeRender(manila(day, '08:29')), true);
+  }
+  assert.equal(shouldWakeRender(manila(22, '08:30')), false);
+});
