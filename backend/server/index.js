@@ -516,7 +516,7 @@ async function authenticate(req, res, next) {
   if (req.profile.role === 'CLIENT' && ![
     'GET /v1/me', 'POST /v1/auth/session-start', 'POST /v1/auth/session-end',
     'GET /v1/client/projects', 'POST /v1/client/attendance/search', 'POST /v1/client/attendance/export'
-  ].includes(req.method + ' ' + req.path) && !/^(GET \/v1\/planning\/(projects|[0-9a-f-]{36}\/board)|POST \/v1\/planning\/[0-9a-f-]{36}\/(shifts|publish|cancel|copy-week|templates)|DELETE \/v1\/planning\/[0-9a-f-]{36}\/templates\/[0-9a-f-]{36})$/i.test(req.method+' '+req.path)) return fail(res, 403, 'Client access is limited to assigned projects and granted permissions');
+  ].includes(req.method + ' ' + req.path) && !/^(GET \/v1\/planning\/(projects|[0-9a-f-]{36}\/(board|access))|POST \/v1\/planning\/[0-9a-f-]{36}\/(shifts|publish|cancel|copy-week|templates)|DELETE \/v1\/planning\/[0-9a-f-]{36}\/templates\/[0-9a-f-]{36})$/i.test(req.method+' '+req.path)) return fail(res, 403, 'Client access is limited to assigned projects and granted permissions');
   return next();
 }
 

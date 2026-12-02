@@ -21,7 +21,8 @@
     const difference = r => r.difference_minutes == null ? '—' : (r.difference_minutes>0?'+':'')+r.difference_minutes+' min';
     const tableLabels = summary => summary ? ['Employee','Projects','Shifts','Working now','Worked','Planned','Late','Absences'] : ['Employee','Project','Planned','Clock in','Clock out','Worked','Difference','Status','Activities'];
     const actualTime=(r,end=false)=>!r.clock_in_at?'<span class="client-muted">—</span>':displayTime(end?r.clock_out_at:r.clock_in_at);
-    let selectedProjects = [], projectsList = [], skeletonRowCount = 3;
+    let selectedProjects = [], projectsList = [], skeletonRowCount = 3, accessRevision = 0, checkingAccess = false;
+    const accessKey = projects => JSON.stringify(projects.map(p => [p.id,p.access_level || "VIEW"]).sort((a,b)=>a[0].localeCompare(b[0])));
     let mode = 'ACTIVE', page = 1, total = 0, rows = [], generation = 0, busy = false, hasAccess = false;
 
     const filters = () => ({ from: $('clientFrom').value, to: $('clientTo').value, status: mode, projectIds: selectedProjects.length ? selectedProjects : undefined, employeeId: $('clientEmployee').value || undefined, view: $('clientView').value || 'shifts', reporting:'PLANNED', attendanceStatus:$('clientAttendanceStatus').value||undefined, page });
@@ -127,14 +128,16 @@
         }
     }
     async function download(format, override) {
+        const revision = accessRevision;
         if (busy || !hasAccess || total === 0) return;
         const button = override ? $(format === 'PDF' ? 'clientEmployeePdf' : format === 'CSV' ? 'clientEmployeeCsv' : 'clientEmployeeExcel') : $(format === 'PDF' ? 'clientPdf' : format === 'CSV' ? 'clientCsv' : 'clientExcel');
         button.disabled = true;
         try {
             const response = await window.ACEAuth.authorizedFetch('/v1/client/attendance/export', { method: 'POST', body: JSON.stringify({ ...(override || filters()), format }) });
             if (!response.ok) { const error = await window.ACEAuth.responseBody(response); throw Error(error.error || 'Export unavailable'); }
-            if (format === 'PDF') { renderPdf(await response.json()); return; }
-            const url = URL.createObjectURL(await response.blob());
+            if (format === 'PDF') { const report=await response.json(); if(revision===accessRevision)renderPdf(report); return; }
+            const blob=await response.blob();if(revision!==accessRevision)return;
+            const url = URL.createObjectURL(blob);
             const a = document.createElement('a'); a.href = url; a.download = 'client-attendance.' + format.toLowerCase();
             document.body.appendChild(a); a.click(); a.remove(); window.setTimeout(() => URL.revokeObjectURL(url), 1000);
         } catch (error) {
@@ -376,6 +379,30 @@
             }
             accountButton.setAttribute('aria-label', 'Account options for ' + name);
     }
+    function invalidateAccess(projects) {
+        accessRevision++;generation++;busy=false;clear();
+        projectsList=projects;selectedProjects=selectedProjects.filter(id=>projects.some(p=>p.id===id));
+        hasAccess=projects.length>0;renderProjectChoices();
+        $('clientEmployee').innerHTML='<option value="">All employees</option>';
+        $('clientActivityList')?.replaceChildren();
+        $('clientRefresh').disabled=false;
+        showState(hasAccess?'error':'no-access',hasAccess?'Your access changed. Refresh to load attendance for the projects you can still view.':'Your attendance access was removed. Contact your administrator if you need access again.');
+        $('clientMessage').textContent='';
+    }
+    async function checkAccess() {
+        if(checkingAccess||document.hidden)return;
+        checkingAccess=true;
+        try { const projects=await window.ACEAuth.request('/v1/client/projects');
+            if(accessKey(projects)!==accessKey(projectsList))invalidateAccess(projects);
+        } catch(e) { if(e.status===401||e.status===403)invalidateAccess([]); }
+        finally { checkingAccess=false; }
+    }
+    let accessTimer;
+    function watchAccess(){clearTimeout(accessTimer);accessTimer=setTimeout(async()=>{await checkAccess();watchAccess();},5000);}
+    window.addEventListener('focus',()=>void checkAccess());
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)void checkAccess();});
+    window.addEventListener('pagehide',()=>clearTimeout(accessTimer));
+    window.addEventListener('pageshow',()=>{if(accessTimer){void checkAccess();watchAccess();}});
     (async () => {
         try {
             const { profile } = await window.ACEAuth.request('/v1/me');
@@ -383,7 +410,7 @@
             if (profile.status !== 'ACTIVE') { showState('error', 'Your account is not active. Contact your administrator.'); return; }
             if(profile.role==='USER'){document.querySelector('.client-brand small').textContent='Manager account';document.querySelector('.client-account-label small').textContent='Manager';document.querySelector('.client-menu-identity small').textContent='Campaign manager';const back=document.createElement('a');back.href='/user-dashboard';back.className='client-manager-back';back.textContent='My dashboard';$('clientAccountMenu').appendChild(back);}
             updateAccountIdentity(profile);if(window.location.search&&new URLSearchParams(window.location.search).get('account')==='1')$('clientAccountDialog').showModal();
-            await refresh();
+            await refresh();watchAccess();
         } catch (e) { showState('error', 'Sign in again to view employee attendance.'); }
     })();
 })();
