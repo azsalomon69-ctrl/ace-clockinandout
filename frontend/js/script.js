@@ -4069,7 +4069,7 @@ function initializeActivityPopovers() {
     };
     document.addEventListener('pointerover', event => {
         if (event.pointerType !== 'mouse' || event.buttons) return;
-        const trigger = event.target.closest?.('.entry-activity-trigger,.export-mode-trigger');
+        const trigger = event.target.closest?.('.entry-activity-trigger');
         const popover = event.target.closest?.('.entry-activity-popover');
         if (popover) {
             window.clearTimeout(closingTimer);
@@ -5946,16 +5946,18 @@ function bindExportModeChoice(button, run) {
     button.type = 'button';
     button.setAttribute('popovertarget', id);
     button.setAttribute('aria-haspopup', 'dialog');
+    button.setAttribute('aria-expanded','false');
     const menu = document.createElement('div');
     menu.id = id;
     menu.className = 'entry-activity-popover export-mode-popover';
     menu.setAttribute('popover', 'auto');
     menu.setAttribute('role', 'dialog');
     menu.setAttribute('aria-label', 'Export content');
-    menu.innerHTML = '<header><strong>Export options</strong></header><div class="export-timezone-choice"><span>Time zone</span><div role="group" aria-label="Export time zone"><button type="button" data-export-zone="Asia/Manila" aria-pressed="true">PH time</button><button type="button" data-export-zone="Asia/Jerusalem" aria-pressed="false">Israel time</button></div><small>Same entries and hours; timestamps use your chosen zone.</small></div><div class="export-mode-options"><button type="button" data-export-mode="ACTIVITY"><strong>Activity Based</strong><span>Activities, notes and time per activity</span></button><button type="button" data-export-mode="DEFAULT"><strong>Default Export</strong><span>Clock-in, clock-out and shift totals</span></button></div>';
+    menu.innerHTML = '<header><strong>Export options</strong><button type="button" class="entry-activity-close" data-close-export aria-label="Close export options">×</button></header><div class="export-timezone-choice"><span>Time zone</span><div role="group" aria-label="Export time zone"><button type="button" data-export-zone="Asia/Manila" aria-pressed="true">PH time</button><button type="button" data-export-zone="Asia/Jerusalem" aria-pressed="false">Israel time</button></div><small>Same entries and hours; timestamps use your chosen zone.</small></div><div class="export-mode-options"><button type="button" data-export-mode="ACTIVITY"><strong>Activity Based</strong><span>Activities, notes and time per activity</span></button><button type="button" data-export-mode="DEFAULT"><strong>Default Export</strong><span>Clock-in, clock-out and shift totals</span></button></div>';
     button.after(menu);
     const syncZone=()=>menu.querySelectorAll('[data-export-zone]').forEach(option=>option.setAttribute('aria-pressed',String(option.dataset.exportZone===(window.ACEExportTimeZone||'Asia/Manila'))));
-    menu.addEventListener('toggle',()=>{if(menu.matches(':popover-open'))syncZone();});
+    menu.addEventListener('toggle',()=>{const open=menu.matches(':popover-open');button.setAttribute('aria-expanded',String(open));if(open)syncZone();});
+    menu.querySelector('[data-close-export]').addEventListener('click',()=>{menu.hidePopover();button.focus();});
     menu.querySelectorAll('[data-export-zone]').forEach(option=>option.addEventListener('click',()=>{window.ACEExportTimeZone=option.dataset.exportZone;syncZone();}));
     menu.querySelectorAll('[data-export-mode]').forEach(option => option.addEventListener('click', async () => {
         menu.hidePopover();

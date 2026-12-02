@@ -18962,3 +18962,11 @@ html[data-theme="dark"]{--ace-primary-button-bg:var(--ace-accent);--ace-primary-
 .client-export-timezone{display:grid;gap:4px;min-width:130px}.client-export-timezone>span{font-size:10px;color:var(--ace-text-secondary)}.client-export-timezone .form-select,.client-export-timezone .ace-select-trigger{min-height:32px;font-size:11px;box-shadow:none;background:var(--ace-surface-input);color:var(--ace-text-primary)}.client-export-actions{align-items:end;flex-wrap:wrap}
 
 html[data-theme="dark"] .export-timezone-choice button[aria-pressed="true"]{color:#122c40}
+
+#timeEntryExportModal .modal-content{width:min(640px,calc(100vw - 24px));max-height:calc(100dvh - 32px);display:flex;flex-direction:column;overflow:hidden}
+#timeEntryExportModal .modal-body{overflow:auto;min-height:0;overscroll-behavior:contain;scrollbar-color:var(--ace-accent) var(--ace-surface-input)}
+#timeEntryExportModal .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#timeEntryExportModal .form-group{min-width:0;margin-bottom:0}#timeEntryExportModal .form-group:last-child{grid-column:1/-1}
+#timeEntryExportModal :is(.form-input,.ace-select-trigger,.client-date-trigger){width:100%;min-height:40px;box-shadow:none!important;background:var(--ace-surface-input)!important;color:var(--ace-text-primary)!important;border:1px solid var(--ace-border);border-radius:7px}
+#timeEntryExportModal .form-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}#timeEntryExportModal .form-actions>.btn{flex:1;min-width:110px}
+@media(max-width:420px){#timeEntryExportModal .form-grid{grid-template-columns:1fr}}
