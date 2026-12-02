@@ -29,9 +29,9 @@
     const filters = () => ({ from: $('clientFrom').value, to: $('clientTo').value, status: mode, projectIds: selectedProjects.length ? selectedProjects : undefined, employeeId: $('clientEmployee').value || undefined, view: $('clientView').value || 'shifts', reporting:'PLANNED', attendanceStatus:$('clientAttendanceStatus').value||undefined, page });
     const exportEnabled = enabled => { $('clientPdf').disabled = $('clientCsv').disabled = $('clientExcel').disabled = !enabled; };
     const clear = () => {
-        rows = []; total = 0; $('clientPlanShifts').hidden=true;
+        rows = []; total = 0; $('clientPlanShifts').hidden=true;$('clientQuickFilterStatus').hidden=true;
         $('clientRows').replaceChildren();
-        ['clientEmployees', 'clientShifts', 'clientActive', 'clientWorked'].forEach(id => $(id).textContent = '—');
+        ['clientEmployees', 'clientShifts', 'clientActive', 'clientWorked', 'clientNoShows'].forEach(id => $(id).textContent = '—');
         $('clientActivityDialog').hidePopover();
         closeEmployeeProfile();
         exportEnabled(false);
@@ -69,10 +69,13 @@
     const employeeName = row => '<button type="button" class="client-employee-link" data-employee="' + escape(row.user_id) + '">' + escape(row.employee_name || 'Employee') + '</button>';
     function renderResults(data) {
         rows = data.items; total = data.total; skeletonRowCount = Math.min(10, Math.max(1, rows.length || 3));
-        $('clientEmployees').textContent = mode==='ACTIVE'?data.active:data.employees;
-        $('clientShifts').textContent = mode==='ACTIVE'?(data.not_arrived||0):(data.shifts??total);
-        $('clientActive').textContent = mode==='ACTIVE'?(data.finished_today||0):data.active;
-        $('clientWorked').textContent = mode==='ACTIVE'?(data.late||0):hours(data.worked_seconds);
+        const counts=data.attendance_counts||{};
+        $('clientEmployees').textContent = mode==='ACTIVE'?(counts.ON_SHIFT??data.active):data.employees;
+        $('clientShifts').textContent = mode==='ACTIVE'?(counts.NOT_ARRIVED??data.not_arrived??0):(data.shifts??total);
+        $('clientActive').textContent = mode==='ACTIVE'?(counts.FINISHED_TODAY??data.finished_today??0):data.active;
+        $('clientWorked').textContent = mode==='ACTIVE'?(counts.LATE??data.late??0):hours(data.worked_seconds);
+        $('clientNoShows').textContent=counts.NO_SHOW??data.absences??0;
+        updateQuickFilterState();
         const summary = $('clientView').value === 'employees';
         $('clientTableHead').innerHTML = '<tr>' + tableLabels(summary).map(label => '<th>' + label + '</th>').join('') + '</tr>';
         $('clientRows').innerHTML = summary ? rows.map(r => '<tr><td data-label="Employee"><div class="client-person"><span class="client-person-avatar" aria-hidden="true">' + employeeAvatar(r) + '</span>' + employeeName(r) + '</div></td><td data-label="Projects"><span class="client-project-tag">' + escape((r.project_names || []).join(', ')) + '</span></td><td data-label="Shifts">' + Number(r.shifts) + '</td><td data-label="Working now">' + Number(r.active) + '</td><td data-label="Worked"><span class="client-duration">' + hours(r.worked_seconds) + '</span></td><td data-label="Planned">'+hours(r.planned_seconds||0)+'</td><td data-label="Late">'+Number(r.late||0)+'</td><td data-label="Absences">'+Number(r.absences||0)+'</td></tr>').join('') : rows.map((r, i) => '<tr><td data-label="Employee"><div class="client-person"><span class="client-person-avatar" aria-hidden="true">' + employeeAvatar(r) + '</span>' + employeeName(r) + '</div></td><td data-label="Project"><span class="client-project-tag">' + escape(r.project_name) + '</span></td><td data-label="Planned">'+plannedTime(r)+'</td><td data-label="Clock in">' + actualTime(r) + '</td><td data-label="Clock out">' + actualTime(r,true) + '</td><td data-label="Worked"><span class="client-duration">' + hours(r.worked_seconds) + '</span></td><td data-label="Difference">'+escape(difference(r))+'</td><td data-label="Status">'+attendanceBadge(r)+'</td><td data-label="Activities">' + (r.activities.length ? '<button class="entry-activity-trigger" type="button" data-activities="' + i + '">' + r.activities.length + ' activit' + (r.activities.length === 1 ? 'y' : 'ies') + '</button>' : '—') + '</td></tr>').join('');
@@ -83,6 +86,7 @@
             $('clientEmptyTitle').textContent = mode === 'ACTIVE' ? 'No shifts to display' : 'No time entries';
             $('clientEmptyDescription').textContent = mode === 'ACTIVE' ? 'Today’s scheduled shifts and employees working now will appear here. Try another filter or check again later.' : 'There are no entries for the selected project and dates. Try another project or date range.';
             $('clientEmptyAction').textContent = mode === 'ACTIVE' ? 'View history' : 'Reset filters';
+            if(mode==='ACTIVE'&&quickLabels[$('clientAttendanceStatus').value]){$('clientEmptyTitle').textContent='No matching shifts';$('clientEmptyDescription').textContent='No shifts match '+quickLabels[$('clientAttendanceStatus').value].toLowerCase()+' for your selected projects and employee.';$('clientEmptyAction').textContent='Show all statuses';}
         }
         $('clientPage').textContent = 'Page ' + page + ' of ' + Math.max(1, Math.ceil(total / 25));
         $('clientPrevious').disabled = page <= 1;
@@ -258,19 +262,34 @@
         $('clientFrom').value = from.toISOString().slice(0,10); $('clientTo').value = to.toISOString().slice(0,10); window.ACEClientDates?.refresh();
     });
     for (const id of ['clientFrom','clientTo']) $(id).addEventListener('change', () => { $('clientPeriod').value = 'custom'; $('clientPeriod')._aceSelectRefresh?.(); });
-    function updateMetricLabels(){const labels=mode==='ACTIVE'?['On shift','Not arrived','Late','Finished today']:['Employees','Shifts','Worked time','Working now'];document.querySelectorAll('#clientWorkspace>.client-stats article>div>span').forEach((node,i)=>node.textContent=labels[i]);}
+    function updateMetricLabels(){const labels=mode==='ACTIVE'?['On shift','Not arrived','Late','Finished today']:['Employees','Shifts','Worked time','Working now'];document.querySelectorAll('#clientWorkspace>.client-stats .client-kpi:not([data-attendance-quick="NO_SHOW"])>div>span').forEach((node,i)=>node.textContent=labels[i]);}
+    const quickLabels={ON_SHIFT:'On shift',NOT_ARRIVED:'Not arrived',LATE:'Late',NO_SHOW:'No-show',FINISHED_TODAY:'Finished today'};
+    function updateQuickFilterState(){
+        const selected=$('clientAttendanceStatus').value;
+        $('clientNoShowMetric').hidden=mode!=='ACTIVE';
+        document.querySelectorAll('[data-attendance-quick]').forEach(button=>{button.disabled=mode!=='ACTIVE';button.setAttribute('aria-pressed',String(mode==='ACTIVE'&&selected===button.dataset.attendanceQuick));});
+        $('clientQuickFilterStatus').hidden=mode!=='ACTIVE'||!quickLabels[selected];
+        $('clientQuickFilterLabel').textContent=quickLabels[selected]?'Showing: '+quickLabels[selected]:'';
+    }
+    document.querySelectorAll('[data-attendance-quick]').forEach(button=>button.addEventListener('click',()=>{
+        if(busy||mode!=='ACTIVE')return;
+        $('clientAttendanceStatus').value=$('clientAttendanceStatus').value===button.dataset.attendanceQuick?'':button.dataset.attendanceQuick;
+        $('clientAttendanceStatus')._aceSelectRefresh?.();page=1;updateQuickFilterState();void refresh();
+    }));
+    $('clientClearQuickFilter').addEventListener('click',()=>{if(busy)return;$('clientAttendanceStatus').value='';$('clientAttendanceStatus')._aceSelectRefresh?.();page=1;updateQuickFilterState();void refresh();});
     updateMetricLabels();
     $('clientFrom').value = day().slice(0, 8) + '01'; $('clientTo').value = day();
     $('clientFilters').addEventListener('submit', e => { e.preventDefault(); $('clientProjectPicker').open = false; page = 1; void refresh(); });
     $('clientRefresh').addEventListener('click', () => void refresh());
     $('clientStateAction').addEventListener('click', () => void refresh());
     for (const [id, value] of [['clientNow', 'ACTIVE'], ['clientHistory', null]]) $(id).addEventListener('click', () => {
-        mode = value; page = 1; updateMetricLabels();
+        mode = value; page = 1; if(mode!=='ACTIVE'&&['ON_SHIFT','NOT_ARRIVED','FINISHED_TODAY'].includes($('clientAttendanceStatus').value)){$('clientAttendanceStatus').value='';$('clientAttendanceStatus')._aceSelectRefresh?.();}updateMetricLabels();updateQuickFilterState();
         for (const tab of ['clientNow', 'clientHistory']) { $(tab).classList.toggle('is-active', tab === id); $(tab).setAttribute('aria-pressed', String(tab === id)); }
         document.querySelectorAll('[data-history]').forEach(el => el.hidden = mode === 'ACTIVE');
         $('clientTableTitle').textContent = mode ? 'Today’s attendance' : 'Attendance history'; void refresh();
     });
     $('clientEmptyAction').addEventListener('click', () => {
+        if(mode==='ACTIVE'&&quickLabels[$('clientAttendanceStatus').value]){$('clientClearQuickFilter').click();return;}
         if (mode === 'ACTIVE') { $('clientHistory').click(); return; }
         selectedProjects = []; $('clientEmployee').value = ''; $('clientAttendanceStatus').value='';$('clientAttendanceStatus')._aceSelectRefresh?.(); $('clientPeriod').value = 'month'; $('clientPeriod')._aceSelectRefresh?.(); $('clientFrom').value = day().slice(0, 8) + '01'; $('clientTo').value = day(); window.ACEClientDates?.refresh(); page = 1; void refresh();
     });

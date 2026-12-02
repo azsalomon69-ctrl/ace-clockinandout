@@ -9,7 +9,7 @@ export function clientFilters(body = {}, exporting = false) {
  if(!day(body.from)||!day(body.to)||body.to<body.from||(Date.parse(body.to)-Date.parse(body.from))/86400000>366)return null;
  const status=body.status||null,page=body.page??1;
  if(body.reporting!==undefined&&body.reporting!=='PLANNED')return null;
- if(body.attendanceStatus!=null&&!['ON_TIME','LATE','NO_SHOW','UNSCHEDULED','PLANNED','WAITING'].includes(body.attendanceStatus))return null;
+ if(body.attendanceStatus!=null&&!['ON_TIME','LATE','NO_SHOW','UNSCHEDULED','PLANNED','WAITING','ON_SHIFT','NOT_ARRIVED','FINISHED_TODAY'].includes(body.attendanceStatus))return null;
  if(![null,'ACTIVE','COMPLETED'].includes(status)||!Number.isInteger(page)||page<1||page>100000)return null;
  return {p_projects:projects===null?null:[...new Set(projects)],p_from:body.from,p_to:body.to,p_status:status,p_page:exporting?1:page,p_size:exporting?10000:25,p_employee:body.employeeId||null,p_view:body.view||'shifts'};
 }
