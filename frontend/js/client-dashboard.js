@@ -182,13 +182,20 @@
             $('clientEmployeeTitle').textContent = person.employee_name || 'Employee';
             $('clientEmployeeIdentity').innerHTML = '<span class="client-person-avatar">' + employeeAvatar(person) + '</span><div><strong>' + escape(person.employee_name || 'Employee') + '</strong><span>Attendance in projects shared with your account</span></div>';
             $('clientEmployeeStats').innerHTML = [['Shifts',data.shifts ?? data.total],['Worked time',hours(data.worked_seconds)],['Working now',data.active],['Late',data.late||0],['Absences',data.absences||0]].map(([label,value]) => '<article><div><span>' + label + '</span><strong>' + escape(value) + '</strong></div></article>').join('');
-            $('clientEmployeeRows').innerHTML = data.items.map(row => '<tr><td data-label="Project"><span class="client-project-tag">' + escape(row.project_name) + '</span></td><td data-label="Planned">'+plannedTime(row)+'</td><td data-label="Clock in">' + actualTime(row) + '</td><td data-label="Clock out">' + actualTime(row,true) + '</td><td data-label="Worked">' + hours(row.worked_seconds) + '</td><td data-label="Status">'+attendanceBadge(row)+'</td><td data-label="Difference">'+escape(difference(row))+'</td><td data-label="Activities"><div class="client-profile-activities">' + (row.activities || []).map(a => '<div><span>' + escape(a.description) + '</span><time>' + activityClock(a.ended_at ? a.duration_seconds : (Date.now()-Date.parse(a.started_at))/1000) + '</time></div>').join('') + '</div></td></tr>').join('');
+            $('clientEmployeeRows').innerHTML = data.items.map(row => '<tr><td data-label="Project"><span class="client-project-tag">' + escape(row.project_name) + '</span></td><td data-label="Planned">'+plannedTime(row)+'</td><td data-label="Clock in">' + actualTime(row) + '</td><td data-label="Clock out">' + actualTime(row,true) + '</td><td data-label="Worked">' + hours(row.worked_seconds) + '</td><td data-label="Status">'+attendanceBadge(row)+'</td><td data-label="Difference">'+escape(difference(row))+'</td><td data-label="Activities"><div class="client-profile-activities">' + (row.activities || []).map(a => activityTimeline(a, row.project_name)).join('') + '</div></td></tr>').join('');
             if(!data.items.length)$('clientEmployeeRows').innerHTML='<tr><td colspan="8" class="client-directory-empty">No attendance recorded in these projects and dates.</td></tr>';
             $('clientEmployeeStatus').textContent = data.total?'':'No attendance recorded for this period.'; $('clientEmployeeContent').hidden = false;
             $('clientEmployeePage').textContent = 'Page ' + employeeProfilePage + ' of ' + Math.max(1, Math.ceil(data.total / 25));
             $('clientEmployeePrevious').disabled = employeeProfilePage <= 1; $('clientEmployeeNext').disabled = employeeProfilePage * 25 >= data.total;
         } catch { if (generation === employeeProfileGeneration) { $('clientEmployeeIdentity').replaceChildren(); $('clientEmployeeRows').replaceChildren(); $('clientEmployeeStats').replaceChildren(); $('clientEmployeeStatus').textContent = 'Attendance unavailable. Your access may have changed. Close this profile and refresh.'; } }
     }
+    const activityTimeline = (activity, project) => {
+        const start = Date.parse(activity.started_at), end = Date.parse(activity.ended_at);
+        const active = !activity.ended_at;
+        const seconds = active ? (Date.now()-start)/1000 : activity.duration_seconds == null ? (end-start)/1000 : Number(activity.duration_seconds);
+        const stamp = value => Number.isFinite(Date.parse(value)) ? new Intl.DateTimeFormat('en-GB', {timeZone:'Asia/Manila',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true}).format(new Date(value)) : 'Not recorded';
+        return '<section class="client-activity-timeline"><div class="client-activity-heading"><strong>'+escape(activity.description || 'Activity')+'</strong><span class="client-activity-duration" title="Duration · hours:minutes:seconds">'+(Number.isFinite(seconds)?activityClock(seconds):'—')+'</span></div><span class="client-activity-project">'+escape(activity.project_name || project || 'No project')+'</span><div class="client-activity-range"><span><small>Started · PH time</small><time>'+escape(stamp(activity.started_at))+'</time></span><span><small>'+(active?'Status':'Ended · PH time')+'</small>'+(active?'<span class="client-activity-live">In progress</span>':'<time>'+escape(stamp(activity.ended_at))+'</time>')+'</span></div></section>';
+    };
     const activityClock = value => { const seconds = Math.max(0, Math.floor(Number(value) || 0)); return [Math.floor(seconds/3600),Math.floor(seconds%3600/60),seconds%60].map(n => String(n).padStart(2,'0')).join(':'); };
     function openEmployeeProfile(id,person=null){
         employeeProfileId=id;employeeProfilePerson=person;employeeProfileTotal=0;employeeProfilePage=1;
@@ -349,7 +356,7 @@
     const openActivities = e => {
         const trigger = e.target.closest('[data-activities]'); if (!trigger || !trigger.isConnected) return;
         const record = rows[Number(trigger.dataset.activities)]; if (!record) return;
-        $('clientActivityList').innerHTML = record.activities.map(a => '<div class="entry-activity-line"><span>' + escape(record.project_name || 'No project') + '</span><span>' + escape(a.description) + '</span><time>' + hours(a.ended_at ? Number(a.duration_seconds) || 0 : Math.max(0, (Date.now() - Date.parse(a.started_at)) / 1000)) + '</time></div>').join('');
+        $('clientActivityList').innerHTML = record.activities.map(a => activityTimeline(a, record.project_name)).join('');
         const popover = $('clientActivityDialog');
         if (!popover.matches(':popover-open')) popover.showPopover();
         const anchor = trigger.getBoundingClientRect(), width = Math.min(440, innerWidth - 24);

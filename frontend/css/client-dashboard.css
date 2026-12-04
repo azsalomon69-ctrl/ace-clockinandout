@@ -264,3 +264,18 @@ body.client-page.has-app-shell>.client-header{display:none}
 body.client-page.has-app-shell>.client-content.main-content{max-width:none;width:auto;min-width:0;padding:24px clamp(16px,3vw,32px) 32px;background:var(--ace-bg)}
 @media(max-width:1180px){body.client-page.has-app-shell>.client-content.main-content{padding:20px 16px 28px}}
 @media print{body.client-page.has-app-shell>:is(.app-sidebar,.shell-topbar,.shell-mobile-toggle,.shell-overlay){display:none!important}}
+
+/* Readable activity timelines, shared by attendance hover cards and employee profiles. */
+.client-page .client-activity-timeline{display:grid;gap:6px;padding:12px 0;border-bottom:1px solid var(--ace-border);min-width:0;white-space:normal}
+.client-page .client-activity-timeline:last-child{border-bottom:0}
+.client-activity-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.client-activity-heading strong{font-size:12px;font-weight:600;line-height:1.5;overflow-wrap:anywhere;min-width:0}
+.client-activity-duration{flex-shrink:0;padding:3px 6px;border-radius:5px;background:var(--ace-accent-muted);color:var(--ace-text-primary);font-size:11px;font-weight:600;font-variant-numeric:tabular-nums}
+.client-activity-project{font-size:10px;color:var(--ace-text-secondary);overflow-wrap:anywhere}
+.client-activity-range{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding-top:4px}
+.client-activity-range>span{display:grid;gap:4px;min-width:0}
+.client-activity-range small{font-size:9px;color:var(--ace-text-secondary)}
+.client-activity-range time,.client-activity-live{font-size:10px;color:var(--ace-text-primary);font-variant-numeric:tabular-nums;line-height:1.5}
+.client-activity-live{color:var(--ace-accent);font-weight:600}
+.client-page .client-profile-activities{min-width:220px;max-width:320px}
+@media(max-width:600px){.client-page .client-profile-activities{min-width:0;max-width:none}}
