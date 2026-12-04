@@ -39,47 +39,47 @@ html[data-theme="dark"] .client-portal {
   --ace-late-bg:#46371c; --ace-late-fg:#ffdc93; --ace-late-border:#c69e52;
   --ace-on-shift-bg:#123f40; --ace-on-shift-fg:#96e4df; --ace-on-shift-border:#55b2ac;
 }
-.client-portal :where(button,input,select,textarea){color:inherit}
+.client-portal :where(button,input,select,textarea):where(:not([data-ace-standard], [data-ace-standard] *)){color:inherit}
 .client-portal :where(h1,h2,h3){color:var(--ace-text-primary)}
 .client-portal :where(.client-muted,.client-cell-date,.client-cell-time,small,dt,.form-help,.client-date-scope){color:var(--ace-text-secondary)}
-.client-portal :where(a,.client-employee-link){color:var(--ace-accent)}
-.client-portal :where(.btn,.ace-select-trigger,.client-date-trigger,.ace-time-trigger,.form-input,.form-select,.form-textarea){background:var(--ace-surface-input);color:var(--ace-text-primary)}
-.client-portal :where(.btn-primary){color:var(--ace-primary-button-text);background:var(--ace-primary-button-bg);border-color:var(--ace-primary-button-bg)}
-.client-portal :where(.btn-primary:not(:disabled):hover){background:var(--ace-primary-button-hover);border-color:var(--ace-primary-button-hover)}
-.client-portal :where(.btn-outline,.btn-secondary){background:var(--ace-surface);color:var(--ace-text-primary)}
-.client-portal :where(.btn-outline:not(:disabled):hover,.btn-secondary:not(:disabled):hover,.ace-select-trigger:not(:disabled):hover,.client-date-trigger:hover,.ace-time-trigger:hover){background:var(--ace-accent-muted);border-color:var(--ace-accent)}
-.client-portal :where(.btn-danger){background:var(--ace-no-show-bg);color:var(--ace-no-show-fg);border-color:var(--ace-no-show-border)}
-.client-portal :where(.btn:disabled,.ace-select-trigger:disabled,.planning-cell-add:disabled){background:var(--ace-surface-raised);color:var(--ace-text-secondary);border-color:var(--ace-border)}
+.client-portal :where(a,.client-employee-link):where(:not([data-ace-standard], [data-ace-standard] *)){color:var(--ace-accent)}
+.client-portal :where(.btn,.ace-select-trigger,.client-date-trigger,.ace-time-trigger,.form-input,.form-select,.form-textarea):where(:not([data-ace-standard], [data-ace-standard] *)){background:var(--ace-surface-input);color:var(--ace-text-primary)}
+.client-portal :where(.btn-primary):where(:not([data-ace-standard], [data-ace-standard] *)){color:var(--ace-primary-button-text);background:var(--ace-primary-button-bg);border-color:var(--ace-primary-button-bg)}
+.client-portal :where(.btn-primary:not(:disabled):hover):where(:not([data-ace-standard], [data-ace-standard] *)){background:var(--ace-primary-button-hover);border-color:var(--ace-primary-button-hover)}
+.client-portal :where(.btn-outline,.btn-secondary):where(:not([data-ace-standard], [data-ace-standard] *)){background:var(--ace-surface);color:var(--ace-text-primary)}
+.client-portal :where(.btn-outline:not(:disabled):hover,.btn-secondary:not(:disabled):hover,.ace-select-trigger:not(:disabled):hover,.client-date-trigger:hover,.ace-time-trigger:hover):where(:not([data-ace-standard], [data-ace-standard] *)){background:var(--ace-accent-muted);border-color:var(--ace-accent)}
+.client-portal :where(.btn-danger):where(:not([data-ace-standard], [data-ace-standard] *)){background:var(--ace-no-show-bg);color:var(--ace-no-show-fg);border-color:var(--ace-no-show-border)}
+.client-portal :where(.btn:disabled,.ace-select-trigger:disabled,.planning-cell-add:disabled):where(:not([data-ace-standard], [data-ace-standard] *)){background:var(--ace-surface-raised);color:var(--ace-text-secondary);border-color:var(--ace-border)}
 .client-portal :where(input,textarea)::placeholder{color:var(--ace-text-tertiary)}
 .client-portal :where(input[type="checkbox"]){accent-color:var(--ace-accent)}
-.client-portal :where(img[src*="assets/icons/"]){filter:var(--ace-icon-filter)}
-.client-portal :where(.btn-primary img[src*="assets/icons/"]){filter:brightness(0) invert(1)}
-html[data-theme="dark"] .client-portal :where(.btn-primary img[src*="assets/icons/"]){filter:brightness(0) saturate(100%) invert(12%) sepia(20%) saturate(1300%) hue-rotate(145deg)}
+.client-portal :where(img[src*="assets/icons/"]):where(:not([data-ace-standard], [data-ace-standard] *)){filter:var(--ace-icon-filter)}
+.client-portal :where(.btn-primary img[src*="assets/icons/"]):where(:not([data-ace-standard], [data-ace-standard] *)){filter:brightness(0) invert(1)}
+html[data-theme="dark"] .client-portal :where(.btn-primary img[src*="assets/icons/"]):where(:not([data-ace-standard], [data-ace-standard] *)){filter:brightness(0) saturate(100%) invert(12%) sepia(20%) saturate(1300%) hue-rotate(145deg)}
 .client-portal :where(.app-sidebar,.shell-brand,.shell-nav,.shell-topbar,.shell-account-wrap){background:var(--ace-workspace-surround);color:var(--ace-text-primary);border-color:transparent}
-.client-portal :where(.shell-link,.shell-topbar-user-button,.shell-account){color:var(--ace-text-primary);background:transparent}
-.client-portal :where(.shell-link:hover,.shell-account:hover,.shell-topbar-user-button:hover){background:var(--ace-nav-hover)}
-.client-portal :where(.shell-link.active){background:var(--ace-nav-active-bg);color:var(--ace-nav-active-text);border-color:var(--ace-nav-active-border)}
-.client-portal :where(.shell-link.active img){filter:brightness(0) invert(1)}
-html[data-theme="dark"] .client-portal :where(.shell-link.active img){filter:brightness(0) invert(.9)}
-.client-portal :where(.shell-nav-label,.shell-nav-group-toggle,.shell-user>span){color:var(--ace-text-secondary)}
+.client-portal :where(.shell-link,.shell-topbar-user-button,.shell-account):where(:not([data-ace-standard], [data-ace-standard] *)){color:var(--ace-text-primary);background:transparent}
+.client-portal :where(.shell-link:hover,.shell-account:hover,.shell-topbar-user-button:hover):where(:not([data-ace-standard], [data-ace-standard] *)){background:var(--ace-nav-hover)}
+.client-portal :where(.shell-link.active):where(:not([data-ace-standard], [data-ace-standard] *)){background:var(--ace-nav-active-bg);color:var(--ace-nav-active-text);border-color:var(--ace-nav-active-border)}
+.client-portal :where(.shell-link.active img):where(:not([data-ace-standard], [data-ace-standard] *)){filter:brightness(0) invert(1)}
+html[data-theme="dark"] .client-portal :where(.shell-link.active img):where(:not([data-ace-standard], [data-ace-standard] *)){filter:brightness(0) invert(.9)}
+.client-portal :where(.shell-nav-label,.shell-nav-group-toggle,.shell-user>span):where(:not([data-ace-standard], [data-ace-standard] *)){color:var(--ace-text-secondary)}
 .client-portal :where(.shell-avatar){background:var(--ace-accent-muted);color:var(--ace-accent)}
 .client-portal :where(.client-toolbar,.client-table-panel,.client-state,.planning-toolbar,.planning-panel,.planning-content,.client-export-menu,.ace-select-menu,.client-date-calendar,.ace-time-picker,.client-account-menu,.shell-topbar-account-menu,.shell-account-menu){background:var(--ace-surface);color:var(--ace-text-primary)}
 .client-portal :where(.client-content,.planning-wrap){background:var(--ace-page-bg);color:var(--ace-text-primary)}
 .client-portal :where(dialog){background:var(--ace-surface-modal);color:var(--ace-text-primary)}
 .client-portal dialog::backdrop{background:var(--ace-modal-backdrop)}
-.client-portal :where(.ace-select-option,.client-calendar-grid button,.client-calendar-nav button,.ace-time-minute-options button,.ace-time-period button){color:var(--ace-text-primary);background:transparent}
-.client-portal :where(.ace-select-option:hover,.client-calendar-grid button:hover){background:var(--ace-accent-muted)}
-.client-portal :where(.ace-select-option.is-selected,.client-calendar-grid button[aria-pressed="true"],.planning-view-switch .is-active){color:var(--ace-primary-button-text);background:var(--ace-primary-button-bg);border-color:var(--ace-primary-button-bg)}
+.client-portal :where(.ace-select-option,.client-calendar-grid button,.client-calendar-nav button,.ace-time-minute-options button,.ace-time-period button):where(:not([data-ace-standard], [data-ace-standard] *)){color:var(--ace-text-primary);background:transparent}
+.client-portal :where(.ace-select-option:hover,.client-calendar-grid button:hover):where(:not([data-ace-standard], [data-ace-standard] *)){background:var(--ace-accent-muted)}
+.client-portal :where(.ace-select-option.is-selected,.client-calendar-grid button[aria-pressed="true"],.planning-view-switch .is-active):where(:not([data-ace-standard], [data-ace-standard] *)){color:var(--ace-primary-button-text);background:var(--ace-primary-button-bg);border-color:var(--ace-primary-button-bg)}
 .client-portal :where(.entry-activity-popover){background:var(--ace-surface-modal);color:var(--ace-text-primary)}
 .client-portal :where(.entry-activity-popover>header,.client-table-head,.planning-panel>header){background:var(--ace-surface);color:var(--ace-text-primary);border-color:var(--ace-border)}
-.client-portal :where(.entry-activity-trigger){background:var(--ace-accent-muted);color:var(--ace-accent)}
-.client-portal :where(.entry-activity-close,.planning-close){color:var(--ace-text-primary);background:transparent}
+.client-portal :where(.entry-activity-trigger):where(:not([data-ace-standard], [data-ace-standard] *)){background:var(--ace-accent-muted);color:var(--ace-accent)}
+.client-portal :where(.entry-activity-close,.planning-close):where(:not([data-ace-standard], [data-ace-standard] *)){color:var(--ace-text-primary);background:transparent}
 .client-portal :where(.client-person-avatar){background:var(--ace-accent-muted);color:var(--ace-accent)}
 .client-portal :where(.client-project-tag,.client-readonly){background:var(--ace-surface-raised);color:var(--ace-text-secondary)}
-.client-portal :where(.client-employee-link){background:transparent}
-.client-portal :where(.client-kpi){background:var(--ace-surface);color:var(--ace-text-primary)}
+.client-portal :where(.client-employee-link):where(:not([data-ace-standard], [data-ace-standard] *)){background:transparent}
+.client-portal :where(.client-kpi):where(:not([data-ace-standard], [data-ace-standard] *)){background:var(--ace-surface);color:var(--ace-text-primary)}
 .client-portal :where(.client-kpi-icon,.client-empty-icon,.client-state-icon){background:var(--ace-accent-muted);color:var(--ace-accent)}
-.client-portal :where(.client-kpi.is-selected,.client-kpi[aria-pressed="true"]){background:var(--ace-accent-muted);border-color:var(--ace-accent)}
+.client-portal :where(.client-kpi.is-selected,.client-kpi[aria-pressed="true"]):where(:not([data-ace-standard], [data-ace-standard] *)){background:var(--ace-accent-muted);border-color:var(--ace-accent)}
 .client-portal :where(.client-hours-delta,.client-activity-project,.client-activity-range small){color:var(--ace-text-secondary)}
 .client-portal :where(.client-activity-duration){background:var(--ace-accent-muted);color:var(--ace-accent)}
 .client-portal :where(.client-filter-notice){background:var(--ace-accent-muted);color:var(--ace-text-primary);border-color:var(--ace-accent)}
@@ -99,13 +99,13 @@ html[data-theme="dark"] .client-portal :where(.shell-link.active img){filter:bri
 .client-portal :where(.client-attendance-late,[data-status="late"]){--status-bg:var(--ace-late-bg);--status-fg:var(--ace-late-fg);--status-border:var(--ace-late-border)}
 .client-portal :where(.is-in_progress,.client-live,[data-status="on-shift"]){--status-bg:var(--ace-on-shift-bg);--status-fg:var(--ace-on-shift-fg);--status-border:var(--ace-on-shift-border)}
 .client-portal :where(.client-attendance-on_time,.client-attendance-planned,.client-attendance-waiting){--status-bg:var(--ace-published-bg);--status-fg:var(--ace-published-fg);--status-border:var(--ace-published-border)}
-.client-portal :where(.client-attendance-status,[data-status],.planning-shift,.planning-status,.client-live){color:var(--status-fg,var(--ace-text-primary));background:var(--status-bg,var(--ace-surface));border-color:var(--status-border,var(--ace-border))}
-.client-portal :where(.planning-shift small,.planning-shift strong){color:inherit}
-.client-portal :where(.planning-cell-add){background:var(--ace-surface);color:var(--ace-accent)}
+.client-portal :where(.client-attendance-status,[data-status],.planning-shift,.planning-status,.client-live):where(:not([data-ace-standard], [data-ace-standard] *)){color:var(--status-fg,var(--ace-text-primary));background:var(--status-bg,var(--ace-surface));border-color:var(--status-border,var(--ace-border))}
+.client-portal :where(.planning-shift small,.planning-shift strong):where(:not([data-ace-standard], [data-ace-standard] *)){color:inherit}
+.client-portal :where(.planning-cell-add):where(:not([data-ace-standard], [data-ace-standard] *)){background:var(--ace-surface);color:var(--ace-accent)}
 .client-portal :where(.planning-template){background:var(--ace-surface);color:var(--ace-text-primary)}
-.client-portal :where(.planning-template button){background:transparent;color:inherit}
+.client-portal :where(.planning-template button):where(:not([data-ace-standard], [data-ace-standard] *)){background:transparent;color:inherit}
 .client-portal :where(.planning-view-switch){background:var(--ace-surface-raised)}
-.client-portal :where(.planning-view-switch button){background:transparent;color:var(--ace-text-secondary)}
+.client-portal :where(.planning-view-switch button):where(:not([data-ace-standard], [data-ace-standard] *)){background:transparent;color:var(--ace-text-secondary)}
 .client-portal :where(.data-loading-line,.client-skeleton-cell,.client-skeleton-label,.client-skeleton-row,.client-is-loading .client-stats strong){background:var(--ace-border);color:transparent}
-.client-portal :where(.shell-mobile-toggle,.shell-topbar-icon-button,.shell-collapse){background:var(--ace-surface);color:var(--ace-accent)}
+.client-portal :where(.shell-mobile-toggle,.shell-topbar-icon-button,.shell-collapse):where(:not([data-ace-standard], [data-ace-standard] *)){background:var(--ace-surface);color:var(--ace-accent)}
 .client-portal :where(.client-table-scroll td,.client-table-scroll tr,.client-table-panel,.client-pagination){border-color:var(--ace-border)}

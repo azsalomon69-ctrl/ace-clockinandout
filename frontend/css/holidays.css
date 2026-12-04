@@ -10,8 +10,8 @@
 .holiday-toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .75rem; margin-bottom: .85rem; }
 .holiday-toolbar h2 { margin: 0; font-size: clamp(1.2rem, 3vw, 1.7rem); letter-spacing: -.035em; }
 .holiday-controls { display: flex; gap: .3rem; }
-.holiday-controls button { min-width: 44px; min-height: 44px; }
-.holiday-controls button[aria-label] { font-size: 1.35rem; padding-inline: .5rem; }
+
+
 .holiday-grid { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 4px; }
 .holiday-calendar .holiday-grid th { padding: .5rem .1rem; color: var(--ace-text-secondary); font-size: .73rem; text-align: center; background: transparent; }
 .holiday-calendar .holiday-grid td { height: 5.2rem; padding: .45rem; vertical-align: top; border: 1px solid var(--ace-border); border-radius: 9px; background: var(--ace-surface); }
@@ -47,11 +47,11 @@
 .holiday-legend li { padding: .25rem .55rem; border: 1px solid var(--ace-border); border-radius: 7px; font-size: .8rem; }
 .holiday-legend li::before { content: ''; display: inline-block; width: .55rem; height: .55rem; margin-right: .35rem; border-radius: 50%; background: var(--holiday-tone); }
 .holiday-grid-label, #holidayList button, #holidayUpcoming button {
-    width: 100%; padding: .35rem; border: 0; border-inline-start: 3px solid var(--holiday-tone);
+    width: 100%; text-align: start;
+}.holiday-grid-label:where(:not([data-ace-standard], [data-ace-standard] *)),#holidayList button:where(:not([data-ace-standard], [data-ace-standard] *)),#holidayUpcoming button:where(:not([data-ace-standard], [data-ace-standard] *)){ padding: .35rem; border: 0; border-inline-start: 3px solid var(--holiday-tone);
     border-radius: 4px; background: var(--ace-accent-muted); color: var(--ace-text-primary);
-    cursor: var(--ace-cursor-pointer, pointer); text-align: start;
-}
-.holiday-page button:focus-visible { outline: 2px solid var(--ace-accent); outline-offset: 2px; }
+    cursor: var(--ace-cursor-pointer, pointer)}
+
 #holidayList, #holidayUpcoming, #holidayAdminList, #holidayDetails ul { padding: 0; margin: 0; list-style: none; }
 #holidayList li, #holidayUpcoming li { display: block; padding: .3rem 0; border: 0; }
 #holidayList small, #holidayUpcoming small { display: block; color: var(--ace-text-secondary); margin-top: .2rem; }
@@ -71,7 +71,7 @@
 /* Calendar and management share the workspace's surface and text tokens. */
 .holiday-page [hidden] { display: none !important; }
 .holiday-tabs { padding: .3rem; margin-block-end: .85rem; width: fit-content; background: var(--ace-accent-muted); border-radius: 12px; }
-.holiday-tabs [aria-pressed="true"], .holiday-controls #holidayView[aria-pressed="true"] { background: #0e5067; color: #fff; }
+.holiday-tabs [aria-pressed="true"]:where(:not([data-ace-standard], [data-ace-standard] *)),.holiday-controls #holidayView[aria-pressed="true"]:where(:not([data-ace-standard], [data-ace-standard] *)){ background: #0e5067; color: #fff}
 .holiday-page > .holiday-filters { align-items: end; padding: .8rem; border: 1px solid var(--ace-border); background: var(--ace-surface); border-radius: 12px; }
 .holiday-filters label { min-width: 0; font-size: .8rem; }
 .holiday-filters label input, .holiday-filters label select, .holiday-filters label textarea { width: 100%; min-width: 0; }
@@ -87,10 +87,10 @@
 .holiday-grid td.is-selected { outline: 2px solid var(--ace-accent); outline-offset: -2px; }
 .holiday-grid-empty span { color: var(--ace-text-secondary); opacity: .6; font-size: .8rem; }
 .holiday-grid-label { transition: box-shadow 140ms ease; }
-.holiday-grid-label:hover, #holidayList button:hover, #holidayUpcoming button:hover { box-shadow: inset 0 0 0 1px var(--ace-accent); }
+.holiday-grid-label:hover:where(:not([data-ace-standard], [data-ace-standard] *)),#holidayList button:hover:where(:not([data-ace-standard], [data-ace-standard] *)),#holidayUpcoming button:hover:where(:not([data-ace-standard], [data-ace-standard] *)){ box-shadow: inset 0 0 0 1px var(--ace-accent)}
 .holiday-grid-label small { display: block; font-size: .64rem; color: var(--ace-text-secondary); margin-top: .2rem; }
 .holiday-year-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); gap: .55rem; }
-.holiday-year-grid button { border: 1px solid var(--ace-border); border-radius: 10px; padding: .8rem; background: var(--ace-page-bg); color: var(--ace-text-primary); text-align: start; font-weight: 700; cursor: var(--ace-cursor-pointer, pointer); }
+.holiday-year-grid button { text-align: start; }
 .holiday-year-grid small, .holiday-admin-table small { display: block; color: var(--ace-text-secondary); margin-top: .25rem; font-weight: 400; }
 .holiday-bulk { padding: .6rem; margin-bottom: .5rem; background: var(--ace-accent-muted); border-radius: 8px; }
 .holiday-admin-table { border-collapse: collapse; width: 100%; font-size: .83rem; }
@@ -100,7 +100,7 @@
 .holiday-admin-table tbody tr:hover td { background: var(--ace-accent-muted); }
 .holiday-admin-table input[type="checkbox"] { accent-color: #0e5067; width: 1rem; height: 1rem; }
 .holiday-admin-table .holiday-controls { flex-wrap: wrap; }
-.holiday-admin-table .btn { min-width: auto; padding-inline: .45rem; }
+
 .holiday-dialog fieldset { border: 1px solid var(--ace-border); border-radius: 10px; padding: .8rem; margin-block: .8rem; }
 .holiday-dialog legend { padding-inline: .35rem; font-weight: 750; }
 .holiday-dialog li > small { display: block; margin: .5rem 0; }

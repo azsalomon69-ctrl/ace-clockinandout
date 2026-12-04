@@ -234,15 +234,16 @@ test('employee dashboard presents weekly time, responsive actions, and a shared 
   assert.match(styles, /@media \(max-width: 760px\) \{[\s\S]*?\.user-dashboard \.employee-dashboard-hero-grid \{ grid-template-columns: 1fr;/, 'Mobile must use a dedicated single-column employee dashboard layout');
 });
 
-test('dark navigation is flat, high-contrast, and keeps primary actions white', () => {
-  const styles = readFileSync(new URL('../../frontend/css/app.css', import.meta.url), 'utf8').replace(/:where\(:not\(\.client-portal, \.client-portal \*\)\)(?=\s*\{)/g, ' ');
+test('dark navigation is flat and action colors come from the shared button palette', () => {
+  const styles = readFileSync(new URL('../../frontend/css/app.css', import.meta.url), 'utf8').replace(/:where\(:not\(\.client-portal, \.client-portal \*\)\)(?=\s*\{)/g, ' ').replaceAll(':where(:not([data-ace-standard], [data-ace-standard] *))', ' ');
   assert.match(styles, /html\[data-theme="dark"\] :is\(\.app-sidebar,\.shell-brand,\.shell-account-wrap\) \{[\s\S]*?background-image: none!important;/, 'Dark sidebar surfaces must not use gradients');
   assert.match(styles, /html\[data-theme="dark"\] :is\(\.shell-link \.shell-icon,\.shell-nav-group-toggle \.shell-icon,[\s\S]*?filter: brightness\(0\) invert\(1\)!important;/, 'Dark sidebar navigation icons should be white');
-  assert.match(styles, /html\[data-theme="dark"\] \.btn-primary \{[\s\S]*?background: #fff!important;/, 'Dark primary actions should use a white surface');
+  const buttons = readFileSync(new URL('../../frontend/css/buttons.css', import.meta.url), 'utf8');
+  assert.match(buttons, /html\[data-theme="dark"\]\s*\{[^}]*--ace-action-primary:#8ab7df/, 'Dark action colors should use the approved shared palette');
 });
 
 test('public home stays light and sign-in pairs readable surfaces with the system palette', () => {
-  const styles = readFileSync(new URL('../../frontend/css/public.css', import.meta.url), 'utf8');
+  const styles = readFileSync(new URL('../../frontend/css/public.css', import.meta.url), 'utf8').replaceAll(':where(:not([data-ace-standard], [data-ace-standard] *))', ' ');
   const home = readFileSync(new URL('../../frontend/index.html', import.meta.url), 'utf8');
   const login = readFileSync(new URL('../../frontend/login.html', import.meta.url), 'utf8');
   assert.match(home, /class="public-light-theme"/);
@@ -255,13 +256,14 @@ test('public home stays light and sign-in pairs readable surfaces with the syste
 
 test('action buttons retain visible icons after dynamic page content is added', () => {
   const styles = readFileSync(new URL('../../frontend/css/app.css', import.meta.url), 'utf8');
+  const buttons = readFileSync(new URL('../../frontend/css/buttons.css', import.meta.url), 'utf8');
   assert.match(shellSource, /const addActionButtonIcon = button =>/, 'Button icon insertion should be reusable for later page content');
   assert.match(shellSource, /window\.aceActionButtonIconObserver = new MutationObserver/, 'Dynamically rendered action buttons should receive icons');
   assert.match(shellSource, /document\.querySelectorAll\(selector\)\.forEach\(addActionButtonIcon\)/, 'Existing action buttons should receive icons on first render');
   assert.match(shellSource, /button\.insertAdjacentHTML\('afterbegin', suppliedIconMarkup\(name\)\);/, 'Dynamically rendered action buttons should receive a real image icon');
   assert.doesNotMatch(shellSource, /(?:dataset\.aceButtonIcon\s*=|--ace-button-icon)/, 'Button icons must not depend on mask-only state');
-  assert.match(styles, /html\[data-theme="dark"\] \.btn-primary > \.ui-icon \{[\s\S]*?filter: brightness\(0\)!important;/, 'Icons on white primary actions must remain black and visible');
-  assert.match(styles, /html\[data-theme="dark"\] :is\(\.btn-secondary,\.btn-outline\) > \.ui-icon \{[\s\S]*?filter: brightness\(0\) invert\(1\)!important;/, 'Icons on dark secondary and outline actions must remain white');
+  assert.match(buttons, /filter:var\(--action-image\)/, 'Shared action icons should inherit the semantic variant color');
+  assert.match(buttons, /--ace-action-neutral-icon:brightness\(0\) invert\(\.93\)/, 'Dark neutral action icons should remain visible');
   assert.doesNotMatch(styles, /html\[data-theme="dark"\] :is\([^)]*\.btn-primary \.ui-icon[^)]*\) \{[\s\S]*?--ace-icon-strong-filter/, 'A more-specific dark-theme rule must not override primary button icon contrast');
   assert.doesNotMatch(styles, /\.btn\[data-ace-button-icon\][^{]*?(?:::before)?[^{]*\{[\s\S]*?(?:-webkit-)?mask:/, 'Action icons must not use a CSS mask replacement');
   assert.doesNotMatch(styles, /\.btn\[data-ace-button-icon\]\s*>\s*\.ui-icon\s*\{\s*display:\s*none/i, 'Button image icons must remain visible');

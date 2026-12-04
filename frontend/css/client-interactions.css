@@ -1,10 +1,10 @@
 /* Client usability: local affordances and feedback; palette and familiar page layout stay unchanged. */
 .client-portal{--client-motion-fast:160ms;--client-motion-ease:cubic-bezier(.2,0,0,1)}
-.client-page .client-more-filters,.client-page .client-date-presets button{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--ace-border);border-radius:6px;background:var(--ace-surface);color:var(--ace-text-primary);font:600 12px 'Open Sans',Arial,sans-serif;cursor:pointer}
-.client-page .client-more-filters{display:none;min-height:44px;padding:9px 12px}
-.client-page .client-date-presets{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}
-.client-page .client-date-presets button{min-height:28px;padding:4px 7px}
-.client-page .client-date-presets button[aria-pressed="true"]{background:var(--ace-accent-muted);color:var(--ace-accent);border-color:var(--ace-accent)}
+.client-page .client-more-filters,.client-page .client-date-presets button{display:inline-flex;align-items:center;justify-content:center}.client-page .client-more-filters:where(:not([data-ace-standard], [data-ace-standard] *)),.client-page .client-date-presets button:where(:not([data-ace-standard], [data-ace-standard] *)){gap:7px;border:1px solid var(--ace-border);border-radius:6px;background:var(--ace-surface);color:var(--ace-text-primary);font:600 12px 'Open Sans',Arial,sans-serif;cursor:pointer}
+.client-page .client-more-filters{display:none}.client-page .client-more-filters:where(:not([data-ace-standard], [data-ace-standard] *)){min-height:44px;padding:9px 12px}
+.client-page .client-date-presets{display:flex;flex-wrap:wrap;margin-top:7px}.client-page .client-date-presets:where(:not([data-ace-standard], [data-ace-standard] *)){gap:5px}
+
+
 .client-page .client-project-search{display:grid;gap:6px;padding:4px 0 10px;font-size:12px;color:var(--ace-text-secondary)}
 .client-page .client-project-search input{box-sizing:border-box;width:100%;min-height:40px;margin:0;font-size:13px}
 .client-page .client-project-search-empty{padding:12px 4px;margin:0;color:var(--ace-text-secondary);font-size:12px}
@@ -16,10 +16,10 @@
 .client-page #clientProjectPicker[open]>#clientProjectLabel::after{transform:rotate(225deg)}
 .client-page #clientProjectLabel::-webkit-details-marker{display:none}
 .client-page .client-filter-notice{font-size:12px;line-height:1.6}
-.client-portal :is(.btn,.client-kpi,.client-employee-link,.entry-activity-trigger,.client-more-filters,.client-date-presets button){transition:background-color var(--client-motion-fast) var(--client-motion-ease),border-color var(--client-motion-fast) var(--client-motion-ease),box-shadow var(--client-motion-fast) var(--client-motion-ease)}
-.client-portal :is(.client-more-filters,.client-date-presets button):focus-visible{outline:3px solid var(--ace-focus);outline-offset:3px}
-.client-portal :is(.client-kpi,.client-employee-link,.entry-activity-trigger):not(:disabled):hover{box-shadow:0 0 0 1px var(--ace-accent);cursor:pointer}
-.client-portal .entry-activity-trigger[aria-expanded="true"]{background:var(--ace-accent-muted);border-color:var(--ace-accent)}
+.client-portal :is(.btn,.client-kpi,.client-employee-link,.entry-activity-trigger,.client-more-filters,.client-date-presets button):where(:not([data-ace-standard], [data-ace-standard] *)){transition:background-color var(--client-motion-fast) var(--client-motion-ease),border-color var(--client-motion-fast) var(--client-motion-ease),box-shadow var(--client-motion-fast) var(--client-motion-ease)}
+.client-portal :is(.client-more-filters,.client-date-presets button):focus-visible:where(:not([data-ace-standard], [data-ace-standard] *)){outline:3px solid var(--ace-focus);outline-offset:3px}
+.client-portal :is(.client-kpi,.client-employee-link,.entry-activity-trigger):not(:disabled):hover:where(:not([data-ace-standard], [data-ace-standard] *)){box-shadow:0 0 0 1px var(--ace-accent);cursor:pointer}
+.client-portal .entry-activity-trigger[aria-expanded="true"]:where(:not([data-ace-standard], [data-ace-standard] *)){background:var(--ace-accent-muted);border-color:var(--ace-accent)}
 .client-portal :is(.client-export-menu,.entry-activity-popover):popover-open{animation:client-context-enter var(--client-motion-fast) var(--client-motion-ease)}
 .client-portal .client-is-working>img{animation:client-feedback-spin 1s linear infinite}
 @keyframes client-context-enter{from{opacity:0;translate:0 4px}to{opacity:1;translate:0 0}}
@@ -34,18 +34,18 @@
  .client-page #clientFilters>.client-date-presets{order:2;grid-column:1/-1;margin-top:0}
  .client-page #clientFilters>label:has(#clientPeriod)>.ace-select{width:100%}
  .client-page #clientFilters .client-filter-actions{order:5}
- body.client-page #clientFilters .client-filter-actions>.btn,body.client-page .client-heading-actions>#clientRefresh{height:44px}
- body.client-page :is(.client-export-toggle,.entry-activity-trigger,.client-employee-link,.client-date-presets button,#clientProjectLabel,#clientAllProjects,#clientProjectsDone){min-height:44px;box-sizing:border-box}
- body.client-page #clientWorkspace>.client-stats button.client-kpi{min-height:44px}
+ body.client-page #clientFilters .client-filter-actions>.btn:where(:not([data-ace-standard], [data-ace-standard] *)),body.client-page .client-heading-actions>#clientRefresh:where(:not([data-ace-standard], [data-ace-standard] *)){height:44px}
+ body.client-page :is(.client-export-toggle,.entry-activity-trigger,.client-employee-link,.client-date-presets button,#clientProjectLabel,#clientAllProjects,#clientProjectsDone){box-sizing:border-box}body.client-page :is(.client-export-toggle,.entry-activity-trigger,.client-employee-link,.client-date-presets button,#clientProjectLabel,#clientAllProjects,#clientProjectsDone):where(:not([data-ace-standard], [data-ace-standard] *)){min-height:44px}
+
  body.client-page .client-project-options label:has(input[type="checkbox"]){min-height:44px}
  body.client-page .client-project-options{max-height:min(65dvh,440px);overflow:auto}
- body.client-portal .planning-cell-add{height:44px;min-height:44px}
- body.client-portal .planning-template button{min-height:44px}
- body.client-portal .planning-template button[data-delete-template]{min-width:44px}
- body.client-portal .planning-week-nav .btn{height:44px;min-width:44px}
+ body.client-portal .planning-cell-add:where(:not([data-ace-standard], [data-ace-standard] *)){height:44px;min-height:44px}
+
+
+
 }
 @media(prefers-reduced-motion:reduce){
- .client-portal :is(.btn,.client-kpi,.client-employee-link,.entry-activity-trigger,.client-more-filters,.client-date-presets button){transition:none}
+ .client-portal :is(.btn,.client-kpi,.client-employee-link,.entry-activity-trigger,.client-more-filters,.client-date-presets button):where(:not([data-ace-standard], [data-ace-standard] *)){transition:none}
  .client-page #clientProjectLabel::after{transition:none}
  .client-portal :is(.client-export-menu,.entry-activity-popover):popover-open,.client-portal .client-is-working>img{animation:none}
 }
