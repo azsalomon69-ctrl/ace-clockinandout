@@ -161,7 +161,7 @@
         const summary = $('clientView').value === 'employees';
         $('clientTableTitle').textContent=summary?'Employee totals':'Shift list';
         $('clientTableHead').innerHTML = '<tr>' + tableLabels(summary).map(label => '<th>' + label + '</th>').join('') + '</tr>';
-        $('clientRows').innerHTML = summary ? rows.map(r => '<tr><td data-label="Employee"><div class="client-person"><span class="client-person-avatar" aria-hidden="true">' + employeeAvatar(r) + '</span>' + employeeName(r) + '</div></td><td data-label="Projects"><span class="client-project-tag">' + escape((r.project_names || []).join(', ')) + '</span></td><td data-label="Shifts">' + Number(r.shifts) + '</td><td data-label="Working now">' + Number(r.active) + '</td><td data-label="Hours comparison">'+hoursComparison(r,true)+'</td><td data-label="Late">'+Number(r.late||0)+'</td><td data-label="Absences">'+Number(r.absences||0)+'</td></tr>').join('') : rows.map((r, i) => '<tr><td data-label="Employee"><div class="client-person"><span class="client-person-avatar" aria-hidden="true">' + employeeAvatar(r) + '</span>' + employeeName(r) + '</div></td><td data-label="Project"><span class="client-project-tag">' + escape(r.project_name) + '</span></td><td data-label="Planned">'+plannedTime(r)+'</td><td data-label="Clock in">' + actualTime(r) + '</td><td data-label="Clock out">' + actualTime(r,true) + '</td><td data-label="Hours comparison">'+hoursComparison(r)+'</td><td data-label="Status">'+attendanceBadge(r)+'</td><td data-label="Activities">' + (r.activities.length ? '<button class="entry-activity-trigger" type="button" data-activities="' + i + '">' + r.activities.length + ' activit' + (r.activities.length === 1 ? 'y' : 'ies') + '</button>' : '—') + '</td></tr>').join('');
+        $('clientRows').innerHTML = summary ? rows.map(r => '<tr><td data-label="Employee"><div class="client-person"><span class="client-person-avatar" aria-hidden="true">' + employeeAvatar(r) + '</span>' + employeeName(r) + '</div></td><td data-label="Projects"><span class="client-project-tag">' + escape((r.project_names || []).join(', ')) + '</span></td><td data-label="Shifts">' + Number(r.shifts) + '</td><td data-label="Working now">' + Number(r.active) + '</td><td data-label="Hours comparison">'+hoursComparison(r,true)+'</td><td data-label="Late">'+Number(r.late||0)+'</td><td data-label="Absences">'+Number(r.absences||0)+'</td></tr>').join('') : rows.map((r, i) => '<tr><td data-label="Employee"><div class="client-person"><span class="client-person-avatar" aria-hidden="true">' + employeeAvatar(r) + '</span>' + employeeName(r) + '</div></td><td data-label="Project"><span class="client-project-tag">' + escape(r.project_name) + '</span></td><td data-label="Planned">'+plannedTime(r)+'</td><td data-label="Clock in">' + actualTime(r) + '</td><td data-label="Clock out">' + actualTime(r,true) + '</td><td data-label="Hours comparison">'+hoursComparison(r)+'</td><td data-label="Status">'+attendanceBadge(r)+'</td><td data-label="Activities">' + (r.activities.length ? '<button class="entry-activity-trigger" type="button" aria-haspopup="dialog" aria-controls="clientActivityDialog" aria-expanded="false" data-activities="' + i + '">' + r.activities.length + ' activit' + (r.activities.length === 1 ? 'y' : 'ies') + '</button>' : '—') + '</td></tr>').join('');
         $('clientTableScroll').hidden = !rows.length;
         $('clientPagination').hidden = !rows.length;
         $('clientResultEmpty').hidden = Boolean(rows.length);
@@ -235,20 +235,21 @@
         const revision = accessRevision;
         if (busy || !hasAccess || (override?employeeProfileTotal===0:total===0)) return;
         const button = override ? $(format === 'PDF' ? 'clientEmployeePdf' : format === 'CSV' ? 'clientEmployeeCsv' : 'clientEmployeeExcel') : $(format === 'PDF' ? 'clientPdf' : format === 'CSV' ? 'clientCsv' : 'clientExcel');
-        button.disabled = true;
+        const originalExportMarkup = button.innerHTML;
+        button.disabled = true; button.setAttribute('aria-busy', 'true'); button.textContent = 'Preparing '+(format === 'XLSX' ? 'Excel' : format)+'…';
         try {
             const response = await window.ACEAuth.authorizedFetch('/v1/client/attendance/export', { method: 'POST', body: JSON.stringify({ ...(override || appliedFilters || filters()), format, exportTimeZone }) });
             if (!response.ok) { const error = await window.ACEAuth.responseBody(response); throw Error(error.error || 'Export unavailable'); }
-            if (format === 'PDF') { const report=await response.json(); if(revision===accessRevision)renderPdf(report); return; }
+            if (format === 'PDF') { const report=await response.json(); if(revision===accessRevision){renderPdf(report);window.ACEClientInteractions?.exportReady('PDF');} return; }
             const blob=await response.blob();if(revision!==accessRevision)return;
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a'); a.href = url; a.download = 'client-attendance.' + format.toLowerCase();
-            document.body.appendChild(a); a.click(); a.remove(); window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+            document.body.appendChild(a); a.click(); a.remove(); window.ACEClientInteractions?.exportReady(format); window.setTimeout(() => URL.revokeObjectURL(url), 1000);
         } catch (error) {
             ++generation; busy = false; clear(); $('clientRefresh').disabled = false;
             showState('error', 'The export could not be downloaded. Refresh to check your project access and try again.');
             $('clientMessage').textContent = '';
-        } finally { if (override?employeeProfileTotal>0:total>0) button.disabled = false; }
+        } finally { button.innerHTML = originalExportMarkup; button.setAttribute('aria-busy', 'false'); if (override?employeeProfileTotal>0:total>0) button.disabled = false; }
     }
     let employeeProfilePerson=null,employeeProfileTotal=0;
     let employeeProfileId = null, employeeProfilePage = 1, employeeProfileArgs = null, employeeProfileGeneration = 0;
@@ -402,6 +403,7 @@
         if (e.target.type !== 'checkbox') return;
         selectedProjects = e.target.checked ? [...new Set([...selectedProjects, e.target.value])] : selectedProjects.filter(id => id !== e.target.value);
         $('clientEmployee').value = ''; renderProjectChoices();
+        [...($('clientProjectChoices').querySelectorAll?.('input') || [])].find(input => input.value === e.target.value)?.focus({ preventScroll: true });
     });
     $('clientProjectsDone').addEventListener('click', () => { $('clientProjectPicker').open = false; $('clientProjectLabel').focus(); });
     document.addEventListener('click', e => { if (!$('clientProjectPicker').contains(e.target)) $('clientProjectPicker').open = false; });
@@ -466,9 +468,12 @@
     $('clientNext').addEventListener('click', () => { if (page * 25 < total) { page++; void refresh(); } });
     $('clientPdf').addEventListener('click', () => void download('PDF'));
     $('clientCsv').addEventListener('click', () => void download('CSV')); $('clientExcel').addEventListener('click', () => void download('XLSX'));
+    let activityTrigger = null;
     const openActivities = e => {
         const trigger = e.target.closest('[data-activities]'); if (!trigger || !trigger.isConnected) return;
         const record = rows[Number(trigger.dataset.activities)]; if (!record) return;
+        if (activityTrigger === trigger && $('clientActivityDialog').matches(':popover-open')) { hideActivities(); return; }
+        activityTrigger?.setAttribute('aria-expanded', 'false'); activityTrigger = trigger; trigger.setAttribute('aria-expanded', 'true');
         $('clientActivityList').innerHTML = record.activities.map(a => activityTimeline(a, record.project_name)).join('');
         const popover = $('clientActivityDialog');
         if (!popover.matches(':popover-open')) popover.showPopover();
@@ -484,32 +489,17 @@
         const name = image.closest('.client-person').querySelector('[data-employee]').textContent;
         image.parentNode.textContent = name.trim().split(/\s+/).map(part => Array.from(part)[0]).slice(0, 2).join('');
     }, true);
-    let activityOpenTimer, activityCloseTimer;
-    const hideActivities = () => {
-        clearTimeout(activityOpenTimer); clearTimeout(activityCloseTimer);
-        $('clientActivityDialog').hidePopover();
-    };
-    $('clientRows').addEventListener('pointerover', e => {
-        const trigger = e.target.closest('[data-activities]');
-        if (e.pointerType !== 'mouse' || e.buttons || !trigger || trigger.contains(e.relatedTarget)) return;
-        clearTimeout(activityCloseTimer); clearTimeout(activityOpenTimer);
-        activityOpenTimer = setTimeout(() => openActivities({ target: trigger }), 140);
+    const hideActivities = () => $('clientActivityDialog').hidePopover();
+    $('clientRows').addEventListener('click', e => { if (e.target.closest('[data-activities]')) { openActivities(e); if ($('clientActivityDialog').matches(':popover-open')) $('clientCloseActivities').focus(); } });
+    $('clientActivityDialog').addEventListener('toggle', () => {
+        if ($('clientActivityDialog').matches(':popover-open')) return;
+        const previous = activityTrigger; activityTrigger = null;
+        previous?.setAttribute('aria-expanded', 'false');
+        if ($('clientActivityDialog').contains(document.activeElement) || document.activeElement === document.body) previous?.isConnected && previous.focus();
     });
-    const scheduleActivityClose = () => {
-        clearTimeout(activityOpenTimer); clearTimeout(activityCloseTimer);
-        activityCloseTimer = setTimeout(() => {
-            if (!$('clientActivityDialog').matches(':hover')) hideActivities();
-        }, 240);
-    };
-    $('clientRows').addEventListener('pointerout', e => {
-        const trigger = e.target.closest('[data-activities]');
-        if (e.pointerType === 'mouse' && trigger && !trigger.contains(e.relatedTarget)) scheduleActivityClose();
-    });
-    $('clientActivityDialog').addEventListener('pointerenter', () => { clearTimeout(activityOpenTimer); clearTimeout(activityCloseTimer); });
-    $('clientActivityDialog').addEventListener('pointerleave', scheduleActivityClose);
     window.addEventListener('resize', hideActivities);
     document.addEventListener('scroll', event => { if (!event.target.closest?.('#clientActivityDialog')) hideActivities(); }, true);
-    $('clientCloseActivities').addEventListener('click', () => $('clientActivityDialog').hidePopover());
+    $('clientCloseActivities').addEventListener('click', hideActivities);
     const accountButton = $('clientAccountButton');
     const accountMenu = $('clientAccountMenu');
     const closeAccountMenu = () => { if (accountMenu.matches(':popover-open')) accountMenu.hidePopover(); };

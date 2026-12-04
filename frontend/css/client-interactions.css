@@ -1,0 +1,52 @@
+/* Client usability: local affordances and feedback; palette and familiar page layout stay unchanged. */
+.client-portal{--client-motion-fast:160ms;--client-motion-ease:cubic-bezier(.2,0,0,1)}
+.client-page .client-more-filters,.client-page .client-date-presets button{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--ace-border);border-radius:6px;background:var(--ace-surface);color:var(--ace-text-primary);font:600 12px 'Open Sans',Arial,sans-serif;cursor:pointer}
+.client-page .client-more-filters{display:none;min-height:44px;padding:9px 12px}
+.client-page .client-date-presets{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}
+.client-page .client-date-presets button{min-height:28px;padding:4px 7px}
+.client-page .client-date-presets button[aria-pressed="true"]{background:var(--ace-accent-muted);color:var(--ace-accent);border-color:var(--ace-accent)}
+.client-page .client-project-search{display:grid;gap:6px;padding:4px 0 10px;font-size:12px;color:var(--ace-text-secondary)}
+.client-page .client-project-search input{box-sizing:border-box;width:100%;min-height:40px;margin:0;font-size:13px}
+.client-page .client-project-search-empty{padding:12px 4px;margin:0;color:var(--ace-text-secondary);font-size:12px}
+.client-page .client-project-options label:has(input[type="checkbox"]){min-height:36px;box-sizing:border-box;cursor:pointer}
+.client-page .client-project-options label:has(input[type="checkbox"]):hover{background:var(--ace-accent-muted)}
+.client-page #clientProjectChoices label[hidden]{display:none}
+.client-page #clientProjectLabel{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.client-page #clientProjectLabel::after{content:'';flex:0 0 7px;width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin-right:3px;transition:transform var(--client-motion-fast) var(--client-motion-ease)}
+.client-page #clientProjectPicker[open]>#clientProjectLabel::after{transform:rotate(225deg)}
+.client-page #clientProjectLabel::-webkit-details-marker{display:none}
+.client-page .client-filter-notice{font-size:12px;line-height:1.6}
+.client-portal :is(.btn,.client-kpi,.client-employee-link,.entry-activity-trigger,.client-more-filters,.client-date-presets button){transition:background-color var(--client-motion-fast) var(--client-motion-ease),border-color var(--client-motion-fast) var(--client-motion-ease),box-shadow var(--client-motion-fast) var(--client-motion-ease)}
+.client-portal :is(.client-more-filters,.client-date-presets button):focus-visible{outline:3px solid var(--ace-focus);outline-offset:3px}
+.client-portal :is(.client-kpi,.client-employee-link,.entry-activity-trigger):not(:disabled):hover{box-shadow:0 0 0 1px var(--ace-accent);cursor:pointer}
+.client-portal .entry-activity-trigger[aria-expanded="true"]{background:var(--ace-accent-muted);border-color:var(--ace-accent)}
+.client-portal :is(.client-export-menu,.entry-activity-popover):popover-open{animation:client-context-enter var(--client-motion-fast) var(--client-motion-ease)}
+.client-portal .client-is-working>img{animation:client-feedback-spin 1s linear infinite}
+@keyframes client-context-enter{from{opacity:0;translate:0 4px}to{opacity:1;translate:0 0}}
+@keyframes client-feedback-spin{to{rotate:360deg}}
+@media(max-width:600px){
+ .client-page #clientFilters>.client-more-filters{display:inline-flex;order:3;grid-column:1/-1;justify-self:start}
+ .client-page #clientFilters[data-secondary-open="false"]>.client-secondary-filter{display:none}
+ .client-page #clientFilters[data-secondary-open="true"]>.client-secondary-filter{order:4}
+ .client-page #clientFilters>.client-secondary-filter:has(#clientSort){grid-column:1/-1}
+ .client-page #clientFilters>label:has(:is(#clientFrom,#clientTo)){order:2}
+ .client-page #clientFilters>label:has(#clientPeriod){order:2;grid-column:1/-1}
+ .client-page #clientFilters>.client-date-presets{order:2;grid-column:1/-1;margin-top:0}
+ .client-page #clientFilters>label:has(#clientPeriod)>.ace-select{width:100%}
+ .client-page #clientFilters .client-filter-actions{order:5}
+ body.client-page #clientFilters .client-filter-actions>.btn,body.client-page .client-heading-actions>#clientRefresh{height:44px}
+ body.client-page :is(.client-export-toggle,.entry-activity-trigger,.client-employee-link,.client-date-presets button,#clientProjectLabel,#clientAllProjects,#clientProjectsDone){min-height:44px;box-sizing:border-box}
+ body.client-page #clientWorkspace>.client-stats button.client-kpi{min-height:44px}
+ body.client-page .client-project-options label:has(input[type="checkbox"]){min-height:44px}
+ body.client-page .client-project-options{max-height:min(65dvh,440px);overflow:auto}
+ body.client-portal .planning-cell-add{height:44px;min-height:44px}
+ body.client-portal .planning-template button{min-height:44px}
+ body.client-portal .planning-template button[data-delete-template]{min-width:44px}
+ body.client-portal .planning-week-nav .btn{height:44px;min-width:44px}
+}
+@media(prefers-reduced-motion:reduce){
+ .client-portal :is(.btn,.client-kpi,.client-employee-link,.entry-activity-trigger,.client-more-filters,.client-date-presets button){transition:none}
+ .client-page #clientProjectLabel::after{transition:none}
+ .client-portal :is(.client-export-menu,.entry-activity-popover):popover-open,.client-portal .client-is-working>img{animation:none}
+}
+.client-page .client-export-feedback{padding:10px 16px;margin:0;font-size:12px;color:var(--ace-text-primary);background:var(--ace-accent-muted);border-bottom:1px solid var(--ace-border)}
