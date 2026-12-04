@@ -351,3 +351,25 @@ body.client-page.has-app-shell>.client-content.main-content{max-width:none;width
 /* Each document paints its own content from the first frame. */
 body[data-client-view="employees"] :is(#clientResults,#clientAttendanceStats,#clientCountHint,#clientFilters>label){display:none!important}
 body[data-client-view="today"] [data-history]{display:none!important}
+
+/* Compact, explicit controls: pending filters never pretend to be applied. */
+.client-page .client-toolbar{align-items:stretch}
+.client-page .client-filter-notice{margin:12px 0 0;padding:8px 10px;border-inline-start:2px solid var(--ace-accent);border-radius:3px;background:var(--ace-accent-muted);font-size:11px;color:var(--ace-text-primary);line-height:1.5}
+.client-page #clientFilters>label{max-width:175px;min-width:125px}
+.client-page #clientResetFilters{font-size:11px;padding-inline:10px}
+.client-page #clientPage{font-variant-numeric:tabular-nums;color:var(--ace-text-secondary)}
+@media(max-width:600px){.client-page #clientFilters>label{min-width:0;max-width:none}.client-page #clientFilters>.btn{min-width:0;justify-self:stretch}}
+
+/* Mobile navigation overlays the workspace; desktop rail transitions never squeeze content. */
+@media(max-width:1180px){
+ body.client-page.has-app-shell>.main-content{margin-inline:12px!important;width:calc(100% - 24px)!important;max-width:calc(100% - 24px)!important;min-width:0!important;transform:none!important;transition:none!important}
+ body.client-page.has-app-shell .shell-topbar{left:0!important;right:0!important;width:100%!important;transform:none!important;transition:none!important}
+}
+@media(max-width:600px){
+ .client-page #clientWorkspace>.client-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .client-page #clientWorkspace>.client-stats .client-kpi{min-width:0;max-width:100%}
+ .client-page #clientWorkspace>.client-stats .client-kpi>div{min-width:0;flex-wrap:wrap;gap:3px 6px}
+ .client-page #clientWorkspace>.client-stats strong{min-width:0!important;max-width:100%;overflow-wrap:anywhere}
+}
+
+@media(max-width:1180px){body[data-user-role="client"]:not(.shell-mobile-open)>.app-sidebar{visibility:hidden!important;transition:none!important}}

@@ -3,6 +3,7 @@ const uuid = value => typeof value === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-
 const day = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0,10)===value;
 export function clientFilters(body = {}, exporting = false) {
  if(body.employeeId!=null&&!uuid(body.employeeId))return null;
+ if(body.sort!==undefined&&!['latest','oldest','name_asc','name_desc','worked_desc','worked_asc','attendance'].includes(body.sort))return null;
  if(body.view!==undefined&&!['shifts','employees'].includes(body.view))return null;
  const projects=body.projectIds === undefined ? null : body.projectIds;
  if(projects!==null&&(!Array.isArray(projects)||projects.length>100||projects.some(id=>!uuid(id))))return null;
@@ -24,8 +25,8 @@ export function registerClientRoutes(app,{db,authenticate,adminOnly,fail,audit})
  };
  const freshRead=async(req,args)=>{
   const planned=req.body.reporting==='PLANNED';
-  const {data,error}=await db.rpc(planned?'client_attendance_v3':'client_attendance_v2',{p_actor:req.profile.id,...args,...(planned?{p_attendance:req.body.attendanceStatus||null}:{})});
-  if(error)throw error;
+  const {data,error}=await db.rpc(planned?'client_attendance_v4':'client_attendance_v2',{p_actor:req.profile.id,...args,...(planned?{p_attendance:req.body.attendanceStatus||null,p_sort:req.body.sort||'latest'}:{})});
+  if(error){if(planned&&/PGRST202|42883/.test(error.code||''))throw Object.assign(new Error('Attendance reporting is being updated. Please try again shortly.'),{status:503,expose:true});throw error;}
   return data;
  };
  app.get('/v1/client/projects',authenticate,async(req,res,next)=>{try{

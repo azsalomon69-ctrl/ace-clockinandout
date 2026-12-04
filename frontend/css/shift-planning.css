@@ -51,3 +51,7 @@ body[data-user-role="client"] .planning-actions{gap:12px;margin-block:16px}
 body[data-user-role="client"] .planning-board-hint{font-size:10px;line-height:1.6;max-width:100%}
 @media(max-width:600px){body[data-user-role="client"].planning-page>.main-content{padding-inline:14px}body[data-user-role="client"] .planning-toolbar{padding:12px}body[data-user-role="client"] .planning-heading h1{font-size:23px}}
 body[data-user-role="client"] #planningColorKey{display:none}
+
+@media(max-width:1180px){body[data-user-role="client"].has-app-shell>.main-content{margin-inline:12px!important;width:calc(100% - 24px)!important;max-width:calc(100% - 24px)!important;min-width:0!important;transform:none!important;transition:none!important}body[data-user-role="client"] .shell-topbar{left:0!important;right:0!important;width:100%!important;transition:none!important}}
+
+@media(max-width:1180px){body[data-user-role="client"]:not(.shell-mobile-open)>.app-sidebar{visibility:hidden!important;transition:none!important}}
