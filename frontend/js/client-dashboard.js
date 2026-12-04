@@ -37,7 +37,7 @@
     };
     const day = () => new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10);
     const attendanceLabels={ON_TIME:'On time',LATE:'Late',NO_SHOW:'No-show',UNSCHEDULED:'Unscheduled',PLANNED:'Scheduled',WAITING:'Not arrived'};
-    const attendanceBadge = r => '<span class="client-attendance-status client-attendance-'+escape((r.attendance_status||'').toLowerCase())+'">'+escape(attendanceLabels[r.attendance_status]||'Unscheduled')+'</span>'+(r.clock_in_at?'<span class="client-cell-time" data-status="'+(r.clock_out_at?'completed':'on-shift')+'">'+(r.clock_out_at?'Completed':'On shift')+(r.attendance_status==='LATE'?' · '+Math.max(0,Number(r.arrival_difference_minutes)||0)+' min late':'')+'</span>':'');
+    const attendanceBadge = r => '<span class="client-attendance-status client-attendance-'+escape((r.attendance_status||'').toLowerCase())+'">'+escape(attendanceLabels[r.attendance_status]||'Unscheduled')+'</span>'+(r.clock_in_at?'<span class="client-cell-time">'+(r.clock_out_at?'Completed':'On shift')+(r.attendance_status==='LATE'?' · '+Math.max(0,Number(r.arrival_difference_minutes)||0)+' min late':'')+'</span>':'');
     const plannedTime = r => r.planned_start_at ? '<span class="client-cell-date">'+escape(time(r.planned_start_at))+'</span><span class="client-cell-time">to '+escape(time(r.planned_end_at))+'</span>' : '<span class="client-muted">No planned shift</span>';
     const difference = r => r.difference_minutes == null ? '—' : (r.difference_minutes>0?'+':'')+r.difference_minutes+' min';
     const hoursComparison = (row, summary=false) => {
