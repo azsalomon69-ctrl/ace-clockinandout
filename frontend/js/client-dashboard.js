@@ -1,4 +1,5 @@
 (() => {
+    window.ACEPrepareClientShell?.();
     if (window.location?.pathname === '/client-dashboard.html') window.history.replaceState(null, '', '/client-dashboard' + window.location.search + window.location.hash);
     const $ = id => document.getElementById(id);
     const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -524,6 +525,12 @@
     document.addEventListener('visibilitychange',()=>{if(!document.hidden)void checkAccess();});
     window.addEventListener('pagehide',()=>clearTimeout(accessTimer));
     window.addEventListener('pageshow',()=>{if(accessTimer){void checkAccess();watchAccess();}});
+    const initialView=new URLSearchParams(window.location.search||'').get('view');
+    if(initialView==='history')mode=null;
+    if(initialView==='employees')directoryMode=true;
+    document.querySelectorAll('[data-history]').forEach(node=>node.hidden=directoryMode||mode==='ACTIVE');
+    $('clientTableTitle').textContent=$('clientView').value==='employees'?'Employee totals':'Shift list';
+    setDirectoryLayout();updateMetricLabels();updateQuickFilterState();
     (async () => {
         try {
             const { profile } = await window.ACEAuth.request('/v1/me');

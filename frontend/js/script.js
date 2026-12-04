@@ -6258,6 +6258,11 @@ function entryPlanningSummary(entry){
 window.ACEPlanningSummary=entryPlanningSummary;window.ACEPlanningText=entryPlanningText;
 
 // The client dashboard keeps its scoped data loader and shares the verified app shell.
+window.ACEPrepareClientShell=()=>{
+ applyStoredAppearance();
+ try{const cached=JSON.parse(localStorage.getItem('ace_current_user')||'null');if(['CLIENT','USER'].includes(cached?.Role))mountCachedDashboardShell();}catch{}
+ if(AppState.currentUser?.Role==='CLIENT')window.ACEUpdateClientShellAccess?.([]);
+};
 window.ACEMountClientShell=profile=>window.ACEMountPlanningShell(profile);
 window.ACEUpdateClientShellAccess=projects=>{
  if(AppState.currentUser?.Role!=='CLIENT')return;

@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Employee attendance · ACE Clock</title>
   <link rel="icon" href="assets/images/ace-logo.png">
+  <script src="js/client-boot.js"></script>
   <link rel="stylesheet" href="css/app.css">
   <link rel="stylesheet" href="css/client-dashboard.css">
 </head>
@@ -25,7 +26,7 @@
   </header>
   <main class="client-content main-content">
     <div class="client-heading">
-      <div><div class="client-title-row"><h1 id="clientPageTitle">Employee attendance</h1><span class="client-readonly" id="clientAccessBadge">Attendance access</span></div><p>Working hours and activities for employees you have access to.</p></div>
+      <div><div class="client-title-row"><h1 id="clientPageTitle">Today’s attendance</h1><span class="client-readonly" id="clientAccessBadge">Attendance access</span></div><p>Working hours and activities for employees you have access to.</p></div>
       <a id="clientPlanShifts" class="btn btn-outline" href="/shift-planning/" hidden>Plan shifts</a><button class="btn btn-outline" id="clientRefresh" type="button"><img src="assets/icons/refresh-cw.svg" width="15" height="15" alt=""> Refresh</button>
     </div>
     <p id="clientMessage" class="client-status" role="status" aria-live="polite"></p>

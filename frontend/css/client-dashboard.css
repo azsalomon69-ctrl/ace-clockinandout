@@ -335,3 +335,15 @@ body.client-page.has-app-shell>.client-content.main-content{max-width:none;width
  .client-page .client-table-head{padding:14px}
  .client-page #clientAttendanceStats{gap:8px}
 }
+
+/* The current layout exists before authentication resolves: never paint the retired header or tabs. */
+.client-page>.client-header,.client-page .client-tabs,.client-page #clientPlanShifts{display:none!important}
+@media(min-width:1181px){
+ body.client-page:not(.has-app-shell)>.main-content{box-sizing:border-box;width:auto;max-width:none;margin:74px 12px 12px calc(var(--ace-sidebar,248px) + 12px);min-height:calc(100dvh - 86px);padding:28px clamp(18px,3vw,40px) 32px;border:1px solid var(--ace-border);border-radius:18px}
+ html[data-client-rail="collapsed"] body.client-page:not(.has-app-shell)>.main-content{margin-left:88px}
+}
+@media(max-width:1180px){body.client-page:not(.has-app-shell)>.main-content{box-sizing:border-box;width:auto;max-width:none;margin:74px 12px 12px;padding:20px 14px 28px;border:1px solid var(--ace-border);border-radius:18px}}
+.client-page.has-app-shell>.main-content{animation:client-workspace-enter .2s ease-out}
+.client-page #clientWorkspace:not(.client-is-loading) #clientRows>tr:not(.client-skeleton-table-row){animation:client-workspace-enter .18s ease-out}
+@keyframes client-workspace-enter{from{opacity:.65}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.client-page.has-app-shell>.main-content,.client-page #clientRows>tr{animation:none!important}}
