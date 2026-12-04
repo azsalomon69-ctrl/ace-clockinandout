@@ -6232,7 +6232,7 @@ if (document.readyState === 'loading') {
 window.addEventListener('ace:projects-changed',async()=>{try{const projects=await window.ACEAuth.request('/v1/projects');AppState.projects=projects.map(projectRecord);}catch{/* Other views refresh their own data on navigation. */}});
 
 // Planning loads its own scoped data and reuses the same verified workspace navigation.
-window.ACEPreparePlanningShell=()=>{applyStoredAppearance();mountCachedDashboardShell();};
+window.ACEPreparePlanningShell=()=>{applyStoredAppearance();mountCachedDashboardShell();window.ACERestoreClientShellAccess?.();};
 window.ACEMountPlanningShell = profile => {
  if(!profile||profile.status!=='ACTIVE')return false;
  AppState.currentUser=profileRecord(profile);AppState.isAuthenticated=true;AppState.users=[AppState.currentUser];try{localStorage.setItem('ace_current_user',JSON.stringify(AppState.currentUser));}catch{}
@@ -6242,7 +6242,7 @@ window.ACEMountPlanningShell = profile => {
   if(clock&&!clock.dataset.planningClockBound){clock.dataset.planningClockBound='true';clock.addEventListener('click',event=>{if(document.body.dataset.workspacePage!=='planning')return;event.preventDefault();event.stopImmediatePropagation();location.assign('/user-dashboard');},true);}
   window.ACEAuth.request('/v1/admin-remarks').then(rows=>{AppState.adminRemarks=rows.map(adminRemarkRecord);window.ACERenderNotifications?.();}).catch(()=>{});
  }
- document.body.classList.remove('app-shell-pending');return mounted;
+ document.body.classList.remove('app-shell-pending');window.ACERestoreClientShellAccess?.();return mounted;
 };
 
 window.ACEUpdateShiftUnread=count=>{if(AppState.currentUser?.Role!=='USER')return;AppState.currentUser.UnreadShiftUpdates=Math.max(0,Number(count)||0);try{localStorage.setItem('ace_current_user',JSON.stringify(AppState.currentUser));}catch{}window.ACERenderNotifications?.();};
@@ -6261,12 +6261,22 @@ window.ACEPlanningSummary=entryPlanningSummary;window.ACEPlanningText=entryPlann
 window.ACEPrepareClientShell=()=>{
  applyStoredAppearance();
  try{const cached=JSON.parse(localStorage.getItem('ace_current_user')||'null');if(['CLIENT','USER'].includes(cached?.Role))mountCachedDashboardShell();}catch{}
- if(AppState.currentUser?.Role==='CLIENT')window.ACEUpdateClientShellAccess?.([]);
+ window.ACERestoreClientShellAccess?.();
 };
 window.ACEMountClientShell=profile=>window.ACEMountPlanningShell(profile);
+// Remember presentation only. Fresh project checks and server-side permissions remain authoritative.
+function renderClientPlanningNav(canPlan){
+ document.querySelectorAll('.app-sidebar .shell-link[href^="shift-planning/"]').forEach(link=>{const group=link.closest('.shell-nav-group');if(group)group.hidden=!canPlan;});
+ document.querySelectorAll('[data-restart-tutorial]').forEach(button=>button.hidden=true);
+}
+window.ACERestoreClientShellAccess=()=>{
+ if(AppState.currentUser?.Role!=='CLIENT')return;
+ let known=false;try{known=sessionStorage.getItem('ace_client_plan_nav:'+AppState.currentUser.UserId)==='1';}catch{}
+ renderClientPlanningNav(known);
+};
 window.ACEUpdateClientShellAccess=projects=>{
  if(AppState.currentUser?.Role!=='CLIENT')return;
  const canPlan=projects.some(p=>p.access_level==='VIEW_PLAN');
- document.querySelectorAll('.app-sidebar .shell-link[href^="shift-planning/"]').forEach(link=>{const group=link.closest('.shell-nav-group');if(group)group.hidden=!canPlan;});
- document.querySelectorAll('[data-restart-tutorial]').forEach(button=>button.hidden=true);
+ renderClientPlanningNav(canPlan);
+ try{if(AppState.currentUser.UserId)sessionStorage.setItem('ace_client_plan_nav:'+AppState.currentUser.UserId,canPlan?'1':'0');}catch{}
 };
