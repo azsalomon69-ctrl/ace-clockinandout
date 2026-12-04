@@ -5,7 +5,7 @@
  const date=value=>typeof value==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(value)&&Number.isFinite(Date.parse(value))&&new Date(value).toISOString().slice(0,10)===value;
  const normalize=value=>{
   const data=value&&typeof value==='object'&&value.version===1?value:{};
-  const result={version:1,lastPage:choose(data.lastPage,['today','history','employees'],'today'),exportTimeZone:choose(data.exportTimeZone,['Asia/Manila','Asia/Jerusalem'],'Asia/Manila'),pages:{}};
+  const result={version:1,lastPage:choose(data.lastPage,['today','history','employees'],'today'),exportTimeZone:choose(data.exportTimeZone,['Asia/Manila','Asia/Jerusalem'],'Asia/Manila'),displayTimeZone:choose(data.displayTimeZone,['Asia/Manila','Asia/Jerusalem'],'Asia/Manila'),pages:{}};
   for(const page of ['today','history','employees']){
    const saved=data.pages?.[page];if(!saved||typeof saved!=='object')continue;
    const settings={projectIds:Array.isArray(saved.projectIds)?[...new Set(saved.projectIds.filter(uuid))].slice(0,100):[],employeeId:uuid(saved.employeeId)?saved.employeeId:null,

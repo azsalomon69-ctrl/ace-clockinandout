@@ -11,7 +11,20 @@
     const $ = id => document.getElementById(id);
     const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const hours = seconds => Math.floor(Math.max(0, seconds) / 3600) + 'h ' + Math.floor(Math.max(0, seconds) % 3600 / 60) + 'm';
-    const time = value => value ? new Date(value).toLocaleString('en-GB',{timeZone:'Asia/Manila',dateStyle:'medium',timeStyle:'short'}) : 'In progress';
+    let displayTimeZone='Asia/Manila';
+    const zoneLabel=()=>displayTimeZone==='Asia/Jerusalem'?'Israel time':'Philippine time';
+    const freshnessLabel=elapsed=>{const minutes=Math.max(0,Math.floor(elapsed/60000));return 'Refreshed '+(minutes<1?'just now':minutes<60?minutes+' min ago':Math.floor(minutes/60)+'h'+(minutes%60?' '+minutes%60+'m':'')+' ago')+' · Manual refresh';};
+    let lastRefreshed=null,lastAttendanceData=null,employeeProfileData=null;
+    const freshnessClock=()=>globalThis.performance?.now?.()??Date.now();
+    function updateFreshness(){if(!lastRefreshed)return;$('clientMessage').textContent=freshnessLabel(freshnessClock()-lastRefreshed.at);$('clientMessage').title=lastRefreshed.asOf?'Data as of '+time(lastRefreshed.asOf)+' · '+zoneLabel():'Use Refresh to load the latest data.';}
+    function markRefreshed(data){lastRefreshed={at:freshnessClock(),asOf:Number.isFinite(Date.parse(data.as_of))?data.as_of:null};updateFreshness();}
+    function updateDisplayLabels(){
+        document.querySelectorAll('[data-client-timezone-label]').forEach(node=>node.textContent='Times shown in '+zoneLabel());
+        $('clientDateScope').hidden=directoryMode;
+        $('clientDateScope').textContent=directoryMode?'Employee lists use your current project access.':'Date filters and Today use Philippine time (UTC+08:00).';
+        if(employeeProfileArgs)$('clientEmployeeScope').textContent=employeeProfileArgs.from+' to '+employeeProfileArgs.to+' · PH date range · '+zoneLabel();
+    }
+    const time = value => value ? new Date(value).toLocaleString('en-GB',{timeZone:displayTimeZone,dateStyle:'medium',timeStyle:'short'}) : 'In progress';
     const employeeAvatar = row => {
         const initials = escape((row.employee_name || 'Employee').trim().split(/\s+/).map(part => Array.from(part)[0]).slice(0, 2).join(''));
         let url; try { url = new URL(row.employee_picture_url); } catch { return initials; }
@@ -20,7 +33,7 @@
     const displayTime = value => {
         if (!value) return '<span class="client-live"><i aria-hidden="true"></i>In progress</span>';
         const date = new Date(value);
-        return '<span class="client-cell-date">' + escape(date.toLocaleDateString('en-GB', { timeZone: 'Asia/Manila', day: '2-digit', month: 'short', year: 'numeric' })) + '</span><span class="client-cell-time">' + escape(date.toLocaleTimeString('en-GB', { timeZone: 'Asia/Manila', hour: '2-digit', minute: '2-digit' })) + '</span>';
+        return '<span class="client-cell-date">' + escape(date.toLocaleDateString('en-GB', { timeZone: displayTimeZone, day: '2-digit', month: 'short', year: 'numeric' })) + '</span><span class="client-cell-time">' + escape(date.toLocaleTimeString('en-GB', { timeZone: displayTimeZone, hour: '2-digit', minute: '2-digit' })) + '</span>';
     };
     const day = () => new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10);
     const attendanceLabels={ON_TIME:'On time',LATE:'Late',NO_SHOW:'No-show',UNSCHEDULED:'Unscheduled',PLANNED:'Scheduled',WAITING:'Not arrived'};
@@ -69,6 +82,7 @@
             if(saved.employeeId){$('clientEmployee').innerHTML+='<option value="'+escape(saved.employeeId)+'">Selected employee</option>';$('clientEmployee').value=saved.employeeId;}
             if(saved.period==='custom'){$('clientFrom').value=saved.from;$('clientTo').value=saved.to;}else applyDatePreset();
         }
+        displayTimeZone=preferences.displayTimeZone;$('clientDisplayTimeZone').value=displayTimeZone;$('clientDisplayTimeZone')._aceSelectRefresh?.();updateDisplayLabels();
         exportTimeZone=preferences.exportTimeZone;
         document.querySelectorAll('.client-export-timezone select').forEach(select=>{select.value=exportTimeZone;select._aceSelectRefresh?.();});
         updateSortChoices();for(const id of ['clientEmployee','clientView','clientSort','clientAttendanceStatus','clientPeriod'])$(id)._aceSelectRefresh?.();
@@ -94,6 +108,7 @@
     }
     const exportEnabled = enabled => { $('clientPdf').disabled = $('clientCsv').disabled = $('clientExcel').disabled = !enabled; };
     const clear = () => {
+        lastRefreshed=null;lastAttendanceData=null;
         rows = []; total = 0; directoryRows=[];$('clientDirectoryRows').replaceChildren();$('clientDirectoryMessage').textContent='';$('clientPlanShifts').hidden=true;$('clientQuickFilterStatus').hidden=true;
         $('clientRows').replaceChildren();
         ['clientEmployees', 'clientShifts', 'clientActive', 'clientWorked', 'clientNoShows'].forEach(id => $(id).textContent = '—');
@@ -134,6 +149,7 @@
     }
     const employeeName = row => '<button type="button" class="client-employee-link" data-employee="' + escape(row.user_id) + '">' + escape(row.employee_name || 'Employee') + '</button>';
     function renderResults(data) {
+        lastAttendanceData=data;
         rows = data.items; total = data.total; skeletonRowCount = Math.min(10, Math.max(1, rows.length || 3));
         const counts=data.attendance_counts||{};
         $('clientEmployees').textContent = mode==='ACTIVE'?(counts.ON_SHIFT??data.active):data.employees;
@@ -162,7 +178,7 @@
     }
     async function refresh() {
         if (!directoryMode && mode !== 'ACTIVE' && (!$('clientFrom').value || !$('clientTo').value || $('clientTo').value < $('clientFrom').value || (Date.parse($('clientTo').value) - Date.parse($('clientFrom').value)) / 86400000 > 366)) {
-            $('clientMessage').textContent = 'Choose a valid date range of up to 12 months.';
+            lastRefreshed=null;$('clientMessage').textContent = 'Choose a valid date range of up to 12 months.';
             return;
         }
         const current = ++generation;
@@ -192,7 +208,7 @@
             if(employee&&!(data.employee_options||[]).some(option=>option.id===employee))$('clientEmployee').innerHTML+='<option value="'+escape(employee)+'">'+escape(employeeLabel)+'</option>';
             $('clientEmployee').value = employee;
             rememberApplied(requestSelection,requestFilters);renderResults(data);setDirectoryLayout();updateFilterNotice();
-            $('clientMessage').textContent = 'Last updated ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            markRefreshed(data);
         } catch (error) {
             if (current !== generation) return;
             clear();
@@ -237,6 +253,7 @@
     let employeeProfilePerson=null,employeeProfileTotal=0;
     let employeeProfileId = null, employeeProfilePage = 1, employeeProfileArgs = null, employeeProfileGeneration = 0;
     function closeEmployeeProfile() {
+        employeeProfileData=null;
         employeeProfileId = null; employeeProfileArgs = null;employeeProfilePerson=null;employeeProfileTotal=0; employeeProfileGeneration++;
         $('clientEmployeeDialog').close(); $('clientEmployeeRows').replaceChildren(); $('clientEmployeeIdentity').replaceChildren();
         $('clientEmployeeStats').replaceChildren(); $('clientEmployeeContent').hidden = true;
@@ -250,6 +267,10 @@
             const data = await window.ACEAuth.request('/v1/client/attendance/search', { method: 'POST', body: JSON.stringify({ ...employeeProfileArgs, page: employeeProfilePage }) });
             if (generation !== employeeProfileGeneration) return;
             if (!data.items.length && data.total > 0 && employeeProfilePage > 1) { employeeProfilePage = 1; return loadEmployeeProfile(); }
+            employeeProfileData=data;renderEmployeeProfile(data);
+        } catch { if (generation === employeeProfileGeneration) { $('clientEmployeeIdentity').replaceChildren(); $('clientEmployeeRows').replaceChildren(); $('clientEmployeeStats').replaceChildren(); $('clientEmployeeStatus').textContent = 'Attendance unavailable. Your access may have changed. Close this profile and refresh.'; } }
+    }
+    function renderEmployeeProfile(data){
             $('clientEmployeeRows').replaceChildren();
             employeeProfileTotal=data.total;
             $('clientEmployeeStats').hidden=!data.items.length;
@@ -264,21 +285,21 @@
             $('clientEmployeeStatus').textContent = data.total?'':'No attendance recorded for this period.'; $('clientEmployeeContent').hidden = false;
             $('clientEmployeePage').textContent = 'Page ' + employeeProfilePage + ' of ' + Math.max(1, Math.ceil(data.total / 25));
             $('clientEmployeePrevious').disabled = employeeProfilePage <= 1; $('clientEmployeeNext').disabled = employeeProfilePage * 25 >= data.total;
-        } catch { if (generation === employeeProfileGeneration) { $('clientEmployeeIdentity').replaceChildren(); $('clientEmployeeRows').replaceChildren(); $('clientEmployeeStats').replaceChildren(); $('clientEmployeeStatus').textContent = 'Attendance unavailable. Your access may have changed. Close this profile and refresh.'; } }
+        updateDisplayLabels();
     }
     const activityTimeline = (activity, project) => {
         const start = Date.parse(activity.started_at), end = Date.parse(activity.ended_at);
         const active = !activity.ended_at;
         const seconds = active ? (Date.now()-start)/1000 : activity.duration_seconds == null ? (end-start)/1000 : Number(activity.duration_seconds);
-        const stamp = value => Number.isFinite(Date.parse(value)) ? new Intl.DateTimeFormat('en-GB', {timeZone:'Asia/Manila',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true}).format(new Date(value)) : 'Not recorded';
-        return '<section class="client-activity-timeline"><div class="client-activity-heading"><strong>'+escape(activity.description || 'Activity')+'</strong><span class="client-activity-duration" title="Duration · hours:minutes:seconds">'+(Number.isFinite(seconds)?activityClock(seconds):'—')+'</span></div><span class="client-activity-project">'+escape(activity.project_name || project || 'No project')+'</span><div class="client-activity-range"><span><small>Started · PH time</small><time>'+escape(stamp(activity.started_at))+'</time></span><span><small>'+(active?'Status':'Ended · PH time')+'</small>'+(active?'<span class="client-activity-live">In progress</span>':'<time>'+escape(stamp(activity.ended_at))+'</time>')+'</span></div></section>';
+        const stamp = value => Number.isFinite(Date.parse(value)) ? new Intl.DateTimeFormat('en-GB', {timeZone:displayTimeZone,day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true}).format(new Date(value)) : 'Not recorded';
+        return '<section class="client-activity-timeline"><div class="client-activity-heading"><strong>'+escape(activity.description || 'Activity')+'</strong><span class="client-activity-duration" title="Duration · hours:minutes:seconds">'+(Number.isFinite(seconds)?activityClock(seconds):'—')+'</span></div><span class="client-activity-project">'+escape(activity.project_name || project || 'No project')+'</span><div class="client-activity-range"><span><small>Started · '+escape(zoneLabel())+'</small><time>'+escape(stamp(activity.started_at))+'</time></span><span><small>'+(active?'Status':'Ended · '+zoneLabel())+'</small>'+(active?'<span class="client-activity-live">In progress</span>':'<time>'+escape(stamp(activity.ended_at))+'</time>')+'</span></div></section>';
     };
     const activityClock = value => { const seconds = Math.max(0, Math.floor(Number(value) || 0)); return [Math.floor(seconds/3600),Math.floor(seconds%3600/60),seconds%60].map(n => String(n).padStart(2,'0')).join(':'); };
     function openEmployeeProfile(id,person=null){
         employeeProfileId=id;employeeProfilePerson=person;employeeProfileTotal=0;employeeProfilePage=1;
         employeeProfileArgs={...(appliedFilters||filters()),employeeId:id,status:null,attendanceStatus:undefined,view:'shifts',page:1};
         $('clientEmployeeTitle').textContent=person?.employee_name||'Employee attendance';
-        $('clientEmployeeScope').textContent=employeeProfileArgs.from+' to '+employeeProfileArgs.to+' · Philippine time · Only projects you can access';
+        $('clientEmployeeScope').textContent=employeeProfileArgs.from+' to '+employeeProfileArgs.to+' · PH date range · '+zoneLabel();
         ['clientEmployeePdf','clientEmployeeCsv','clientEmployeeExcel'].forEach(id=>$(id).disabled=true);
         $('clientEmployeeDialog').showModal();void loadEmployeeProfile();
     }
@@ -298,7 +319,7 @@
         if (data.export_view === 'employees') {
             const block = section('Employee totals'),total = add('p','',block); add('strong','Total worked: ',total); total.append(document.createTextNode(hours(data.worked_seconds)));
             const table = add('table','',block), head = add('tr','',add('thead','',table)), body = add('tbody','',table);
-            tableLabels(true).forEach(text => add('th',text,head));
+            ['Employee','Projects','Shifts','Working now','Worked','Planned','Late','Absences'].forEach(text => add('th',text,head));
             data.items.forEach(row => { const tr = add('tr','',body); [row.employee_name,(row.project_names || []).join(', '),row.shifts,row.active,hours(row.worked_seconds),hours(row.planned_seconds||0),row.late||0,row.absences||0].forEach(text => add('td',String(text ?? ''),tr)); });
         }
         const block = section('Time entry details'),total = add('p','',block); add('strong','Total worked: ',total); total.append(document.createTextNode(hours(data.worked_seconds)));
@@ -335,7 +356,7 @@
         $('clientResults').hidden=directoryMode;$('clientAttendanceStats').hidden=directoryMode;
         $('clientCountHint').hidden=directoryMode||mode!=='ACTIVE';if(directoryMode)$('clientQuickFilterStatus').hidden=true;
         document.querySelectorAll('#clientFilters>label').forEach(label=>label.hidden=directoryMode||(label.hasAttribute('data-history')&&mode==='ACTIVE'));
-        updateCustomDates();
+        updateCustomDates();updateDisplayLabels();
     }
     function updateCustomDates(){for(const id of ['clientFrom','clientTo'])$(id).closest('label').hidden=directoryMode||mode==='ACTIVE';}
     async function loadDirectory(current){
@@ -349,7 +370,7 @@
         $('clientDirectoryRows').innerHTML=data.items.length?data.items.map(row=>'<tr><td data-label="Employee"><div class="client-person"><span class="client-person-avatar" aria-hidden="true">'+employeeAvatar(row)+'</span><button type="button" class="client-employee-link" data-directory-employee="'+escape(row.user_id)+'">'+escape(row.employee_name||'Employee')+'</button></div></td><td data-label="Projects"><div class="client-directory-projects">'+row.project_names.map(name=>'<span class="client-project-tag">'+escape(name)+'</span>').join('')+'</div></td></tr>').join(''):'<tr><td colspan="2" class="client-directory-empty">'+($('clientDirectorySearch').value.trim()?'No employees match your search. Try another name.':'No current employees are assigned to these projects yet.')+'</td></tr>';
         $('clientDirectoryPage').textContent=data.total?((directoryPage-1)*25+1)+'–'+Math.min(directoryPage*25,data.total)+' of '+data.total+' employees':'0 employees';
         $('clientDirectoryPrevious').disabled=directoryPage<=1;$('clientDirectoryNext').disabled=directoryPage*25>=data.total;
-        $('clientMessage').textContent='Last updated '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+        markRefreshed(data);
     }
     $('clientDirectoryTab').addEventListener('click',()=>{if(fixedPage){navigateClientPage('employees');return;}directoryMode=true;directoryPage=1;for(const id of ['clientNow','clientHistory','clientDirectoryTab']){$(id).classList.toggle('is-active',id==='clientDirectoryTab');$(id).setAttribute('aria-pressed',String(id==='clientDirectoryTab'));}setDirectoryLayout();void refresh();});
     $('clientDirectorySearchForm').addEventListener('submit',e=>{e.preventDefault();directoryPage=1;void refresh();});
@@ -589,10 +610,18 @@
     }
     let accessTimer;
     function watchAccess(){clearTimeout(accessTimer);accessTimer=setTimeout(async()=>{await checkAccess();watchAccess();},5000);}
-    window.addEventListener('focus',()=>void checkAccess());
+    window.addEventListener('focus',()=>{updateFreshness();void checkAccess();});
     document.addEventListener('visibilitychange',()=>{if(!document.hidden)void checkAccess();});
     window.addEventListener('pagehide',()=>clearTimeout(accessTimer));
     window.addEventListener('pageshow',()=>{if(accessTimer){void checkAccess();watchAccess();}});
+    $('clientDisplayTimeZone').addEventListener('change',()=>{
+        displayTimeZone=$('clientDisplayTimeZone').value==='Asia/Jerusalem'?'Asia/Jerusalem':'Asia/Manila';
+        if(preferences){preferences.displayTimeZone=displayTimeZone;persistPreferences();}
+        hideActivities();if(lastAttendanceData&&!directoryMode)renderResults(lastAttendanceData);if(employeeProfileData)renderEmployeeProfile(employeeProfileData);updateDisplayLabels();updateFreshness();updateFilterNotice();
+    });
+    let freshnessTimer=window.setInterval(updateFreshness,30000);
+    window.addEventListener('pagehide',()=>window.clearInterval?.(freshnessTimer));
+    window.addEventListener('pageshow',()=>{window.clearInterval?.(freshnessTimer);freshnessTimer=window.setInterval(updateFreshness,30000);updateFreshness();});
     const initialView=fixedPage||new URLSearchParams(window.location.search||'').get('view');
     if(initialView==='history')mode=null;
     if(initialView==='employees')directoryMode=true;

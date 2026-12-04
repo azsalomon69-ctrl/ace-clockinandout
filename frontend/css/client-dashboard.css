@@ -384,3 +384,13 @@ body[data-client-view="today"] [data-history]{display:none!important}
  .client-filter-actions{order:5;grid-column:1/-1;margin-left:0;width:100%}
  .client-filter-actions>.btn{flex:1;justify-content:center}
 }
+
+/* Display timezone affects timestamps only; the query calendar stays explicitly PH. */
+.client-heading-actions{display:flex;align-items:flex-end;gap:10px;flex:0 0 auto}
+.client-display-zone{display:grid;gap:5px;min-width:125px;font-size:10px;color:var(--ace-text-secondary)}
+.client-page .client-display-zone .ace-select-trigger{min-height:36px;box-shadow:none!important}
+.client-page .client-heading-actions>#clientRefresh{height:36px;min-height:36px}
+.client-page .client-date-scope{margin:11px 0 0;font-size:10px;line-height:1.5;color:var(--ace-text-secondary)}
+@media(max-width:600px){.client-page .client-heading>div:first-child{flex-basis:100%}.client-heading-actions{width:100%;justify-content:space-between;gap:10px}.client-display-zone{min-width:145px}.client-page .client-heading-actions>#clientRefresh{margin-left:auto}.client-page .client-status{margin-top:12px}}
+
+.client-page .client-heading>.client-heading-actions{flex:0 0 auto;margin-left:auto}
