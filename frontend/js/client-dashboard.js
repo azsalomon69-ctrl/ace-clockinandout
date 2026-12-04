@@ -306,7 +306,7 @@
         document.querySelectorAll('#clientFilters>label').forEach(label=>label.hidden=directoryMode||(label.hasAttribute('data-history')&&mode==='ACTIVE'));
         updateCustomDates();
     }
-    function updateCustomDates(){for(const id of ['clientFrom','clientTo'])$(id).closest('label').hidden=directoryMode||mode==='ACTIVE'||$('clientPeriod').value!=='custom';}
+    function updateCustomDates(){for(const id of ['clientFrom','clientTo'])$(id).closest('label').hidden=directoryMode||mode==='ACTIVE';}
     async function loadDirectory(current){
         const requestSelection=selectionKey();
         $('clientDirectoryRows').innerHTML=Array.from({length:4},()=>'<tr aria-hidden="true"><td><span class="client-skeleton-cell client-skeleton-person"></span></td><td><span class="client-skeleton-cell"></span></td></tr>').join('');

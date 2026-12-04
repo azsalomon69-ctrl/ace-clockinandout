@@ -373,3 +373,14 @@ body[data-client-view="today"] [data-history]{display:none!important}
 }
 
 @media(max-width:1180px){body[data-user-role="client"]:not(.shell-mobile-open)>.app-sidebar{visibility:hidden!important;transition:none!important}}
+
+.client-filter-actions{display:flex;align-items:center;gap:8px;margin-left:auto;flex:0 0 auto}
+.client-page .client-filter-actions>.btn{height:36px;min-height:36px}
+@media(max-width:600px){
+ .client-page #clientFilters>.client-project-filter{order:1}
+ .client-page #clientFilters>label:has(:is(#clientEmployee,#clientAttendanceStatus)){order:2}
+ .client-page #clientFilters>label:has(:is(#clientPeriod,#clientSort)){order:3}
+ .client-page #clientFilters>label:has(:is(#clientFrom,#clientTo)){order:4}
+ .client-filter-actions{order:5;grid-column:1/-1;margin-left:0;width:100%}
+ .client-filter-actions>.btn{flex:1;justify-content:center}
+}
