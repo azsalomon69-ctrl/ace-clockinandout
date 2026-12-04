@@ -261,7 +261,7 @@ html[data-theme="dark"] .client-kpi-affordance img{filter:brightness(0) invert(.
 .client-directory-search .sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.client-directory-search .form-input{flex:1;width:100%}.client-directory-search>.btn{width:auto!important;flex:0 0 auto}.client-page #clientEmployeeContent>[hidden]{display:none!important}
 
 body.client-page.has-app-shell>.client-header{display:none}
-body.client-page.has-app-shell>.client-content.main-content{max-width:none;width:auto;min-width:0;padding:24px clamp(16px,3vw,32px) 32px;background:var(--ace-bg)}
+body.client-page.has-app-shell>.client-content.main-content{max-width:none;width:auto;min-width:0;padding:24px clamp(16px,3vw,32px) 32px;background:var(--ace-page-bg)}
 @media(max-width:1180px){body.client-page.has-app-shell>.client-content.main-content{padding:20px 16px 28px}}
 @media print{body.client-page.has-app-shell>:is(.app-sidebar,.shell-topbar,.shell-mobile-toggle,.shell-overlay){display:none!important}}
 
@@ -394,3 +394,7 @@ body[data-client-view="today"] [data-history]{display:none!important}
 @media(max-width:600px){.client-page .client-heading>div:first-child{flex-basis:100%}.client-heading-actions{width:100%;justify-content:space-between;gap:10px}.client-display-zone{min-width:145px}.client-page .client-heading-actions>#clientRefresh{margin-left:auto}.client-page .client-status{margin-top:12px}}
 
 .client-page .client-heading>.client-heading-actions{flex:0 0 auto;margin-left:auto}
+
+/* Use the shared workspace surround and content surfaces from admin and employee pages. */
+body.client-page{background:var(--ace-workspace-surround)}
+body.client-page>.main-content{background:var(--ace-page-bg)}
