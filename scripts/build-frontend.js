@@ -167,6 +167,7 @@ async function buildPages(assetMap) {
       keepClosingSlash: true
     });
     await writeFile(path.join(dist, file), output);
+    if(/^client-(dashboard|history|employees)\.html$/.test(file)){const route=file.replace(/\.html$/,'');await mkdir(path.join(dist,route),{recursive:true});await writeFile(path.join(dist,route,'index.html'),output);}
     if(file==='shift-planning.html'){await mkdir(path.join(dist,'shift-planning'),{recursive:true});await writeFile(path.join(dist,'shift-planning','index.html'),output);}
   }
 }

@@ -347,3 +347,7 @@ body.client-page.has-app-shell>.client-content.main-content{max-width:none;width
 .client-page #clientWorkspace:not(.client-is-loading) #clientRows>tr:not(.client-skeleton-table-row){animation:client-workspace-enter .18s ease-out}
 @keyframes client-workspace-enter{from{opacity:.65}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){.client-page.has-app-shell>.main-content,.client-page #clientRows>tr{animation:none!important}}
+
+/* Each document paints its own content from the first frame. */
+body[data-client-view="employees"] :is(#clientResults,#clientAttendanceStats,#clientCountHint,#clientFilters>label){display:none!important}
+body[data-client-view="today"] [data-history]{display:none!important}

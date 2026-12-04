@@ -1,0 +1,6 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+test('client destinations are distinct HTML documents with root-relative asset resolution',()=>{for(const [name,view]of [['dashboard','today'],['history','history'],['employees','employees']]){const html=readFileSync(new URL('../../frontend/client-'+name+'.html',import.meta.url),'utf8');assert.ok(html.includes('data-client-view="'+view+'"'));assert.ok(html.includes('<base href="/">'));assert.ok(html.includes('js/client-boot.js'));assert.ok(html.includes('js/client-dashboard.js'));}});
+test('old client tab bookmarks redirect to the dedicated page while retaining other parameters',()=>{const source=readFileSync(new URL('../../frontend/js/client-dashboard.js',import.meta.url),'utf8'),routing=source.slice(0,source.indexOf('    const $ ='))+'})();';for(const [view,path]of [['history','/client-history'],['employees','/client-employees']]){let destination;vm.runInNewContext(routing,{URLSearchParams,window:{location:{pathname:'/client-dashboard',search:'?view='+view+'&account=1',hash:'#record',replace:value=>destination=value}},document:{body:{dataset:{}}}});assert.equal(destination,path+'?account=1#record');}});

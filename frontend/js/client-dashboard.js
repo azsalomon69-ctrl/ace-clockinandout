@@ -1,6 +1,13 @@
 (() => {
     window.ACEPrepareClientShell?.();
-    if (window.location?.pathname === '/client-dashboard.html') window.history.replaceState(null, '', '/client-dashboard' + window.location.search + window.location.hash);
+    const pageRoutes={today:'/client-dashboard',history:'/client-history',employees:'/client-employees'};
+    const legacyParams=new URLSearchParams(window.location.search||''),legacyView=legacyParams.get('view');
+    if(/\/client-dashboard(?:\.html)?\/?$/.test(window.location.pathname||'')&&['history','employees'].includes(legacyView)){
+        legacyParams.delete('view');window.location.replace(pageRoutes[legacyView]+(legacyParams.size?'?'+legacyParams:'')+(window.location.hash||''));return;
+    }
+    if(/\/client-(?:dashboard|history|employees)\.html$/.test(window.location.pathname||''))window.history.replaceState(null,'',window.location.pathname.replace(/\.html$/,'')+(window.location.search||'')+(window.location.hash||''));
+    const fixedPage=document.body?.dataset?.clientView;
+    const navigateClientPage=view=>{window.location.assign(pageRoutes[view]);};
     const $ = id => document.getElementById(id);
     const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const hours = seconds => Math.floor(Math.max(0, seconds) / 3600) + 'h ' + Math.floor(Math.max(0, seconds) % 3600 / 60) + 'm';
@@ -258,19 +265,18 @@
     }
     window.addEventListener('afterprint', () => { document.body.classList.remove('printing-report'); $('printableReport').hidden = true; $('printableReport').replaceChildren(); });
     function syncClientNavigation(){
-        const view=directoryMode?'employees':mode==='ACTIVE'?'today':'history';
-        document.querySelectorAll('.app-sidebar .shell-link[href^="client-dashboard"]').forEach(link=>{
-            const active=(new URL(link.href,location.href).searchParams.get('view')||'today')===view;
+        const target=pageRoutes[directoryMode?'employees':mode==='ACTIVE'?'today':'history'];
+        document.querySelectorAll('.app-sidebar .shell-link').forEach(link=>{
+            const active=new URL(link.href,location.href).pathname.replace(/\/$/,'')===target;
             link.classList.toggle('active',active);if(active)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');
         });
     }
     document.addEventListener('click',e=>{
         const link=e.target.closest?.('.app-sidebar a[href],.shell-topbar a[href]');if(!link||e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
-        const destination=new URL(link.href,location.href);if(!/\/client-dashboard(?:\.html)?$/.test(destination.pathname))return;
-        e.preventDefault();e.stopImmediatePropagation();window.ACECloseMobileNavigation?.({restoreFocus:false});
-        if(destination.searchParams.get('account')==='1'){$('clientAccountDetails').click();return;}
-        const view=destination.searchParams.get('view');$(view==='employees'?'clientDirectoryTab':view==='history'?'clientHistory':'clientNow').click();
-        history.replaceState(null,'',destination.pathname+destination.search);syncClientNavigation();
+        const destination=new URL(link.href,location.href);
+        if(destination.pathname==='/client-dashboard'&&destination.searchParams.get('account')==='1'){
+            e.preventDefault();e.stopImmediatePropagation();window.ACECloseMobileNavigation?.({restoreFocus:false});$('clientAccountDetails').click();
+        }
     },true);
     function setDirectoryLayout(){
         syncClientNavigation();
@@ -294,7 +300,7 @@
         $('clientDirectoryPrevious').disabled=directoryPage<=1;$('clientDirectoryNext').disabled=directoryPage*25>=data.total;
         $('clientMessage').textContent='Last updated '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
     }
-    $('clientDirectoryTab').addEventListener('click',()=>{directoryMode=true;directoryPage=1;for(const id of ['clientNow','clientHistory','clientDirectoryTab']){$(id).classList.toggle('is-active',id==='clientDirectoryTab');$(id).setAttribute('aria-pressed',String(id==='clientDirectoryTab'));}setDirectoryLayout();void refresh();});
+    $('clientDirectoryTab').addEventListener('click',()=>{if(fixedPage){navigateClientPage('employees');return;}directoryMode=true;directoryPage=1;for(const id of ['clientNow','clientHistory','clientDirectoryTab']){$(id).classList.toggle('is-active',id==='clientDirectoryTab');$(id).setAttribute('aria-pressed',String(id==='clientDirectoryTab'));}setDirectoryLayout();void refresh();});
     $('clientDirectorySearchForm').addEventListener('submit',e=>{e.preventDefault();directoryPage=1;void refresh();});
     $('clientDirectorySearch').addEventListener('search',()=>{directoryPage=1;void refresh();});
     $('clientDirectoryPrevious').addEventListener('click',()=>{if(directoryPage>1){directoryPage--;void refresh();}});
@@ -363,6 +369,7 @@
     $('clientRefresh').addEventListener('click', () => void refresh());
     $('clientStateAction').addEventListener('click', () => void refresh());
     for (const [id, value] of [['clientNow', 'ACTIVE'], ['clientHistory', null]]) $(id).addEventListener('click', () => {
+        if(fixedPage){navigateClientPage(value==='ACTIVE'?'today':'history');return;}
         directoryMode=false;setDirectoryLayout();mode = value; page = 1; if(mode!=='ACTIVE'&&['ON_SHIFT','NOT_ARRIVED','FINISHED_TODAY'].includes($('clientAttendanceStatus').value)){$('clientAttendanceStatus').value='';$('clientAttendanceStatus')._aceSelectRefresh?.();}updateMetricLabels();updateQuickFilterState();
         for (const tab of ['clientNow', 'clientHistory','clientDirectoryTab']) { $(tab).classList.toggle('is-active', tab === id); $(tab).setAttribute('aria-pressed', String(tab === id)); }
         document.querySelectorAll('[data-history]').forEach(el => el.hidden = mode === 'ACTIVE');
@@ -525,7 +532,7 @@
     document.addEventListener('visibilitychange',()=>{if(!document.hidden)void checkAccess();});
     window.addEventListener('pagehide',()=>clearTimeout(accessTimer));
     window.addEventListener('pageshow',()=>{if(accessTimer){void checkAccess();watchAccess();}});
-    const initialView=new URLSearchParams(window.location.search||'').get('view');
+    const initialView=fixedPage||new URLSearchParams(window.location.search||'').get('view');
     if(initialView==='history')mode=null;
     if(initialView==='employees')directoryMode=true;
     document.querySelectorAll('[data-history]').forEach(node=>node.hidden=directoryMode||mode==='ACTIVE');
@@ -540,7 +547,7 @@
             window.ACEMountClientShell?.(profile);
             accountRole=profile.role==='USER'?'Campaign manager':'Client';
             updateAccountIdentity(profile);if(window.location.search&&new URLSearchParams(window.location.search).get('account')==='1')$('clientAccountDialog').showModal();
-            const requested=new URLSearchParams(window.location.search).get('view');
+            const requested=fixedPage||new URLSearchParams(window.location.search).get('view');
             if(requested==='employees'){directoryMode=true;setDirectoryLayout();}
             if(requested==='history'){mode=null;updateMetricLabels();document.querySelectorAll('[data-history]').forEach(el=>el.hidden=false);$('clientTableTitle').textContent='Attendance history';}
             const activeTab=directoryMode?'clientDirectoryTab':mode==='ACTIVE'?'clientNow':'clientHistory';
