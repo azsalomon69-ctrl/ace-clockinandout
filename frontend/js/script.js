@@ -1398,7 +1398,7 @@ function installPageFadeNavigation() {
         const destination = new URL(href, document.baseURI || window.location.href);
         const requiresHistory = /\/(?:time-entries|remarks)(?:\.html)?\/?$/i.test(destination.pathname);
         const employeeClockPage = /\/user-dashboard(?:\.html)?\/?$/i.test(destination.pathname);
-        if (navigating || employeeClockPage || (requiresHistory && AppState.employeeHistoryStatus !== 'ready') ||
+        if (AppState.currentUser?.Role === 'CLIENT' || document.body.dataset.workspacePage === 'client' || navigating || employeeClockPage || (requiresHistory && AppState.employeeHistoryStatus !== 'ready') ||
             destination.origin !== window.location.origin || !document.body.classList.contains('has-app-shell')) {
             window.location.assign(destination.href);
             return;
@@ -1457,6 +1457,7 @@ function installPageFadeNavigation() {
         const link = event.target.closest('a[href]');
         if (!link || navigating || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         if (link.target || link.hasAttribute('download')) return;
+        if(AppState.currentUser?.Role==='CLIENT'||document.body.dataset.workspacePage==='client')return;
 
         const destination = new URL(link.href, window.location.href);
         const current = new URL(window.location.href);
@@ -1481,14 +1482,15 @@ function initializeAppShell() {
     // Render rewrites clean URLs to the deployed .html files. Normalize both
     // forms before selecting the application shell.
     const isPlanning=document.body.dataset.workspacePage==='planning';
-    const isClient=isPlanning&&AppState.currentUser?.Role==='CLIENT';
+    const isClientDashboard=document.body.dataset.workspacePage==='client';
+    const isClient=(isPlanning||isClientDashboard)&&AppState.currentUser?.Role==='CLIENT';
     const file = isPlanning?'shift-planning.html':routeName && !routeName.includes('.') ? `${routeName}.html` : routeName;
     const adminFiles = ['client-access.html', 'admin-dashboard.html', 'admin-management.html', 'employee-profile.html', 'time-entry-details.html', 'users.html', 'deleted-users.html', 'invitations.html', 'departments.html', 'projects.html', 'schedule-flex.html', 'admin-time-entries.html', 'deleted-time-entries.html', 'reports.html', 'individual-reports.html', 'audit-logs.html', 'chatbot-inquiry.html', 'queued-clock-reviews.html'];
     const employeeFiles = ['user-dashboard.html', 'time-entries.html', 'remarks.html', 'holidays.html', 'settings.html'];
     if (AppState.currentUser?.Role === 'CLIENT' && !isClient) { window.location.replace('/client-dashboard'); return false; }
     const isSharedSettings = file === 'settings.html';
     const isAdmin = (isPlanning&&AppState.currentUser?.Role==='ADMIN') || adminFiles.includes(file) || ((isSharedSettings || file === 'holidays.html') && AppState.currentUser?.Role === 'ADMIN');
-    const isEmployee = (employeeFiles.includes(file)||isPlanning&&AppState.currentUser?.Role==='USER') && !isAdmin;
+    const isEmployee = (employeeFiles.includes(file)||(isPlanning||isClientDashboard)&&AppState.currentUser?.Role==='USER') && !isAdmin;
     if (!isAdmin && !isEmployee && !isClient) return true;
     if (AppState.currentUser && isAdmin && AppState.currentUser.Role !== 'ADMIN') {
         window.location.replace('/user-dashboard');
@@ -1513,13 +1515,13 @@ function initializeAppShell() {
         ['Work', [...(AppState.currentUser?.HasManagerAccess ? [['client-dashboard', 'users', 'Team attendance'], ['shift-planning/', 'calendar', 'Schedules']] : []), ['time-entries.html', 'clock', 'My time entries'], ['shift-planning/?mine=1', 'calendar', 'My shifts'], ['remarks.html', 'remarks', 'Remarks'], ['holidays.html', 'calendar', 'Holidays']]],
         ['Account', [['settings.html', 'settings', 'Settings']]]
     ];
-    const clientGroups=[['Workspace',[['client-dashboard','dashboard','Employee attendance']]],['Work',[['shift-planning/','calendar','Plan shifts']]]];
+    const clientGroups=[['Workspace',[['client-dashboard','dashboard','Today’s attendance'],['client-dashboard?view=history','clock','History'],['client-dashboard?view=employees','users','Employees']]],['Work',[['shift-planning/','calendar','Plan shifts']]]];
     const groups = isClient?clientGroups:isAdmin ? adminGroups : employeeGroups;
     const user = AppState.currentUser || { FullName: isAdmin ? 'ACE Administrator' : 'ACE Employee', Role: isAdmin ? 'ADMIN' : 'USER' };
     const initials = String(user.FullName || '').split(/\s+/).map(part => part[0]).slice(0, 2).join('').toUpperCase();
     const unreadRemarks = !isAdmin ? AppState.adminRemarks.filter(remark => !remark.SeenAt).length : 0;
     const minePlanning=isPlanning&&AppState.currentUser?.Role==='USER'&&(!AppState.currentUser.HasManagerAccess||new URLSearchParams(location.search).has('mine'));
-    const isActiveRoute=href=>file==='schedule-flex.html'&&AppState.currentUser?.Role==='ADMIN'&&href.startsWith('shift-planning/')?true:isPlanning&&href.startsWith('shift-planning/')?(minePlanning?href.includes('mine=1'):!href.includes('mine=1')):file===href;
+    const isActiveRoute=href=>isClientDashboard&&href.startsWith('client-dashboard')?(new URL(href,location.href).searchParams.get('view')||'today')===(new URLSearchParams(location.search).get('view')||'today'):file==='schedule-flex.html'&&AppState.currentUser?.Role==='ADMIN'&&href.startsWith('shift-planning/')?true:isPlanning&&href.startsWith('shift-planning/')?(minePlanning?href.includes('mine=1'):!href.includes('mine=1')):file===href;
     const links = groups.map(([groupLabel, items]) => { const collapsible = isAdmin && (groupLabel === 'People' || groupLabel === 'Work'); const groupKey = `ace_sidebar_group_${groupLabel.toLowerCase().replace(/\s+/g, '-')}`; const groupId = `shell-nav-group-${groupLabel.toLowerCase().replace(/\s+/g, '-')}`; const hasActive = items.some(([href]) => isActiveRoute(href)); const open = hasActive || localStorage.getItem(groupKey) === '1' || groupLabel === 'Workspace'; const header = collapsible ? `<button class="shell-nav-label shell-nav-group-toggle" type="button" aria-expanded="${open}" aria-controls="${groupId}" aria-label="${open ? 'Collapse' : 'Expand'} ${groupLabel}"><span>${groupLabel}</span><b aria-hidden="true">${suppliedIconMarkup('chevron-right', 'shell-nav-group-chevron')}</b></button>` : `<p class="shell-nav-label">${groupLabel}</p>`; const railButton = collapsible ? `<button class="shell-folded-group" type="button" title="${groupLabel}" aria-label="${groupLabel} pages" aria-expanded="false" aria-controls="shellGroupFlyout">${suppliedIconMarkup(groupLabel === 'People' ? 'hierarchy' : 'briefcase', 'shell-icon')}${suppliedIconMarkup('chevron-right', 'shell-folded-chevron')}</button>` : ''; return `<section class="shell-nav-group${collapsible ? ' shell-nav-group--collapsible' : ''}${hasActive ? ' has-active-route' : ''}${collapsible && open ? ' is-open' : ''}" aria-label="${groupLabel}" data-group-label="${groupLabel}"${collapsible ? ` data-group-key="${groupKey}"` : ''}>${header}${railButton}<div class="shell-nav-group-items" id="${groupId}"${collapsible && !open ? ' hidden' : ''}>${items.map(([href, iconName, label]) => {
         const active = isActiveRoute(href) || (file === 'admin-management.html' && new URLSearchParams(location.search).get('view') === href.replace('.html', '').replace('admin-time-entries', 'entries').replace('audit-logs', 'audit'));
         const remarkBadge = href === 'remarks.html' && unreadRemarks ? `<b class="shell-notification-badge" aria-label="${unreadRemarks} new administrator remark${unreadRemarks === 1 ? '' : 's'}">${unreadRemarks > 9 ? '9+' : unreadRemarks}</b>` : '';
@@ -1809,7 +1811,7 @@ function initializeAppShell() {
     if(isClient){topbar.querySelector('.shell-topbar-search-wrap').hidden=true;document.querySelectorAll('[data-restart-tutorial]').forEach(button=>button.remove());}
     const searchInput = topbar.querySelector('#shellGlobalSearch');
     const searchResults = topbar.querySelector('.shell-global-results');
-    const workspaceSearchItems = isClient ? [['Employee attendance','Workspace','/client-dashboard','attendance hours'],['Schedules','Work','/shift-planning/','planning schedule']] : isAdmin ? [
+    const workspaceSearchItems = isClient ? [['Today’s attendance','Workspace','/client-dashboard','attendance hours'],['History','Workspace','/client-dashboard?view=history','past attendance'],['Employees','Workspace','/client-dashboard?view=employees','people team'],['Schedules','Work','/shift-planning/','planning schedule']] : isAdmin ? [
         ['Dashboard', 'Workspace', 'admin-dashboard.html', 'dashboard home overview'],
         ['Invite user', 'People · Users tab', 'users.html', 'invite employee administrator email access'],
         ['Users', 'People · Manage accounts', 'users.html', 'people employees staff manage accounts'],
@@ -1829,7 +1831,7 @@ function initializeAppShell() {
         ['Holidays', 'Work · Philippine holiday calendar', 'holidays.html', 'holiday philippines calendar'],
         ['Profile & settings', 'Account · Profile, security, appearance', 'settings.html', 'settings profile password security appearance']
     ];
-    const quickActionItems = isAdmin ? [
+    const quickActionItems = isClient ? [] : isAdmin ? [
         { label: 'Invite user', detail: 'Quick action · Open the invitation form', href: 'users.html', quickAction: 'invite-user', keywords: 'invite employee administrator access add person' },
         { label: 'Add project', detail: 'Quick action · Open the project form', href: 'projects.html', quickAction: 'add-project', keywords: 'add create project work' }
     ] : [
@@ -6134,7 +6136,7 @@ function hideSpinner() {
 // Start exactly once whether the script is parsed before or after DOM readiness.
 // This prevents a cached navigation transition from skipping application-shell setup.
 const startApp = () => {
-    if(document.body.dataset.workspacePage==='planning')return;
+    if(['planning','client'].includes(document.body.dataset.workspacePage))return;
     initApp().catch(error => {
         console.error('Application startup failed.', error);
         if (document.querySelector('.shell-startup-warmup:not(.is-startup-complete)')) { showStartupConnectionError(); return; }
@@ -6254,3 +6256,12 @@ function entryPlanningSummary(entry){
  return '<section class="entry-plan-comparison" aria-label="Planned shift comparison"><header class="entry-plan-heading"><span>Scheduled shift</span><span class="badge '+(late?'badge-warning':'badge-success')+'">'+(late?Math.max(0,Number(plan.arrival_difference_minutes)||0)+' min late':'On time')+'</span></header><div class="entry-plan-metrics"><div class="entry-plan-time"><img src="assets/icons/calendar-days.svg" width="16" height="16" alt=""><div><strong>'+escapeHtml(formatAppTime(plan.planned_start_at))+'–'+escapeHtml(formatAppTime(plan.planned_end_at))+'</strong><small>'+escapeHtml(dateLabel)+'</small></div></div><div class="entry-plan-difference"><span>Worked vs planned</span><strong>'+escapeHtml(differenceLabel)+'</strong></div></div></section>';
 }
 window.ACEPlanningSummary=entryPlanningSummary;window.ACEPlanningText=entryPlanningText;
+
+// The client dashboard keeps its scoped data loader and shares the verified app shell.
+window.ACEMountClientShell=profile=>window.ACEMountPlanningShell(profile);
+window.ACEUpdateClientShellAccess=projects=>{
+ if(AppState.currentUser?.Role!=='CLIENT')return;
+ const canPlan=projects.some(p=>p.access_level==='VIEW_PLAN');
+ document.querySelectorAll('.app-sidebar .shell-link[href^="shift-planning/"]').forEach(link=>{const group=link.closest('.shell-nav-group');if(group)group.hidden=!canPlan;});
+ document.querySelectorAll('[data-restart-tutorial]').forEach(button=>button.hidden=true);
+};

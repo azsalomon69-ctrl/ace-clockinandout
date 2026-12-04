@@ -230,7 +230,23 @@
         window.setTimeout(() => window.print(),50);
     }
     window.addEventListener('afterprint', () => { document.body.classList.remove('printing-report'); $('printableReport').hidden = true; $('printableReport').replaceChildren(); });
+    function syncClientNavigation(){
+        const view=directoryMode?'employees':mode==='ACTIVE'?'today':'history';
+        document.querySelectorAll('.app-sidebar .shell-link[href^="client-dashboard"]').forEach(link=>{
+            const active=(new URL(link.href,location.href).searchParams.get('view')||'today')===view;
+            link.classList.toggle('active',active);if(active)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');
+        });
+    }
+    document.addEventListener('click',e=>{
+        const link=e.target.closest?.('.app-sidebar a[href],.shell-topbar a[href]');if(!link||e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+        const destination=new URL(link.href,location.href);if(!/\/client-dashboard(?:\.html)?$/.test(destination.pathname))return;
+        e.preventDefault();e.stopImmediatePropagation();window.ACECloseMobileNavigation?.({restoreFocus:false});
+        if(destination.searchParams.get('account')==='1'){$('clientAccountDetails').click();return;}
+        const view=destination.searchParams.get('view');$(view==='employees'?'clientDirectoryTab':view==='history'?'clientHistory':'clientNow').click();
+        history.replaceState(null,'',destination.pathname+destination.search);syncClientNavigation();
+    },true);
     function setDirectoryLayout(){
+        syncClientNavigation();
         $('clientDirectoryPanel').hidden=!directoryMode;
         $('clientResults').hidden=directoryMode;$('clientAttendanceStats').hidden=directoryMode;
         $('clientCountHint').hidden=directoryMode||mode!=='ACTIVE';if(directoryMode)$('clientQuickFilterStatus').hidden=true;
@@ -256,6 +272,7 @@
     $('clientDirectoryRows').addEventListener('error',e=>{const image=e.target;if(!image.matches?.('.client-person-avatar img'))return;const name=image.closest('.client-person').querySelector('[data-directory-employee]').textContent;image.parentNode.textContent=name.trim().split(/\s+/).map(word=>Array.from(word)[0]).slice(0,2).join('');},true);
     $('clientDirectoryRows').addEventListener('click',e=>{const trigger=e.target.closest('[data-directory-employee]');if(trigger)openEmployeeProfile(trigger.dataset.directoryEmployee,directoryRows.find(row=>row.user_id===trigger.dataset.directoryEmployee));});
     function updateAccessLabels(projects) {
+        window.ACEUpdateClientShellAccess?.(projects);
         const planning=projects.filter(p=>p.access_level==='VIEW_PLAN').length;
         const label=!projects.length?'No project access':planning?'View & plan':'View only';
         $('clientAccessBadge').textContent=label;
@@ -388,11 +405,11 @@
         }
     });
     accountMenu.addEventListener('keydown', event => {
-        if (event.key === 'Escape') { event.preventDefault(); closeAccountMenu(); accountButton.focus(); }
+        if (event.key === 'Escape') { event.preventDefault(); closeAccountMenu(); (document.querySelector('.shell-topbar-user-button')||accountButton).focus(); }
     });
     window.addEventListener('resize', closeAccountMenu);
     window.addEventListener('scroll', closeAccountMenu, { passive: true });
-    $('clientAccountDetails').addEventListener('click', () => { closeAccountMenu(); $('clientAccountDialog').showModal(); });
+    $('clientAccountDetails').addEventListener('click', () => { appearance=readAppearance();applyAppearance();closeAccountMenu(); $('clientAccountDialog').showModal(); });
     $('clientCloseAccount').addEventListener('click', () => { $('clientAccountDialog').close(); accountButton.focus(); });
     $('clientAccountHelp').addEventListener('click', () => { closeAccountMenu(); $('clientHelpDialog').showModal(); });
     $('clientCloseHelp').addEventListener('click', () => { $('clientHelpDialog').close(); accountButton.focus(); });
@@ -483,9 +500,15 @@
             if (!['CLIENT','USER'].includes(profile.role)) { window.location.replace(profile.role === 'ADMIN' ? '/admin-dashboard' : '/user-dashboard'); return; }
             if (profile.status !== 'ACTIVE') { showState('error', 'Your account is not active. Contact your administrator.'); return; }
             if(profile.role==='USER'){document.querySelector('.client-brand small').textContent='Manager account';document.querySelector('.client-account-label small').textContent='Manager';document.querySelector('.client-menu-identity small').textContent='Campaign manager';const back=document.createElement('a');back.href='/user-dashboard';back.className='client-manager-back';back.textContent='My dashboard';$('clientAccountMenu').appendChild(back);}
+            window.ACEMountClientShell?.(profile);
             accountRole=profile.role==='USER'?'Campaign manager':'Client';
             updateAccountIdentity(profile);if(window.location.search&&new URLSearchParams(window.location.search).get('account')==='1')$('clientAccountDialog').showModal();
-            await refresh();watchAccess();
+            const requested=new URLSearchParams(window.location.search).get('view');
+            if(requested==='employees'){directoryMode=true;setDirectoryLayout();}
+            if(requested==='history'){mode=null;updateMetricLabels();document.querySelectorAll('[data-history]').forEach(el=>el.hidden=false);$('clientTableTitle').textContent='Attendance history';}
+            const activeTab=directoryMode?'clientDirectoryTab':mode==='ACTIVE'?'clientNow':'clientHistory';
+            for(const id of ['clientNow','clientHistory','clientDirectoryTab']){$(id).classList.toggle('is-active',id===activeTab);$(id).setAttribute('aria-pressed',String(id===activeTab));}
+            syncClientNavigation();await refresh();watchAccess();
         } catch (e) { showState('error', 'Sign in again to view employee attendance.'); }
     })();
 })();
