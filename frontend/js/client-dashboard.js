@@ -66,6 +66,7 @@
         $('clientResults').setAttribute('aria-busy', String(loading));
         $('clientResultLoading').hidden = true;
         if (loading) {
+            document.querySelectorAll('.client-export-menu:popover-open').forEach(menu=>menu.hidePopover());
             window.ACEClientDates?.close();
             const labels = tableLabels($('clientView').value === 'employees');
             $('clientTableHead').innerHTML = '<tr>' + labels.map(label => '<th>' + label + '</th>').join('') + '</tr>';
@@ -86,6 +87,7 @@
         $('clientNoShows').textContent=counts.NO_SHOW??data.absences??0;
         updateQuickFilterState();
         const summary = $('clientView').value === 'employees';
+        $('clientTableTitle').textContent=summary?'Employee totals':'Shift list';
         $('clientTableHead').innerHTML = '<tr>' + tableLabels(summary).map(label => '<th>' + label + '</th>').join('') + '</tr>';
         $('clientRows').innerHTML = summary ? rows.map(r => '<tr><td data-label="Employee"><div class="client-person"><span class="client-person-avatar" aria-hidden="true">' + employeeAvatar(r) + '</span>' + employeeName(r) + '</div></td><td data-label="Projects"><span class="client-project-tag">' + escape((r.project_names || []).join(', ')) + '</span></td><td data-label="Shifts">' + Number(r.shifts) + '</td><td data-label="Working now">' + Number(r.active) + '</td><td data-label="Hours comparison">'+hoursComparison(r,true)+'</td><td data-label="Late">'+Number(r.late||0)+'</td><td data-label="Absences">'+Number(r.absences||0)+'</td></tr>').join('') : rows.map((r, i) => '<tr><td data-label="Employee"><div class="client-person"><span class="client-person-avatar" aria-hidden="true">' + employeeAvatar(r) + '</span>' + employeeName(r) + '</div></td><td data-label="Project"><span class="client-project-tag">' + escape(r.project_name) + '</span></td><td data-label="Planned">'+plannedTime(r)+'</td><td data-label="Clock in">' + actualTime(r) + '</td><td data-label="Clock out">' + actualTime(r,true) + '</td><td data-label="Hours comparison">'+hoursComparison(r)+'</td><td data-label="Status">'+attendanceBadge(r)+'</td><td data-label="Activities">' + (r.activities.length ? '<button class="entry-activity-trigger" type="button" data-activities="' + i + '">' + r.activities.length + ' activit' + (r.activities.length === 1 ? 'y' : 'ies') + '</button>' : '—') + '</td></tr>').join('');
         $('clientTableScroll').hidden = !rows.length;
@@ -145,7 +147,15 @@
     let exportTimeZone='Asia/Manila';
     document.querySelectorAll('.client-export-actions').forEach(container=>{
         const label=document.createElement('label');label.className='client-export-timezone';label.innerHTML='<span>Export time zone</span><select class="form-select" aria-label="Export time zone"><option value="Asia/Manila">PH time</option><option value="Asia/Jerusalem">Israel time</option></select>';
-        container.prepend(label);label.querySelector('select').addEventListener('change',e=>{exportTimeZone=e.target.value;document.querySelectorAll('.client-export-timezone select').forEach(select=>{select.value=exportTimeZone;select._aceSelectRefresh?.();});});
+        container.prepend(label);
+        const menu=document.createElement('div');menu.className='client-export-menu';menu.popover='auto';menu.setAttribute('aria-label','Export attendance');menu.setAttribute('role','group');
+        const title=document.createElement('strong');title.className='client-export-menu-title';title.textContent='Export report';menu.append(title);
+        [...container.children].forEach(child=>{if(child.matches('.btn')){const icon=document.createElement('img');icon.src='assets/icons/'+(child.id.endsWith('Pdf')?'printer':'file-text')+'.svg';icon.width=15;icon.height=15;icon.alt='';child.prepend(icon);}menu.append(child);});
+        const toggle=document.createElement('button');toggle.type='button';toggle.className='btn btn-outline client-export-toggle';toggle.innerHTML='<img src="assets/icons/download.svg" width="15" height="15" alt="">Export<img src="assets/icons/chevron-down.svg" width="13" height="13" alt="">';toggle.setAttribute('aria-expanded','false');
+        toggle.popoverTargetElement=menu;
+        menu.addEventListener('beforetoggle',event=>{if(event.newState!=='open')return;requestAnimationFrame(()=>{const anchor=toggle.getBoundingClientRect(),width=Math.min(270,innerWidth-24);menu.style.width=width+'px';menu.style.left=Math.max(12,Math.min(anchor.right-width,innerWidth-width-12))+'px';menu.style.top=Math.max(12,Math.min(anchor.bottom+8,innerHeight-menu.offsetHeight-12))+'px';});});
+        menu.addEventListener('toggle',()=>toggle.setAttribute('aria-expanded',String(menu.matches(':popover-open'))));container.append(toggle,menu);
+        label.querySelector('select').addEventListener('change',e=>{exportTimeZone=e.target.value;document.querySelectorAll('.client-export-timezone select').forEach(select=>{select.value=exportTimeZone;select._aceSelectRefresh?.();});});
     });
     async function download(format, override) {
         const revision = accessRevision;
@@ -263,11 +273,14 @@
     },true);
     function setDirectoryLayout(){
         syncClientNavigation();
+        $('clientPageTitle').textContent=directoryMode?'Employees':mode==='ACTIVE'?'Today’s attendance':'Attendance history';
         $('clientDirectoryPanel').hidden=!directoryMode;
         $('clientResults').hidden=directoryMode;$('clientAttendanceStats').hidden=directoryMode;
         $('clientCountHint').hidden=directoryMode||mode!=='ACTIVE';if(directoryMode)$('clientQuickFilterStatus').hidden=true;
         document.querySelectorAll('#clientFilters>label').forEach(label=>label.hidden=directoryMode||(label.hasAttribute('data-history')&&mode==='ACTIVE'));
+        updateCustomDates();
     }
+    function updateCustomDates(){for(const id of ['clientFrom','clientTo'])$(id).closest('label').hidden=directoryMode||mode==='ACTIVE'||$('clientPeriod').value!=='custom';}
     async function loadDirectory(current){
         $('clientDirectoryRows').innerHTML=Array.from({length:4},()=>'<tr aria-hidden="true"><td><span class="client-skeleton-cell client-skeleton-person"></span></td><td><span class="client-skeleton-cell"></span></td></tr>').join('');
         const data=await window.ACEAuth.request('/v1/client/employees/search',{method:'POST',body:JSON.stringify({projectIds:selectedProjects.length?selectedProjects:undefined,search:$('clientDirectorySearch').value.trim(),page:directoryPage})});
@@ -317,6 +330,7 @@
     $('clientAllProjects').addEventListener('click', () => { selectedProjects = []; $('clientEmployee').value = ''; renderProjectChoices(); });
     $('clientView').addEventListener('change', () => { page = 1; void refresh(); });
     $('clientPeriod').addEventListener('change', () => {
+        updateCustomDates();
         const now = new Date(day() + 'T00:00:00Z'), from = new Date(now), to = new Date(now);
         const preset = $('clientPeriod').value;
         if (preset === 'custom') return;

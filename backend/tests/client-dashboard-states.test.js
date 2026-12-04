@@ -7,7 +7,7 @@ const source=readFileSync(new URL('../../frontend/js/client-dashboard.js',import
 const html=readFileSync(new URL('../../frontend/client-dashboard.html',import.meta.url),'utf8');
 const settle=async()=>{for(let n=0;n<8;n++)await setImmediate();};
 function harness({projects=[],data={items:[],total:0,employees:0,active:0,worked_seconds:0},directory={items:[],total:0,page:1,pageSize:25},failure,wait,preferences,legacyTheme,systemDark=false}={}){
- const elements=new Map([...html.matchAll(/id="([^"]+)"/g)].map(m=>[m[1],{hidden:false,disabled:false,value:'',textContent:'',innerHTML:'',handlers:{},setAttribute(){},replaceChildren(){this.innerHTML='';},close(){this.open=false;},showModal(){this.open=true;},hidePopover(){this.open=false;},showPopover(){this.open=true;},matches(){return false;},focus(){this.focused=true;},classList:{toggle(){}},addEventListener(type,fn){this.handlers[type]=fn;},click(){return this.handlers.click?.();}}]));
+ const elements=new Map([...html.matchAll(/id="([^"]+)"/g)].map(m=>[m[1],{hidden:false,disabled:false,value:'',textContent:'',innerHTML:'',handlers:{},setAttribute(){},replaceChildren(){this.innerHTML='';},close(){this.open=false;},showModal(){this.open=true;},hidePopover(){this.open=false;},showPopover(){this.open=true;},matches(){return false;},closest(){return this.label??={hidden:false};},focus(){this.focused=true;},classList:{toggle(){}},addEventListener(type,fn){this.handlers[type]=fn;},click(){return this.handlers.click?.();}}]));
  elements.get('clientWorkspace').hidden=true;
  const quick=[['clientOnShiftMetric','ON_SHIFT'],['clientExpectedMetric','NOT_ARRIVED'],['clientLateMetric','LATE'],['clientNoShowMetric','NO_SHOW'],['clientFinishedMetric','FINISHED_TODAY']].map(([id,key])=>{const e=elements.get(id);e.dataset={attendanceQuick:key};return e;});
  const calls=[],requests=[],timers=new Map(),windowEvents={};let timerId=0;const state={projects,data,directory,failure};const storage=new Map();if(preferences)storage.set('ace_appearance_preferences',JSON.stringify(preferences));if(legacyTheme)storage.set('ace_client_appearance',legacyTheme);const root={dataset:{}};
@@ -83,7 +83,7 @@ test('today tab and account access labels distinguish attendance visibility from
  assert.equal(h.elements.get('clientAccessBadge').textContent,'View & plan');assert.equal(h.elements.get('clientProfileRole').textContent,'Client');
  assert.match(h.elements.get('clientProfileAccess').textContent,/View attendance in 2 projects\. Plan shifts in 1 project/);
  assert.match(h.elements.get('clientHelpPermissions').textContent,/only in projects marked View & plan/);
- h.elements.get('clientHistory').click();await settle();h.elements.get('clientNow').click();await settle();assert.equal(h.elements.get('clientTableTitle').textContent,'Today’s attendance');
+ h.elements.get('clientHistory').click();await settle();h.elements.get('clientNow').click();await settle();assert.equal(h.elements.get('clientPageTitle').textContent,'Today’s attendance');assert.equal(h.elements.get('clientTableTitle').textContent,'Shift list');
  h.state.projects=[{id:'b',name:'Sales',access_level:'VIEW'}];await h.tick();assert.equal(h.elements.get('clientAccessBadge').textContent,'View only');assert.equal(h.elements.get('clientPlanShifts').hidden,true);
  assert.match(h.elements.get('clientHelpPermissions').textContent,/cannot plan shifts/);
  h.state.projects=[];await h.tick();assert.equal(h.elements.get('clientAccessBadge').textContent,'No project access');

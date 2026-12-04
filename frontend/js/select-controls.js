@@ -119,9 +119,9 @@ function enhanceSelectControl(select) {
         const placeholder = document.createComment('select menu position');
         menu.before(placeholder);
         control._aceSelectMenuPlaceholder = placeholder;
-        const dialog = select.closest('dialog');
-        (dialog || document.body).append(menu);
-        if (dialog) { menu.setAttribute('popover','manual'); menu.showPopover(); }
+        const layer = select.closest('dialog,[popover]');
+        (layer || document.body).append(menu);
+        if (layer) { menu.setAttribute('popover','manual'); menu.showPopover(); }
         else menu.removeAttribute('popover');
         positionAceSelectMenu(control);
         search.value = ''; filterOptions(); search.focus();
