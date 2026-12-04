@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+const source=readFileSync(new URL('../../frontend/js/client-dashboard.js',import.meta.url),'utf8');
+const helper=source.slice(source.indexOf('    const hoursComparison ='),source.indexOf('    const tableLabels ='));
+const context=vm.createContext({Number,Date,Math,escape:String,hours:s=>Math.floor(Math.max(0,s)/3600)+'h '+Math.floor(Math.max(0,s)%3600/60)+'m'});vm.runInContext(helper+';globalThis.render=hoursComparison;',context);
+const planned={planned_start_at:'2026-12-03T00:00:00Z',planned_end_at:'2026-12-03T08:00:00Z'};
+test('hours comparison presents server-provided difference without inventing final differences for open shifts',()=>{const html=context.render({...planned,worked_seconds:25200,clock_out_at:'2026-12-03T07:00:00Z',difference_minutes:-60});assert.match(html,/8h 0m/);assert.match(html,/7h 0m/);assert.match(html,/−1h 0m vs planned/);const open=context.render({...planned,clock_in_at:planned.planned_start_at,worked_seconds:3600});assert.match(open,/In progress/);assert.doesNotMatch(open,/−7h/);assert.match(context.render({...planned}),/Not clocked in/);});
+test('employee totals compare full returned totals, identify ongoing work and distinguish unscheduled work',()=>{assert.match(context.render({planned_seconds:144000,worked_seconds:133200},true),/−3h 0m vs planned/);assert.match(context.render({planned_seconds:3600,worked_seconds:7200,active:1},true),/so far · 1 ongoing/);assert.match(context.render({worked_seconds:3600}),/No planned hours/);assert.match(context.render({...planned,worked_seconds:28800,clock_out_at:'done',difference_minutes:0}),/Matches planned hours/);});

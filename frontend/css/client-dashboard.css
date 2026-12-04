@@ -279,3 +279,13 @@ body.client-page.has-app-shell>.client-content.main-content{max-width:none;width
 .client-activity-live{color:var(--ace-accent);font-weight:600}
 .client-page .client-profile-activities{min-width:220px;max-width:320px}
 @media(max-width:600px){.client-page .client-profile-activities{min-width:0;max-width:none}}
+
+/* Planned and worked hours stay together across shift lists and employee totals. */
+.client-hours-comparison{display:grid;gap:7px;min-width:148px;white-space:normal}
+.client-hours-values{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.client-hours-values>span{display:grid;gap:3px}
+.client-hours-values small{font-size:9px;color:var(--ace-text-secondary);font-weight:400}
+.client-hours-values strong{font-size:12px;font-weight:600;color:var(--ace-text-primary);font-variant-numeric:tabular-nums;white-space:nowrap}
+.client-hours-values>span+span{padding-left:12px;border-left:1px solid var(--ace-border)}
+.client-hours-delta{font-size:10px;color:var(--ace-text-secondary);line-height:1.5;max-width:220px}
+@media(max-width:600px){.client-hours-comparison{min-width:0}.client-hours-values{gap:8px}.client-hours-values>span+span{padding-left:8px}}
