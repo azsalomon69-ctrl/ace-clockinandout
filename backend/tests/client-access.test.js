@@ -92,7 +92,7 @@ test('admin client directory returns current photos and access levels behind adm
 });
 
 test('CSV and Excel use the selected zone with Israel winter/summer offsets and stable durations',async()=>{
- for(const [stamp,expected] of [['2026-12-01T09:00:00Z','11:00:00 GMT+2'],['2026-07-01T09:00:00Z','12:00:00 GMT+3']])for(const format of ['CSV','XLSX']){
+ for(const [stamp,expected] of [['2026-12-01T09:00:00Z','11:00:00 AM GMT+2'],['2026-07-01T09:00:00Z','12:00:00 PM GMT+3']])for(const format of ['CSV','XLSX']){
   const data={total:1,items:[{employee_name:'Employee',project_name:'Support',clock_in_at:stamp,clock_out_at:new Date(Date.parse(stamp)+3600000).toISOString(),worked_seconds:3600,activities:[]}]};
   const h=harness(data);const res=await h.invoke('POST /v1/client/attendance/export',{...filter,format,exportTimeZone:'Asia/Jerusalem'});
   const text=format==='CSV'?res.body:XLSX.utils.sheet_to_csv(XLSX.read(res.body,{type:'buffer'}).Sheets.Attendance);

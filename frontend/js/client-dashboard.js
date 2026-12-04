@@ -24,7 +24,7 @@
         $('clientDateScope').textContent=directoryMode?'Employee lists use your current project access.':'Date filters and Today use Philippine time (UTC+08:00).';
         if(employeeProfileArgs)$('clientEmployeeScope').textContent=employeeProfileArgs.from+' to '+employeeProfileArgs.to+' · PH date range · '+zoneLabel();
     }
-    const time = value => value ? new Date(value).toLocaleString('en-GB',{timeZone:displayTimeZone,dateStyle:'medium',timeStyle:'short'}) : 'In progress';
+    const time = value => value ? new Date(value).toLocaleString('en-GB',{timeZone:displayTimeZone,dateStyle:'medium',timeStyle:'short',hour12:true}).replace(/\b(am|pm)\b/g,value=>value.toUpperCase()) : 'In progress';
     const employeeAvatar = row => {
         const initials = escape((row.employee_name || 'Employee').trim().split(/\s+/).map(part => Array.from(part)[0]).slice(0, 2).join(''));
         let url; try { url = new URL(row.employee_picture_url); } catch { return initials; }
@@ -33,7 +33,7 @@
     const displayTime = value => {
         if (!value) return '<span class="client-live"><i aria-hidden="true"></i>In progress</span>';
         const date = new Date(value);
-        return '<span class="client-cell-date">' + escape(date.toLocaleDateString('en-GB', { timeZone: displayTimeZone, day: '2-digit', month: 'short', year: 'numeric' })) + '</span><span class="client-cell-time">' + escape(date.toLocaleTimeString('en-GB', { timeZone: displayTimeZone, hour: '2-digit', minute: '2-digit' })) + '</span>';
+        return '<span class="client-cell-date">' + escape(date.toLocaleDateString('en-GB', { timeZone: displayTimeZone, day: '2-digit', month: 'short', year: 'numeric' })) + '</span><span class="client-cell-time">' + escape(date.toLocaleTimeString('en-GB', { timeZone: displayTimeZone, hour: '2-digit', minute: '2-digit',hour12:true }).replace(/\b(am|pm)\b/g,value=>value.toUpperCase())) + '</span>';
     };
     const day = () => new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10);
     const attendanceLabels={ON_TIME:'On time',LATE:'Late',NO_SHOW:'No-show',UNSCHEDULED:'Unscheduled',PLANNED:'Scheduled',WAITING:'Not arrived'};
@@ -291,7 +291,7 @@
         const start = Date.parse(activity.started_at), end = Date.parse(activity.ended_at);
         const active = !activity.ended_at;
         const seconds = active ? (Date.now()-start)/1000 : activity.duration_seconds == null ? (end-start)/1000 : Number(activity.duration_seconds);
-        const stamp = value => Number.isFinite(Date.parse(value)) ? new Intl.DateTimeFormat('en-GB', {timeZone:displayTimeZone,day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true}).format(new Date(value)) : 'Not recorded';
+        const stamp = value => Number.isFinite(Date.parse(value)) ? new Intl.DateTimeFormat('en-GB', {timeZone:displayTimeZone,day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true}).format(new Date(value)).replace(/\b(am|pm)\b/g,value=>value.toUpperCase()) : 'Not recorded';
         return '<section class="client-activity-timeline"><div class="client-activity-heading"><strong>'+escape(activity.description || 'Activity')+'</strong><span class="client-activity-duration" title="Duration · hours:minutes:seconds">'+(Number.isFinite(seconds)?activityClock(seconds):'—')+'</span></div><span class="client-activity-project">'+escape(activity.project_name || project || 'No project')+'</span><div class="client-activity-range"><span><small>Started · '+escape(zoneLabel())+'</small><time>'+escape(stamp(activity.started_at))+'</time></span><span><small>'+(active?'Status':'Ended · '+zoneLabel())+'</small>'+(active?'<span class="client-activity-live">In progress</span>':'<time>'+escape(stamp(activity.ended_at))+'</time>')+'</span></div></section>';
     };
     const activityClock = value => { const seconds = Math.max(0, Math.floor(Number(value) || 0)); return [Math.floor(seconds/3600),Math.floor(seconds%3600/60),seconds%60].map(n => String(n).padStart(2,'0')).join(':'); };
@@ -311,7 +311,7 @@
     for (const [id,format] of [['clientEmployeePdf','PDF'],['clientEmployeeCsv','CSV'],['clientEmployeeExcel','XLSX']]) $(id).addEventListener('click', () => { if (employeeProfileArgs) void download(format,employeeProfileArgs); });
     function renderPdf(data) {
         const zone=data.exportTimeZone==='Asia/Jerusalem'?'Asia/Jerusalem':'Asia/Manila';
-        const time=value=>value?new Intl.DateTimeFormat('en-GB',{timeZone:zone,day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false,timeZoneName:'shortOffset'}).format(new Date(value)):'—';
+        const time=value=>value?new Intl.DateTimeFormat('en-GB',{timeZone:zone,day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true,timeZoneName:'shortOffset'}).format(new Date(value)).replace(/\b(am|pm)\b/g,value=>value.toUpperCase()):'—';
         const report = $('printableReport'); report.replaceChildren();
         const add = (tag,text,parent = report,className) => { const node = document.createElement(tag); node.textContent = text; if (className) node.className = className; parent.appendChild(node); return node; };
         const section = title => { const block = add('section','',report,'print-report-table'); add('h2',title,block); return block; };
