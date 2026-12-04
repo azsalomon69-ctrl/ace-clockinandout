@@ -1034,7 +1034,7 @@ async function resumePublicSession() {
     localStorage.setItem('ace_current_user', JSON.stringify(AppState.currentUser));
     if (AppState.currentUser.Status === 'ACTIVE') {
         await recordLoginOnce();
-        window.location.replace(AppState.currentUser.Role === 'CLIENT' ? '/client-dashboard' : AppState.currentUser.Role === 'ADMIN' ? '/admin-dashboard' : '/user-dashboard');
+        window.location.replace(AppState.currentUser.Role === 'CLIENT' ? '/client-dashboard?resume=1' : AppState.currentUser.Role === 'ADMIN' ? '/admin-dashboard' : '/user-dashboard');
     } else if (AppState.currentUser.Status === 'DENIED') {
         sessionStorage.setItem('ace_login_notice', inactiveAccountMessage);
     } else {
@@ -1056,7 +1056,7 @@ function redirectAuthenticatedPublicRoute() {
     const routeName = (window.location.pathname.split('/').pop() || '').toLowerCase();
     const isPublicRoute = !routeName || routeName === 'index.html' || routeName === 'login.html' || routeName === 'index' || routeName === 'login';
     if (!isPublicRoute || AppState.currentUser?.Status !== 'ACTIVE') return;
-    window.location.replace(AppState.currentUser.Role === 'CLIENT' ? '/client-dashboard' : AppState.currentUser.Role === 'ADMIN' ? '/admin-dashboard' : '/user-dashboard');
+    window.location.replace(AppState.currentUser.Role === 'CLIENT' ? '/client-dashboard?resume=1' : AppState.currentUser.Role === 'ADMIN' ? '/admin-dashboard' : '/user-dashboard');
 }
 
 function applyStoredAppearance() {

@@ -44,9 +44,40 @@
     let mode = 'ACTIVE', page = 1, total = 0, rows = [], generation = 0, busy = false, hasAccess = false;
 
     const filters = () => ({ from: $('clientFrom').value, to: $('clientTo').value, status: mode, projectIds: selectedProjects.length ? selectedProjects : undefined, employeeId: $('clientEmployee').value || undefined, view: $('clientView').value || 'shifts', sort:$('clientSort').value||'latest', reporting:'PLANNED', attendanceStatus:$('clientAttendanceStatus').value||undefined, page });
+    let preferenceOwner=null,preferences=null;
+    const preferencePage=()=>fixedPage||(directoryMode?'employees':mode==='ACTIVE'?'today':'history');
+    function persistPreferences(){if(preferenceOwner&&preferences&&window.ACEClientPreferences)preferences=window.ACEClientPreferences.write(preferenceOwner,preferences);}
+    function saveAppliedPreferences(values){
+        if(!preferences)return;
+        preferences.lastPage=preferencePage();preferences.pages[preferencePage()]={projectIds:values.projectIds||[],employeeId:values.employeeId||null,attendanceStatus:values.attendanceStatus||'',view:values.view,sort:values.sort,period:$('clientPeriod').value,from:values.from,to:values.to,search:directoryMode?$('clientDirectorySearch').value.trim():''};persistPreferences();
+    }
+    function pruneRememberedProjects(projects){
+        if(!preferences)return;const allowed=new Set(projects.map(project=>project.id));
+        for(const value of Object.values(preferences.pages))value.projectIds=value.projectIds.filter(id=>allowed.has(id));persistPreferences();
+    }
+    function restorePreferences(profile){
+        if(!window.ACEClientPreferences||!profile.id)return true;
+        preferenceOwner=profile.id;preferences=window.ACEClientPreferences.read(preferenceOwner);
+        const params=new URLSearchParams(window.location.search||'');
+        if(params.get('resume')==='1'){
+            if(preferences.lastPage!==preferencePage()&&!params.has('account')){window.location.replace(pageRoutes[preferences.lastPage]);return false;}
+            params.delete('resume');window.history.replaceState(null,'',window.location.pathname+(params.size?'?'+params:'')+(window.location.hash||''));
+        }
+        const saved=preferences.pages[preferencePage()];
+        if(saved){
+            selectedProjects=[...saved.projectIds];$('clientView').value=saved.view;$('clientSort').value=saved.sort;$('clientAttendanceStatus').value=saved.attendanceStatus;$('clientPeriod').value=saved.period;$('clientDirectorySearch').value=saved.search;
+            if(saved.employeeId){$('clientEmployee').innerHTML+='<option value="'+escape(saved.employeeId)+'">Selected employee</option>';$('clientEmployee').value=saved.employeeId;}
+            if(saved.period==='custom'){$('clientFrom').value=saved.from;$('clientTo').value=saved.to;}else applyDatePreset();
+        }
+        exportTimeZone=preferences.exportTimeZone;
+        document.querySelectorAll('.client-export-timezone select').forEach(select=>{select.value=exportTimeZone;select._aceSelectRefresh?.();});
+        updateSortChoices();for(const id of ['clientEmployee','clientView','clientSort','clientAttendanceStatus','clientPeriod'])$(id)._aceSelectRefresh?.();
+        updateCustomDates();updateQuickFilterState();window.ACEClientDates?.refresh();
+        preferences.lastPage=preferencePage();persistPreferences();return true;
+    }
     let appliedFilters=null,appliedSelection=null;
     const selectionKey=()=>JSON.stringify(directoryMode?{projects:[...selectedProjects].sort(),search:$('clientDirectorySearch').value.trim()}:{...filters(),page:undefined,projectIds:[...selectedProjects].sort()});
-    const rememberApplied=(key,values=filters())=>{appliedFilters={...values,projectIds:values.projectIds?[...values.projectIds]:undefined};appliedSelection=key;};
+    const rememberApplied=(key,values=filters())=>{appliedFilters={...values,projectIds:values.projectIds?[...values.projectIds]:undefined};appliedSelection=key;saveAppliedPreferences(appliedFilters);};
     function updateFilterNotice(){
         const dirty=appliedSelection!==null&&selectionKey()!==appliedSelection;
         $('clientFilterNotice').hidden=!dirty;$('clientApplyFilters').textContent=dirty?'Apply changes':'Apply';
@@ -143,7 +174,7 @@
         try {
             const projects = await window.ACEAuth.request('/v1/client/projects');
             if (current !== generation) return;
-            projectsList = projects;updateAccessLabels(projects);
+            projectsList = projects;updateAccessLabels(projects);pruneRememberedProjects(projects);
             selectedProjects = selectedProjects.filter(id => projects.some(p => p.id === id));
             renderProjectChoices();
             hasAccess = projects.length > 0;
@@ -182,7 +213,7 @@
         toggle.popoverTargetElement=menu;
         menu.addEventListener('beforetoggle',event=>{if(event.newState!=='open')return;requestAnimationFrame(()=>{const anchor=toggle.getBoundingClientRect(),width=Math.min(270,innerWidth-24);menu.style.width=width+'px';menu.style.left=Math.max(12,Math.min(anchor.right-width,innerWidth-width-12))+'px';menu.style.top=Math.max(12,Math.min(anchor.bottom+8,innerHeight-menu.offsetHeight-12))+'px';});});
         menu.addEventListener('toggle',()=>toggle.setAttribute('aria-expanded',String(menu.matches(':popover-open'))));container.append(toggle,menu);
-        label.querySelector('select').addEventListener('change',e=>{exportTimeZone=e.target.value;document.querySelectorAll('.client-export-timezone select').forEach(select=>{select.value=exportTimeZone;select._aceSelectRefresh?.();});});
+        label.querySelector('select').addEventListener('change',e=>{exportTimeZone=e.target.value;if(preferences){preferences.exportTimeZone=exportTimeZone;persistPreferences();}document.querySelectorAll('.client-export-timezone select').forEach(select=>{select.value=exportTimeZone;select._aceSelectRefresh?.();});});
     });
     async function download(format, override) {
         const revision = accessRevision;
@@ -356,8 +387,7 @@
     $('clientProjectPicker').addEventListener('keydown', e => { if (e.key === 'Escape') { $('clientProjectPicker').open = false; $('clientProjectLabel').focus(); } });
     $('clientAllProjects').addEventListener('click', () => { selectedProjects = []; $('clientEmployee').value = ''; renderProjectChoices(); });
     $('clientView').addEventListener('change', () => { updateSortChoices();page = 1; void refresh(); });
-    $('clientPeriod').addEventListener('change', () => {
-        updateCustomDates();
+    function applyDatePreset(){
         const now = new Date(day() + 'T00:00:00Z'), from = new Date(now), to = new Date(now);
         const preset = $('clientPeriod').value;
         if (preset === 'custom') return;
@@ -366,7 +396,8 @@
         if (preset === 'month') from.setUTCDate(1);
         if (preset === 'last-month') { from.setUTCDate(1); from.setUTCMonth(from.getUTCMonth() - 1); to.setUTCDate(0); }
         $('clientFrom').value = from.toISOString().slice(0,10); $('clientTo').value = to.toISOString().slice(0,10); window.ACEClientDates?.refresh();
-    });
+    }
+    $('clientPeriod').addEventListener('change',()=>{updateCustomDates();applyDatePreset();});
     for (const id of ['clientFrom','clientTo']) $(id).addEventListener('change', () => { $('clientPeriod').value = 'custom'; $('clientPeriod')._aceSelectRefresh?.(); });
     function updateMetricLabels(){const labels=mode==='ACTIVE'?['On shift','Not arrived','Late','Finished today']:['Employees','Shifts','Worked time','Working now'];document.querySelectorAll('#clientWorkspace>.client-stats .client-kpi:not([data-attendance-quick="NO_SHOW"])>div>span').forEach((node,i)=>node.textContent=labels[i]);}
     const quickLabels={ON_SHIFT:'On shift',NOT_ARRIVED:'Not arrived',LATE:'Late',NO_SHOW:'No-show',FINISHED_TODAY:'Finished today'};
@@ -574,6 +605,7 @@
             if (!['CLIENT','USER'].includes(profile.role)) { window.location.replace(profile.role === 'ADMIN' ? '/admin-dashboard' : '/user-dashboard'); return; }
             if (profile.status !== 'ACTIVE') { showState('error', 'Your account is not active. Contact your administrator.'); return; }
             if(profile.role==='USER'){document.querySelector('.client-brand small').textContent='Manager account';document.querySelector('.client-account-label small').textContent='Manager';document.querySelector('.client-menu-identity small').textContent='Campaign manager';const back=document.createElement('a');back.href='/user-dashboard';back.className='client-manager-back';back.textContent='My dashboard';$('clientAccountMenu').appendChild(back);}
+            if(!restorePreferences(profile))return;
             window.ACEMountClientShell?.(profile);
             accountRole=profile.role==='USER'?'Campaign manager':'Client';
             updateAccountIdentity(profile);if(window.location.search&&new URLSearchParams(window.location.search).get('account')==='1')$('clientAccountDialog').showModal();
