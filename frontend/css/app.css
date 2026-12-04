@@ -131,17 +131,17 @@ h3,
 h4,
 h5,
 h6 {
-  margin-bottom: var(--spacing-md);
+  margin-bottom: var(--spacing-md)}h1:where(:not(.client-portal, .client-portal *)),h2:where(:not(.client-portal, .client-portal *)),h3:where(:not(.client-portal, .client-portal *)),h4:where(:not(.client-portal, .client-portal *)),h5:where(:not(.client-portal, .client-portal *)),h6:where(:not(.client-portal, .client-portal *)){
   font-weight: 600;
   line-height: 1.2
 }
-h1 {
+h1:where(:not(.client-portal, .client-portal *)){
   font-size: var(--text-3xl)
 }
-h2 {
+h2:where(:not(.client-portal, .client-portal *)){
   font-size: var(--text-2xl)
 }
-h3 {
+h3:where(:not(.client-portal, .client-portal *)){
   font-size: var(--text-xl)
 }
 h4 {
@@ -214,20 +214,20 @@ a:hover {
   align-items: center;
   justify-content: center;
   gap: var(--spacing-sm);
+  text-align: center;
+  white-space: nowrap
+}.btn:where(:not(.client-portal, .client-portal *)){
   padding: var(--spacing-sm) var(--spacing-lg);
   border-radius: var(--border-radius-md);
   font-size: var(--text-sm);
-  transition: all var(--transition-fast);
-  text-align: center;
-  white-space: nowrap
-}
-.btn:focus {
+  transition: all var(--transition-fast)}
+.btn:focus:where(:not(.client-portal, .client-portal *)){
   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.3)
 }
-.btn-primary {
+.btn-primary:where(:not(.client-portal, .client-portal *)){
   background-color: var(--primary-color)
 }
-.btn-primary:hover {
+.btn-primary:hover:where(:not(.client-portal, .client-portal *)){
   background-color: var(--primary-hover)
 }
 .btn-secondary {
@@ -242,11 +242,11 @@ a:hover {
 .btn-danger:hover {
   background-color: var(--danger-hover)
 }
-.btn-outline {
+.btn-outline:where(:not(.client-portal, .client-portal *)){
   border-color: var(--gray-300);
   color: var(--gray-700)
 }
-.btn-outline:hover {
+.btn-outline:hover:where(:not(.client-portal, .client-portal *)){
   background-color: var(--gray-100);
   border-color: var(--gray-400)
 }
@@ -276,26 +276,22 @@ a:hover {
 }
 .form-label {
   display: block;
-  margin-bottom: var(--spacing-sm);
+  margin-bottom: var(--spacing-sm)}.form-label:where(:not(.client-portal, .client-portal *)){
   color: var(--gray-700);
   font-size: var(--text-sm)
 }
-.form-input,
-.form-select,
-.form-textarea {
+.form-input:where(:not(.client-portal, .client-portal *)),.form-select:where(:not(.client-portal, .client-portal *)),.form-textarea:where(:not(.client-portal, .client-portal *)){
   padding: var(--spacing-sm) var(--spacing-md);
   border: 1px solid var(--gray-300);
   border-radius: var(--border-radius-md);
   font-size: var(--text-base);
   transition: border-color var(--transition-fast)
 }
-.form-input:focus,
-.form-select:focus,
-.form-textarea:focus {
+.form-input:focus:where(:not(.client-portal, .client-portal *)),.form-select:focus:where(:not(.client-portal, .client-portal *)),.form-textarea:focus:where(:not(.client-portal, .client-portal *)){
   border-color: var(--primary-color);
   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1)
 }
-.form-input:disabled {
+.form-input:disabled:where(:not(.client-portal, .client-portal *)){
   background-color: var(--gray-100)
 }
 .form-textarea {
@@ -1102,14 +1098,7 @@ a:hover {
     width: 95%
   }
 }
-.btn,
-.nav-title,
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
+.btn:where(:not(.client-portal, .client-portal *)),.nav-title:where(:not(.client-portal, .client-portal *)),h1:where(:not(.client-portal, .client-portal *)),h2:where(:not(.client-portal, .client-portal *)),h3:where(:not(.client-portal, .client-portal *)),h4:where(:not(.client-portal, .client-portal *)),h5:where(:not(.client-portal, .client-portal *)),h6:where(:not(.client-portal, .client-portal *)){
   font-family: 'Montserrat',Arial,sans-serif
 }
 body {
@@ -1140,14 +1129,14 @@ body {
   color: #087fa4;
   font-weight: 700
 }
-.btn-primary {
+.btn-primary:where(:not(.client-portal, .client-portal *)){
   border: 0;
   box-shadow: 0 7px 16px rgba(8,127,164,.2)
 }
-.btn-primary:hover {
+.btn-primary:hover:where(:not(.client-portal, .client-portal *)){
   background: #056783
 }
-.btn-outline {
+.btn-outline:where(:not(.client-portal, .client-portal *)){
   color: #087fa4
 }
 .dashboard-container {
@@ -1333,13 +1322,13 @@ body {
   color: var(--ace-ink);
   background: var(--ace-pale)
 }
-.btn {
+.btn:where(:not(.client-portal, .client-portal *)){
   letter-spacing: .01em
 }
-.btn-primary {
+.btn-primary:where(:not(.client-portal, .client-portal *)){
   background: var(--ace-cyan)
 }
-.btn-primary:hover {
+.btn-primary:hover:where(:not(.client-portal, .client-portal *)){
   background: var(--ace-ink)
 }
 .btn-secondary {
@@ -1352,43 +1341,32 @@ body {
   background: var(--ace-blue);
   color: #fff
 }
-.btn-outline {
+.btn-outline:where(:not(.client-portal, .client-portal *)){
   color: var(--ace-ink);
   border-color: #9fcfd9
 }
-.btn-outline:hover {
+.btn-outline:hover:where(:not(.client-portal, .client-portal *)){
   background: var(--ace-pale);
   border-color: var(--ace-cyan);
   color: var(--ace-ink)
 }
-.btn:focus,
-.form-input:focus,
-.form-select:focus,
-.form-textarea:focus {
+.btn:focus:where(:not(.client-portal, .client-portal *)),.form-input:focus:where(:not(.client-portal, .client-portal *)),.form-select:focus:where(:not(.client-portal, .client-portal *)),.form-textarea:focus:where(:not(.client-portal, .client-portal *)){
   outline: rgba(11,151,181,.18) solid 3px;
   outline-offset: 2px;
   box-shadow: none
 }
-.form-label {
+.form-label:where(:not(.client-portal, .client-portal *)){
   color: var(--ace-ink)
 }
-.form-input,
-.form-select,
-.form-textarea {
+.form-input:where(:not(.client-portal, .client-portal *)),.form-select:where(:not(.client-portal, .client-portal *)),.form-textarea:where(:not(.client-portal, .client-portal *)){
   color: var(--ace-ink);
   border: 1px solid #b8dce4;
   font-family: 'Open Sans',Arial,sans-serif
 }
-.form-input::placeholder,
-.form-textarea::placeholder {
+.form-input:where(:not(.client-portal, .client-portal *))::placeholder,.form-textarea:where(:not(.client-portal, .client-portal *))::placeholder{
   color: #7a9ba4
 }
-.form-input:focus,
-.form-input:hover,
-.form-select:focus,
-.form-select:hover,
-.form-textarea:focus,
-.form-textarea:hover {
+.form-input:focus:where(:not(.client-portal, .client-portal *)),.form-input:hover:where(:not(.client-portal, .client-portal *)),.form-select:focus:where(:not(.client-portal, .client-portal *)),.form-select:hover:where(:not(.client-portal, .client-portal *)),.form-textarea:focus:where(:not(.client-portal, .client-portal *)),.form-textarea:hover:where(:not(.client-portal, .client-portal *)){
   border-color: var(--ace-cyan)
 }
 .input-icon {
@@ -1477,25 +1455,22 @@ table {
   width: 100%;
   border-collapse: collapse
 }
-.table thead,
-table thead {
+.table thead:where(:not(.client-portal, .client-portal *)),table thead:where(:not(.client-portal, .client-portal *)){
   background: var(--ace-pale)
 }
 .table th,
 table th {
+  text-transform: uppercase}.table th:where(:not(.client-portal, .client-portal *)),table th:where(:not(.client-portal, .client-portal *)){
   color: var(--ace-ink);
   font-size: .75rem;
-  text-transform: uppercase;
   letter-spacing: .06em;
   border-bottom: 1px solid var(--ace-line)
 }
-.table td,
-table td {
+.table td:where(:not(.client-portal, .client-portal *)),table td:where(:not(.client-portal, .client-portal *)){
   color: #315964;
   border-bottom: 1px solid #e5f3f6
 }
-.table tbody tr:hover,
-table tbody tr:hover {
+.table tbody tr:hover:where(:not(.client-portal, .client-portal *)),table tbody tr:hover:where(:not(.client-portal, .client-portal *)){
   background: #f5fcfd
 }
 .badge,
@@ -1600,7 +1575,7 @@ table tbody tr:hover {
 .shell-brand {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: center}.shell-brand:where(:not(.client-portal, .client-portal *)){
   border-bottom: 1px solid var(--ace-line)
 }
 .shell-brand a {
@@ -1615,12 +1590,12 @@ table tbody tr:hover {
   position: absolute;
   display: grid;
   place-items: center;
+  cursor: var(--ace-cursor-pointer, pointer)
+}.shell-collapse:where(:not(.client-portal, .client-portal *)){
   border: 1px solid var(--ace-line);
   background: #fff;
-  color: var(--ace-ink);
-  cursor: var(--ace-cursor-pointer, pointer)
-}
-.shell-collapse:hover {
+  color: var(--ace-ink)}
+.shell-collapse:hover:where(:not(.client-portal, .client-portal *)){
   background: var(--ace-pale);
   border-color: var(--ace-cyan)
 }
@@ -1665,14 +1640,14 @@ table tbody tr:hover {
 .shell-link {
   display: flex;
   align-items: center;
-  font-family: 'Open Sans',Arial,sans-serif;
-  font-weight: 700;
   white-space: nowrap
-}
-.shell-link:hover {
+}.shell-link:where(:not(.client-portal, .client-portal *)){
+  font-family: 'Open Sans',Arial,sans-serif;
+  font-weight: 700}
+.shell-link:hover:where(:not(.client-portal, .client-portal *)){
   color: var(--ace-ink)
 }
-.shell-link.active {
+.shell-link.active:where(:not(.client-portal, .client-portal *)){
   color: var(--ace-ink);
   background: var(--ace-pale);
   box-shadow: inset 3px 0 0 var(--ace-cyan)
@@ -1872,7 +1847,7 @@ html[data-theme="dark"] .entry-remark-author { color: var(--ace-text-secondary);
 .shell-account {
   display: grid;
   grid-template-columns: 38px minmax(0,1fr) 34px;
-  align-items: center;
+  align-items: center}.shell-account:where(:not(.client-portal, .client-portal *)){
   border-top: 1px solid var(--ace-line)
 }
 .shell-avatar {
@@ -1881,7 +1856,7 @@ html[data-theme="dark"] .entry-remark-author { color: var(--ace-text-secondary);
   aspect-ratio: 1 / 1;
   flex-shrink: 0;
   display: grid;
-  place-items: center;
+  place-items: center}.shell-avatar:where(:not(.client-portal, .client-portal *)){
   border-radius: 50%;
   background: var(--ace-ink);
   color: #fff;
@@ -2151,8 +2126,8 @@ html[data-theme="dark"] .time-leaderboard-avatar {
     width: 56px;
     height: 56px;
     padding: 5px;
-    border-radius: 10px;
-  }
+  }.shell-brand a:where(:not(.client-portal, .client-portal *)){
+    border-radius: 10px}
   .shell-brand a > img {
     width: 46px;
     height: 46px;
@@ -2170,8 +2145,8 @@ html[data-theme="dark"] .time-leaderboard-avatar {
   .shell-nav-label {
     margin-bottom: 3px;
     padding-inline: 9px;
-    font-size: .54rem;
-  }
+  }.shell-nav-label:where(:not(.client-portal, .client-portal *)){
+    font-size: .54rem}
   .shell-nav-group-toggle {
     min-height: 40px;
     padding: 0 10px;
@@ -2190,9 +2165,9 @@ html[data-theme="dark"] .time-leaderboard-avatar {
     min-height: 42px;
     gap: 10px;
     padding-inline: 10px;
+  }.shell-link:where(:not(.client-portal, .client-portal *)){
     border-radius: 9px;
-    font-size: .78rem;
-  }
+    font-size: .78rem}
   .shell-link .shell-icon {
     width: 18px;
     height: 18px;
@@ -2489,9 +2464,9 @@ html[data-theme="dark"] body[data-user-role="admin"] .shell-nav-group--collapsib
 .shell-user strong {
   overflow: hidden;
   text-overflow: ellipsis;
-  color: var(--ace-ink);
   white-space: nowrap
-}
+}.shell-user strong:where(:not(.client-portal, .client-portal *)){
+  color: var(--ace-ink)}
 .shell-logout {
   width: 34px;
   height: 34px;
@@ -2540,9 +2515,7 @@ html[data-theme="dark"] body[data-user-role="admin"] .shell-nav-group--collapsib
 .shell-collapsed .shell-logout {
   width: 34px
 }
-.has-app-shell h1,
-.has-app-shell h2,
-.has-app-shell h3 {
+.has-app-shell h1:where(:not(.client-portal, .client-portal *)),.has-app-shell h2:where(:not(.client-portal, .client-portal *)),.has-app-shell h3:where(:not(.client-portal, .client-portal *)){
   color: var(--ace-ink)
 }
 .admin-section-header,
@@ -2609,7 +2582,7 @@ html[data-theme="dark"] body[data-user-role="admin"] .shell-nav-group--collapsib
   .app-sidebar,
   .shell-collapsed .app-sidebar {
     width: min(290px, 84vw);
-    transform: translateX(-105%);
+    transform: translateX(-105%)}.app-sidebar:where(:not(.client-portal, .client-portal *)),.shell-collapsed .app-sidebar:where(:not(.client-portal, .client-portal *)){
     box-shadow: 15px 0 35px rgba(6,59,75,.16)
   }
   .shell-mobile-open .app-sidebar {
@@ -2618,7 +2591,7 @@ html[data-theme="dark"] body[data-user-role="admin"] .shell-nav-group--collapsib
   .shell-overlay {
     position: fixed;
     inset: 0;
-    z-index: 2990;
+    z-index: 2990}.shell-overlay:where(:not(.client-portal, .client-portal *)){
     border: 0;
     background: rgba(6,59,75,.48)
   }
@@ -2634,7 +2607,7 @@ html[data-theme="dark"] body[data-user-role="admin"] .shell-nav-group--collapsib
     height: 44px;
     display: grid;
     place-items: center;
-    padding: 0;
+    padding: 0}.shell-mobile-toggle:where(:not(.client-portal, .client-portal *)){
     color: var(--ace-ink);
     border: 1px solid var(--ace-line);
     border-radius: 8px;
@@ -2964,12 +2937,12 @@ body {
   justify-content: space-between;
   gap: 18px;
   padding: 10px 28px;
-  background: rgba(247,252,253,.94);
-  border-bottom: 1px solid var(--ace-line);
-  box-shadow: 0 4px 14px rgba(7,59,76,.05);
   backdrop-filter: blur(12px);
   transition: left .2s
-}
+}.shell-topbar:where(:not(.client-portal, .client-portal *)){
+  background: rgba(247,252,253,.94);
+  border-bottom: 1px solid var(--ace-line);
+  box-shadow: 0 4px 14px rgba(7,59,76,.05)}
 .shell-collapsed .shell-topbar {
   left: var(--shell-collapsed-width)
 }
@@ -2985,7 +2958,7 @@ body {
   display: flex;
   align-items: center;
   gap: 9px;
-  padding: 0 12px;
+  padding: 0 12px}.shell-topbar-search:where(:not(.client-portal, .client-portal *)){
   color: var(--ace-cyan-dark);
   background: #fff;
   border: 1px solid #cbe4e9;
@@ -3003,14 +2976,14 @@ body {
 }
 .shell-topbar-search input {
   width: 100%;
-  min-width: 0;
+  min-width: 0}.shell-topbar-search input:where(:not(.client-portal, .client-portal *)){
   color: var(--ace-ink);
   background: 0 0;
   border: 0;
   outline: 0;
   font: 600 .76rem 'Open Sans',Arial,sans-serif
 }
-.shell-topbar-search input::placeholder {
+.shell-topbar-search input:where(:not(.client-portal, .client-portal *))::placeholder{
   color: #6e9099
 }
 .shell-global-results {
@@ -3021,7 +2994,7 @@ body {
   left: 0;
   display: grid;
   gap: 3px;
-  padding: 7px;
+  padding: 7px}.shell-global-results:where(:not(.client-portal, .client-portal *)){
   background: #fff;
   border: 1px solid #cbe4e9;
   border-radius: 11px;
@@ -3156,14 +3129,13 @@ body {
   display: grid;
   place-items: center;
   padding: 0;
+  cursor: var(--ace-cursor-pointer, pointer)
+}.shell-topbar-icon-button:where(:not(.client-portal, .client-portal *)){
   color: var(--ace-cyan-dark);
   background: #fff;
   border: 1px solid #cbe4e9;
-  border-radius: 9px;
-  cursor: var(--ace-cursor-pointer, pointer)
-}
-.shell-topbar-icon-button:hover,
-.shell-topbar-icon-button[aria-expanded="true"] {
+  border-radius: 9px}
+.shell-topbar-icon-button:hover:where(:not(.client-portal, .client-portal *)),.shell-topbar-icon-button[aria-expanded="true"]:where(:not(.client-portal, .client-portal *)){
   background: #e8f7f9;
   border-color: var(--ace-cyan)
 }
@@ -3383,7 +3355,7 @@ body {
   height: 18px;
   display: grid;
   place-items: center;
-  padding: 0 4px;
+  padding: 0 4px}.shell-topbar-badge:where(:not(.client-portal, .client-portal *)){
   color: #fff;
   background: #d92d45;
   border: 2px solid #f7fcfd;
@@ -3399,21 +3371,20 @@ body {
   align-items: center;
   gap: 8px;
   padding: 3px 8px 3px 4px;
+  cursor: var(--ace-cursor-pointer, pointer)
+}.shell-topbar-user-button:where(:not(.client-portal, .client-portal *)){
   color: var(--ace-ink);
   background: 0 0;
   border: 1px solid transparent;
-  border-radius: 9px;
-  cursor: var(--ace-cursor-pointer, pointer)
-}
-.shell-topbar-user-button:hover,
-.shell-topbar-user-button[aria-expanded="true"] {
+  border-radius: 9px}
+.shell-topbar-user-button:hover:where(:not(.client-portal, .client-portal *)),.shell-topbar-user-button[aria-expanded="true"]:where(:not(.client-portal, .client-portal *)){
   background: #e8f7f9;
   border-color: #cbe4e9
 }
 .shell-topbar-user-button .shell-avatar {
   width: 32px;
   height: 32px;
-  flex-basis: 32px;
+  flex-basis: 32px}.shell-topbar-user-button .shell-avatar:where(:not(.client-portal, .client-portal *)){
   font-size: .62rem
 }
 .shell-topbar-user-button > .shell-icon {
@@ -3424,10 +3395,10 @@ body {
 .shell-topbar-user-name {
   max-width: 145px;
   overflow: hidden;
-  font: 700 .74rem 'Open Sans',Arial,sans-serif;
   text-overflow: ellipsis;
   white-space: nowrap
-}
+}.shell-topbar-user-name:where(:not(.client-portal, .client-portal *)){
+  font: 700 .74rem 'Open Sans',Arial,sans-serif}
 .shell-topbar-menu {
   position: absolute;
   z-index: 4;
@@ -3436,7 +3407,7 @@ body {
   width: 245px;
   display: grid;
   gap: 4px;
-  padding: 8px;
+  padding: 8px}.shell-topbar-menu:where(:not(.client-portal, .client-portal *)){
   background: #fff;
   border: 1px solid #cbe4e9;
   border-radius: 11px;
@@ -3451,21 +3422,21 @@ body {
   align-content: center;
   gap: 2px;
   padding: 7px 9px;
-  color: var(--ace-ink);
   text-align: left;
+  cursor: var(--ace-cursor-pointer, pointer)
+}.shell-topbar-menu :is(a,button):where(:not(.client-portal, .client-portal *)){
+  color: var(--ace-ink);
   background: 0 0;
   border: 0;
   border-radius: 7px;
-  font: 650 .72rem 'Open Sans',Arial,sans-serif;
-  cursor: var(--ace-cursor-pointer, pointer)
-}
-.shell-topbar-menu :is(a,button):hover {
+  font: 650 .72rem 'Open Sans',Arial,sans-serif}
+.shell-topbar-menu :is(a,button):hover:where(:not(.client-portal, .client-portal *)){
   background: #e8f7f9
 }
 .shell-topbar-menu :is(strong,span) {
   display: block
 }
-.shell-topbar-menu span {
+.shell-topbar-menu span:where(:not(.client-portal, .client-portal *)){
   color: var(--ace-muted);
   font-size: .65rem;
   font-weight: 600
@@ -3482,32 +3453,30 @@ body {
   color: var(--ace-muted);
   font-size: .72rem
 }
-.shell-topbar-account-menu button {
+.shell-topbar-account-menu button:where(:not(.client-portal, .client-portal *)){
   color: var(--ace-danger)
 }
-html[data-theme="dark"] .shell-topbar {
+html[data-theme="dark"] .shell-topbar:where(:not(.client-portal, .client-portal *)){
   border-color: var(--ace-border);
   box-shadow: 0 4px 16px rgba(0,0,0,.18)
 }
-html[data-theme="dark"] :is(.shell-topbar-search,.shell-topbar-icon-button) {
+html[data-theme="dark"] :is(.shell-topbar-search,.shell-topbar-icon-button):where(:not(.client-portal, .client-portal *)){
   color: var(--ace-accent-hover);
   background: var(--ace-surface-input);
   border-color: var(--ace-border-strong)
 }
-html[data-theme="dark"] .shell-topbar-menu,
-html[data-theme="dark"] .shell-topbar-search input,
-html[data-theme="dark"] .shell-topbar-user-button {
+html[data-theme="dark"] .shell-topbar-menu:where(:not(.client-portal, .client-portal *)),html[data-theme="dark"] .shell-topbar-search input:where(:not(.client-portal, .client-portal *)),html[data-theme="dark"] .shell-topbar-user-button:where(:not(.client-portal, .client-portal *)){
   color: var(--ace-text-primary)
 }
-html[data-theme="dark"] .shell-topbar-search input::placeholder {
+html[data-theme="dark"] .shell-topbar-search input:where(:not(.client-portal, .client-portal *))::placeholder{
   color: var(--ace-text-tertiary)
 }
-html[data-theme="dark"] :is(.shell-global-results,.shell-topbar-menu) {
+html[data-theme="dark"] :is(.shell-global-results,.shell-topbar-menu):where(:not(.client-portal, .client-portal *)){
   background: var(--ace-surface);
   border-color: var(--ace-border-strong);
   box-shadow: 0 16px 30px rgba(0,0,0,.35)
 }
-html[data-theme="dark"] :is(.shell-topbar-icon-button:hover,.shell-topbar-icon-button[aria-expanded="true"],.shell-topbar-user-button:hover,.shell-topbar-user-button[aria-expanded="true"],.shell-topbar-menu :is(a,button):hover,.shell-global-results a:hover,.shell-global-results a:focus-visible) {
+html[data-theme="dark"] :is(.shell-topbar-icon-button:hover,.shell-topbar-icon-button[aria-expanded="true"],.shell-topbar-user-button:hover,.shell-topbar-user-button[aria-expanded="true"],.shell-topbar-menu :is(a,button):hover,.shell-global-results a:hover,.shell-global-results a:focus-visible):where(:not(.client-portal, .client-portal *)){
   color: var(--ace-text-primary);
   background: var(--ace-surface-raised);
   border-color: var(--ace-accent)
@@ -3515,14 +3484,14 @@ html[data-theme="dark"] :is(.shell-topbar-icon-button:hover,.shell-topbar-icon-b
 @media (max-width: 900px) {
   .shell-theme-toggle { display: none; }
 }
-html[data-theme="dark"] .shell-topbar-badge {
+html[data-theme="dark"] .shell-topbar-badge:where(:not(.client-portal, .client-portal *)){
   border-color: var(--ace-surface-nav)
 }
 html[data-theme="dark"] .shell-search-result-avatar {
   color: var(--ace-accent-hover);
   background: var(--ace-surface-raised)
 }
-html[data-theme="dark"] :is(.shell-global-results small,.shell-topbar-menu span,.shell-topbar-menu-title,.shell-topbar-empty) {
+html[data-theme="dark"] :is(.shell-global-results small,.shell-topbar-menu span,.shell-topbar-menu-title,.shell-topbar-empty):where(:not(.client-portal, .client-portal *)){
   color: var(--ace-text-tertiary)
 }
 @media (max-width: 1180px) {
@@ -3583,33 +3552,22 @@ html[data-theme="dark"] :is(.shell-global-results small,.shell-topbar-menu span,
 }
 
 
-.btn,
-.nav-link,
-.shell-label,
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
+.btn:where(:not(.client-portal, .client-portal *)),.nav-link:where(:not(.client-portal, .client-portal *)),.shell-label:where(:not(.client-portal, .client-portal *)),h1:where(:not(.client-portal, .client-portal *)),h2:where(:not(.client-portal, .client-portal *)),h3:where(:not(.client-portal, .client-portal *)),h4:where(:not(.client-portal, .client-portal *)),h5:where(:not(.client-portal, .client-portal *)),h6:where(:not(.client-portal, .client-portal *)){
   font-family: 'Montserrat',Arial,sans-serif
 }
-h1,
-h2,
-h3,
-h4 {
+h1:where(:not(.client-portal, .client-portal *)),h2:where(:not(.client-portal, .client-portal *)),h3:where(:not(.client-portal, .client-portal *)),h4:where(:not(.client-portal, .client-portal *)){
   color: var(--ace-navy);
   letter-spacing: -.025em
 }
-h1 {
+h1:where(:not(.client-portal, .client-portal *)){
   font-size: clamp(1.85rem, 2.5vw, 2.45rem);
   font-weight: 750
 }
-h2 {
+h2:where(:not(.client-portal, .client-portal *)){
   font-size: clamp(1.25rem, 1.8vw, 1.55rem);
   font-weight: 700
 }
-h3 {
+h3:where(:not(.client-portal, .client-portal *)){
   font-size: 1.05rem;
   font-weight: 700
 }
@@ -3663,6 +3621,7 @@ body:not(.has-app-shell) .nav-link:hover {
   align-items: center;
   justify-content: center;
   gap: 9px;
+  cursor: var(--ace-cursor-pointer, pointer)}.btn:where(:not(.client-portal, .client-portal *)){
   padding: 10px 17px;
   border: 1px solid transparent;
   border-radius: var(--ace-radius-sm);
@@ -3670,7 +3629,6 @@ body:not(.has-app-shell) .nav-link:hover {
   font-size: .82rem;
   font-weight: 700;
   line-height: 1;
-  cursor: var(--ace-cursor-pointer, pointer);
   transition: background-color .16s,border-color .16s,color .16s,transform .16s
 }
 .btn:hover {
@@ -3680,14 +3638,14 @@ body:not(.has-app-shell) .nav-link:hover {
   transform: translateY(0)
 }
 .btn:disabled {
-  opacity: .52;
   transform: none
-}
-.btn-primary {
+}.btn:disabled:where(:not(.client-portal, .client-portal *)){
+  opacity: .52}
+.btn-primary:where(:not(.client-portal, .client-portal *)){
   background: var(--ace-cyan);
   border-color: var(--ace-cyan)
 }
-.btn-primary:hover {
+.btn-primary:hover:where(:not(.client-portal, .client-portal *)){
   color: #fff;
   background: var(--ace-cyan-dark);
   border-color: var(--ace-cyan-dark)
@@ -3711,12 +3669,12 @@ body:not(.has-app-shell) .nav-link:hover {
   background: var(--ace-danger);
   border-color: var(--ace-danger)
 }
-.btn-outline {
+.btn-outline:where(:not(.client-portal, .client-portal *)){
   color: var(--ace-navy);
   background: #fff;
   border-color: var(--ace-line-strong)
 }
-.btn-outline:hover {
+.btn-outline:hover:where(:not(.client-portal, .client-portal *)){
   color: var(--ace-navy);
   background: var(--ace-sky);
   border-color: var(--ace-cyan)
@@ -3733,25 +3691,17 @@ body:not(.has-app-shell) .nav-link:hover {
   width: 100%
 }
 .btn .ui-icon {
-  width: 17px;
+  width: 17px}.btn .ui-icon:where(:not(.client-portal, .client-portal *)){
   height: 17px
 }
 .btn-primary .ui-icon,
 .btn-secondary .ui-icon {
   filter: brightness(0) invert(1)
 }
-.btn-danger .ui-icon,
-.btn-outline .ui-icon {
+.btn-danger .ui-icon:where(:not(.client-portal, .client-portal *)),.btn-outline .ui-icon:where(:not(.client-portal, .client-portal *)){
   filter: none
 }
-.btn:focus-visible,
-.form-input:focus-visible,
-.form-select:focus-visible,
-.form-textarea:focus-visible,
-.modal-close:focus-visible,
-.settings-tab:focus-visible,
-.shell-collapse:focus-visible,
-.shell-link:focus-visible {
+.btn:focus-visible:where(:not(.client-portal, .client-portal *)),.form-input:focus-visible:where(:not(.client-portal, .client-portal *)),.form-select:focus-visible:where(:not(.client-portal, .client-portal *)),.form-textarea:focus-visible:where(:not(.client-portal, .client-portal *)),.modal-close:focus-visible:where(:not(.client-portal, .client-portal *)),.settings-tab:focus-visible:where(:not(.client-portal, .client-portal *)),.shell-collapse:focus-visible:where(:not(.client-portal, .client-portal *)),.shell-link:focus-visible:where(:not(.client-portal, .client-portal *)){
   outline: rgba(8, 162, 194, .22) solid 3px;
   outline-offset: 2px
 }
@@ -3760,8 +3710,7 @@ body:not(.has-app-shell) .nav-link:hover {
   flex-direction: column;
   gap: 7px
 }
-.filter-label,
-.form-label {
+.filter-label:where(:not(.client-portal, .client-portal *)),.form-label:where(:not(.client-portal, .client-portal *)){
   color: var(--ace-text);
   font-size: .79rem;
   font-weight: 700
@@ -3769,7 +3718,7 @@ body:not(.has-app-shell) .nav-link:hover {
 .form-input,
 .form-select,
 .form-textarea {
-  width: 100%;
+  width: 100%}.form-input:where(:not(.client-portal, .client-portal *)),.form-select:where(:not(.client-portal, .client-portal *)),.form-textarea:where(:not(.client-portal, .client-portal *)){
   min-height: 44px;
   padding: 10px 13px;
   color: var(--ace-text);
@@ -3782,22 +3731,18 @@ body:not(.has-app-shell) .nav-link:hover {
   min-height: 104px;
   resize: vertical
 }
-.form-input:hover,
-.form-select:hover,
-.form-textarea:hover {
+.form-input:hover:where(:not(.client-portal, .client-portal *)),.form-select:hover:where(:not(.client-portal, .client-portal *)),.form-textarea:hover:where(:not(.client-portal, .client-portal *)){
   border-color: #75bdcc
 }
-.form-input:focus,
-.form-select:focus,
-.form-textarea:focus {
+.form-input:focus:where(:not(.client-portal, .client-portal *)),.form-select:focus:where(:not(.client-portal, .client-portal *)),.form-textarea:focus:where(:not(.client-portal, .client-portal *)){
   border-color: var(--ace-cyan);
   box-shadow: 0 0 0 3px rgba(8,162,194,.1)
 }
 .form-input:disabled {
-  color: #718b94;
-  background: #f3f8f9;
   cursor: var(--ace-cursor-not-allowed, not-allowed)
-}
+}.form-input:disabled:where(:not(.client-portal, .client-portal *)){
+  color: #718b94;
+  background: #f3f8f9}
 .form-help {
   color: var(--ace-muted);
   font-size: .73rem
@@ -3885,40 +3830,37 @@ body:not(.has-app-shell) .nav-link:hover {
   overflow: visible
 }
 .shell-brand a > img {
-  object-fit: contain;
+  object-fit: contain}.shell-brand a > img:where(:not(.client-portal, .client-portal *)){
   filter: brightness(0) invert(1)
 }
-.shell-collapse {
+.shell-collapse:where(:not(.client-portal, .client-portal *)){
   box-shadow: 0 5px 16px rgba(7,59,76,.1)
 }
 .shell-nav {
   gap: 5px
 }
 .shell-link {
-  gap: 13px;
+  gap: 13px}.shell-link:where(:not(.client-portal, .client-portal *)){
   font-weight: 650
 }
-.shell-link.active {
+.shell-link.active:where(:not(.client-portal, .client-portal *)){
   background: var(--ace-cyan);
   box-shadow: none
 }
-.shell-collapse .shell-icon,
-.shell-link .shell-icon,
-.shell-logout .shell-icon,
-.shell-mobile-toggle .shell-icon {
+.shell-collapse .shell-icon:where(:not(.client-portal, .client-portal *)),.shell-link .shell-icon:where(:not(.client-portal, .client-portal *)),.shell-logout .shell-icon:where(:not(.client-portal, .client-portal *)),.shell-mobile-toggle .shell-icon:where(:not(.client-portal, .client-portal *)){
   filter: brightness(0) invert(1)
 }
 .shell-account {
   grid-template-columns: 40px minmax(0,1fr) 36px
 }
-.shell-avatar {
+.shell-avatar:where(:not(.client-portal, .client-portal *)){
   color: var(--ace-navy);
   background: #fff
 }
-.shell-user strong {
+.shell-user strong:where(:not(.client-portal, .client-portal *)){
   color: #fff
 }
-.shell-user span {
+.shell-user span:where(:not(.client-portal, .client-portal *)){
   color: #a9ccd4
 }
 .shell-logout {
@@ -3928,12 +3870,12 @@ body:not(.has-app-shell) .nav-link:hover {
   border-color: rgba(255,255,255,.2);
   background: rgba(255,255,255,.08)
 }
-.shell-collapse {
+.shell-collapse:where(:not(.client-portal, .client-portal *)){
   color: #fff;
   background: var(--ace-cyan);
   border-color: var(--ace-cyan)
 }
-.shell-collapse:hover {
+.shell-collapse:hover:where(:not(.client-portal, .client-portal *)){
   background: #0788a4;
   border-color: #0788a4
 }
@@ -4161,8 +4103,7 @@ body:not(.has-app-shell) .nav-link:hover {
   border-radius: 8px;
   background: #fff
 }
-.pagination button.active,
-.pagination button:not(:disabled):hover {
+.pagination button.active:where(:not(.client-portal, .client-portal *)),.pagination button:not(:disabled):hover:where(:not(.client-portal, .client-portal *)){
   color: #fff;
   background: var(--ace-cyan);
   border-color: var(--ace-cyan)
@@ -5329,7 +5270,7 @@ html[data-theme="dark"] .clock-kicker {
   cursor: var(--ace-cursor-pointer, pointer)
 }
 .theme-option:has(input:disabled) {
-  cursor: var(--ace-cursor-not-allowed, not-allowed);
+  cursor: var(--ace-cursor-not-allowed, not-allowed)}.theme-option:has(input:disabled):where(:not(.client-portal, .client-portal *)){
   opacity: .62
 }
 .theme-label small {
@@ -6769,19 +6710,7 @@ button:disabled {
 .table tbody tr {
   transition: none
 }
-.btn:not(:disabled),
-.demo-account,
-.faq-question,
-.modal-close,
-.nav-link,
-.pagination button:not(:disabled),
-.project-card-action,
-.settings-tab,
-.shell-collapse,
-.shell-link,
-.shell-logout,
-.shell-mobile-toggle,
-.toast-close {
+.btn:not(:disabled):where(:not(.client-portal, .client-portal *)),.demo-account:where(:not(.client-portal, .client-portal *)),.faq-question:where(:not(.client-portal, .client-portal *)),.modal-close:where(:not(.client-portal, .client-portal *)),.nav-link:where(:not(.client-portal, .client-portal *)),.pagination button:not(:disabled):where(:not(.client-portal, .client-portal *)),.project-card-action:where(:not(.client-portal, .client-portal *)),.settings-tab:where(:not(.client-portal, .client-portal *)),.shell-collapse:where(:not(.client-portal, .client-portal *)),.shell-link:where(:not(.client-portal, .client-portal *)),.shell-logout:where(:not(.client-portal, .client-portal *)),.shell-mobile-toggle:where(:not(.client-portal, .client-portal *)),.toast-close:where(:not(.client-portal, .client-portal *)){
   transition: color .16s,background-color .16s,border-color .16s,box-shadow .16s,transform .16s
 }
 .btn:not(:disabled):hover,
@@ -6808,10 +6737,10 @@ button:disabled {
 }
 .btn > .ui-icon {
   width: 17px;
-  height: 17px;
   flex: 0 0 17px;
   object-fit: contain
-}
+}.btn > .ui-icon:where(:not(.client-portal, .client-portal *)){
+  height: 17px}
 .btn-sm > .ui-icon {
   width: 15px;
   height: 15px;
@@ -6821,8 +6750,7 @@ button:disabled {
 .btn-secondary > .ui-icon {
   filter: brightness(0) invert(1)
 }
-.btn-danger > .ui-icon,
-.btn-outline > .ui-icon {
+.btn-danger > .ui-icon:where(:not(.client-portal, .client-portal *)),.btn-outline > .ui-icon:where(:not(.client-portal, .client-portal *)){
   filter: none
 }
 .table .btn {
@@ -6909,9 +6837,9 @@ button:disabled {
   box-shadow: var(--ace-shadow-xs)
 }
 .form-select {
-  padding-right: 42px;
   appearance: none
-}
+}.form-select:where(:not(.client-portal, .client-portal *)){
+  padding-right: 42px}
 .modal .form-actions {
   justify-content: flex-end;
   padding-top: 4px
@@ -6940,7 +6868,7 @@ button:disabled {
 .admin-table-toolbar .table-search {
   order: 2
 }
-.pagination button:disabled {
+.pagination button:disabled:where(:not(.client-portal, .client-portal *)){
   opacity: .48;
   background: #f4f8f9
 }
@@ -7089,7 +7017,7 @@ html[data-font-size="large"] body {
   }
   .shell-mobile-toggle {
     top: 18px;
-    left: 18px;
+    left: 18px}.shell-mobile-toggle:where(:not(.client-portal, .client-portal *)){
     border-radius: 9px
   }
   .admin-section-header,
@@ -8362,7 +8290,7 @@ body {
   padding-top: 0;
   border-top: 0
 }
-.shell-nav-label {
+.shell-nav-label:where(:not(.client-portal, .client-portal *)){
   letter-spacing: .14em
 }
 .shell-link {
@@ -8370,7 +8298,7 @@ body {
 }
 .shell-link.active::before {
   content: '';
-  position: absolute;
+  position: absolute}.shell-link.active:where(:not(.client-portal, .client-portal *))::before{
   background: #fff
 }
 .admin-section-header,
@@ -8487,32 +8415,25 @@ body {
   gap: 8px;
   margin-bottom: 20px
 }
-.filter-label,
-.form-label {
+.filter-label:where(:not(.client-portal, .client-portal *)),.form-label:where(:not(.client-portal, .client-portal *)){
   color: #315c68;
   letter-spacing: .01em
 }
-.form-input,
-.form-select,
-.form-textarea {
+.form-input:where(:not(.client-portal, .client-portal *)),.form-select:where(:not(.client-portal, .client-portal *)),.form-textarea:where(:not(.client-portal, .client-portal *)){
   background: #fff;
   border-color: #b8d9e1
 }
-.form-input:hover,
-.form-select:hover,
-.form-textarea:hover {
+.form-input:hover:where(:not(.client-portal, .client-portal *)),.form-select:hover:where(:not(.client-portal, .client-portal *)),.form-textarea:hover:where(:not(.client-portal, .client-portal *)){
   background: #fcfeff
 }
-.form-input:focus,
-.form-select:focus,
-.form-textarea:focus {
+.form-input:focus:where(:not(.client-portal, .client-portal *)),.form-select:focus:where(:not(.client-portal, .client-portal *)),.form-textarea:focus:where(:not(.client-portal, .client-portal *)){
   background: #fff;
   box-shadow: 0 0 0 4px rgba(8,162,194,.12)
 }
-.btn-primary {
+.btn-primary:where(:not(.client-portal, .client-portal *)){
   box-shadow: 0 5px 12px rgba(8,162,194,.17)
 }
-.btn-primary:hover {
+.btn-primary:hover:where(:not(.client-portal, .client-portal *)){
   box-shadow: 0 7px 16px rgba(8,162,194,.22)
 }
 .btn-danger {
@@ -8707,7 +8628,7 @@ body {
 .main-content {
   animation: none
 }
-.btn {
+.btn:where(:not(.client-portal, .client-portal *)){
   min-height: 42px;
   border-radius: 9px;
   letter-spacing: .005em
@@ -8720,32 +8641,24 @@ body {
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   :is(button:not(.shell-collapse), input[type="button"], input[type="submit"], input[type="reset"], a.btn, .preview-action):not(:disabled):not([aria-disabled="true"]) {
-    transition: transform 160ms cubic-bezier(.16, 1, .3, 1),box-shadow 160ms cubic-bezier(.16, 1, .3, 1);
     will-change: transform
-  }
+  }:is(button:not(.shell-collapse), input[type="button"], input[type="submit"], input[type="reset"], a.btn, .preview-action):not(:disabled):not([aria-disabled="true"]):where(:not(.client-portal, .client-portal *)){
+    transition: transform 160ms cubic-bezier(.16, 1, .3, 1),box-shadow 160ms cubic-bezier(.16, 1, .3, 1)}
   :is(button:not(.shell-collapse), input[type="button"], input[type="submit"], input[type="reset"], a.btn, .preview-action):not(:disabled):not([aria-disabled="true"]):hover {
     transform: translateY(-1px)
   }
   :is(button:not(.shell-collapse), input[type="button"], input[type="submit"], input[type="reset"], a.btn, .preview-action):not(:disabled):not([aria-disabled="true"]):active {
     transform: translateY(0) scale(.97)
   }
-  :is(.btn, .preview-action):not(:disabled):not([aria-disabled="true"]):hover {
+  :is(.btn, .preview-action):not(:disabled):not([aria-disabled="true"]):hover:where(:not(.client-portal, .client-portal *)){
     box-shadow: 0 8px 18px rgba(7, 59, 76, .16)
   }
 }
-.btn:focus-visible,
-.nav-link:focus-visible,
-.path-link:focus-visible,
-.settings-tab:focus-visible,
-.shell-collapse:focus-visible,
-.shell-link:focus-visible,
-.shell-mobile-toggle:focus-visible {
+.btn:focus-visible:where(:not(.client-portal, .client-portal *)),.nav-link:focus-visible:where(:not(.client-portal, .client-portal *)),.path-link:focus-visible:where(:not(.client-portal, .client-portal *)),.settings-tab:focus-visible:where(:not(.client-portal, .client-portal *)),.shell-collapse:focus-visible:where(:not(.client-portal, .client-portal *)),.shell-link:focus-visible:where(:not(.client-portal, .client-portal *)),.shell-mobile-toggle:focus-visible:where(:not(.client-portal, .client-portal *)){
   outline: rgba(8,162,194,.3) solid 3px;
   outline-offset: 3px
 }
-.form-input,
-.form-select,
-.form-textarea {
+.form-input:where(:not(.client-portal, .client-portal *)),.form-select:where(:not(.client-portal, .client-portal *)),.form-textarea:where(:not(.client-portal, .client-portal *)){
   border-radius: 9px
 }
 .admin-remarks-section,
@@ -8764,22 +8677,21 @@ body {
 }
 .table thead th,
 table thead th {
+  text-transform: uppercase
+}.table thead th:where(:not(.client-portal, .client-portal *)),table thead th:where(:not(.client-portal, .client-portal *)){
   color: var(--ace-navy);
   font-size: .7rem;
-  letter-spacing: .055em;
-  text-transform: uppercase
-}
+  letter-spacing: .055em}
 .table tbody td,
 table tbody td {
   padding-top: 15px;
-  padding-bottom: 15px;
+  padding-bottom: 15px}.table tbody td:where(:not(.client-portal, .client-portal *)),table tbody td:where(:not(.client-portal, .client-portal *)){
   color: #184a5a;
   font-size: .86rem;
   font-weight: 600;
   line-height: 1.45
 }
-.table tbody td:first-child,
-table tbody td:first-child {
+.table tbody td:first-child:where(:not(.client-portal, .client-portal *)),table tbody td:first-child:where(:not(.client-portal, .client-portal *)){
   color: var(--ace-navy);
   font-weight: 750
 }
@@ -8787,12 +8699,10 @@ table tbody td:first-child {
 table tbody tr {
   border-bottom-color: #cfe3e8
 }
-.table tbody tr:nth-child(even),
-table tbody tr:nth-child(even) {
+.table tbody tr:nth-child(even):where(:not(.client-portal, .client-portal *)),table tbody tr:nth-child(even):where(:not(.client-portal, .client-portal *)){
   background: #fbfeff
 }
-.table tbody tr:hover,
-table tbody tr:hover {
+.table tbody tr:hover:where(:not(.client-portal, .client-portal *)),table tbody tr:hover:where(:not(.client-portal, .client-portal *)){
   background: var(--ace-sky)!important
 }
 .table td .badge,
@@ -9027,13 +8937,13 @@ html[data-theme="dark"] body {
   background: var(--ace-page-bg);
   color: var(--ace-text-primary)
 }
-html[data-theme="dark"] :is(h1,h2,h3,h4,h5,h6,.dashboard-title,.welcome-title,.settings-title,.reports-title,.time-entries-title,.admin-section-header h1,.section-title,.modal-title,.table-header h2) {
+html[data-theme="dark"] :is(h1,h2,h3,h4,h5,h6,.dashboard-title,.welcome-title,.settings-title,.reports-title,.time-entries-title,.admin-section-header h1,.section-title,.modal-title,.table-header h2):where(:not(.client-portal, .client-portal *)){
   color: var(--ace-text-primary)!important
 }
-html[data-theme="dark"] :is(p,.dashboard-subtitle,.welcome-subtitle,.settings-subtitle,.reports-subtitle,.time-entries-subtitle,.admin-section-header p,.form-help,.analytics-detail,.analytics-label,.summary-label,.stat-label) {
+html[data-theme="dark"] :is(p,.dashboard-subtitle,.welcome-subtitle,.settings-subtitle,.reports-subtitle,.time-entries-subtitle,.admin-section-header p,.form-help,.analytics-detail,.analytics-label,.summary-label,.stat-label):where(:not(.client-portal, .client-portal *)){
   color: var(--ace-text-secondary)!important
 }
-html[data-theme="dark"] :is(.eyebrow,.admin-section-kicker,.section-kicker,.path-label,.hero-eyebrow) {
+html[data-theme="dark"] :is(.eyebrow,.admin-section-kicker,.section-kicker,.path-label,.hero-eyebrow):where(:not(.client-portal, .client-portal *)){
   color: var(--ace-text-tertiary)!important
 }
 html[data-theme="dark"] .analytics-tooltip::after {
@@ -9074,53 +8984,52 @@ html[data-theme="dark"] .analytics-date-range .analytics-range {
 body[data-admin-view="audit"] #sectionAction {
   display: none!important
 }
-html[data-theme="dark"] :is(.modal-header,.modal-footer,.modal-body,.table-header,.table thead,table thead,.table tbody tr:nth-child(even),table tbody tr:nth-child(even),.theme-preview-header,.notification-option,.security-option,.session-detail,.profile-avatar-section,.preview-activity) {
+html[data-theme="dark"] :is(.modal-header,.modal-footer,.modal-body,.table-header,.table thead,table thead,.table tbody tr:nth-child(even),table tbody tr:nth-child(even),.theme-preview-header,.notification-option,.security-option,.session-detail,.profile-avatar-section,.preview-activity):where(:not(.client-portal, .client-portal *)){
   background: var(--ace-surface-raised)!important;
   border-color: var(--ace-border)!important
 }
-html[data-theme="dark"] :is(.form-input,.form-select,.form-textarea,.table-search) {
+html[data-theme="dark"] :is(.form-input,.form-select,.form-textarea,.table-search):where(:not(.client-portal, .client-portal *)){
   color: var(--ace-text-primary);
   background-color: var(--ace-surface-input)!important;
   border-color: var(--ace-border-strong);
   box-shadow: none
 }
-html[data-theme="dark"] :is(.form-input,.form-select,.form-textarea,.table-search)::placeholder {
+html[data-theme="dark"] :is(.form-input,.form-select,.form-textarea,.table-search):where(:not(.client-portal, .client-portal *))::placeholder{
   color: var(--ace-text-tertiary)
 }
-html[data-theme="dark"] :is(.form-input,.form-select,.form-textarea,.table-search):hover {
+html[data-theme="dark"] :is(.form-input,.form-select,.form-textarea,.table-search):hover:where(:not(.client-portal, .client-portal *)){
   border-color: var(--ace-text-tertiary)
 }
-html[data-theme="dark"] :is(.form-input,.form-select,.form-textarea,.table-search):focus {
+html[data-theme="dark"] :is(.form-input,.form-select,.form-textarea,.table-search):focus:where(:not(.client-portal, .client-portal *)){
   border-color: var(--ace-accent);
   box-shadow: 0 0 0 3px var(--ace-focus)
 }
-html[data-theme="dark"] :is(.form-input,.form-select,.form-textarea):disabled {
+html[data-theme="dark"] :is(.form-input,.form-select,.form-textarea):disabled:where(:not(.client-portal, .client-portal *)){
   color: var(--ace-text-disabled);
   background: var(--ace-page-subtle)
 }
-html[data-theme="dark"] :is(.btn:focus-visible,.form-input:focus-visible,.form-select:focus-visible,.form-textarea:focus-visible,.settings-tab:focus-visible,.shell-link:focus-visible,.shell-collapse:focus-visible,.modal-close:focus-visible,.nav-link:focus-visible) {
+html[data-theme="dark"] :is(.btn:focus-visible,.form-input:focus-visible,.form-select:focus-visible,.form-textarea:focus-visible,.settings-tab:focus-visible,.shell-link:focus-visible,.shell-collapse:focus-visible,.modal-close:focus-visible,.nav-link:focus-visible):where(:not(.client-portal, .client-portal *)){
   outline-color: var(--ace-focus)
 }
-html[data-theme="dark"] .btn-primary {
+html[data-theme="dark"] .btn-primary:where(:not(.client-portal, .client-portal *)){
   background: var(--ace-accent);
   border-color: var(--ace-accent)
 }
-html[data-theme="dark"] .btn-primary:hover {
+html[data-theme="dark"] .btn-primary:hover:where(:not(.client-portal, .client-portal *)){
   color: #fff;
   background: var(--ace-accent-hover);
   border-color: var(--ace-accent-hover)
 }
-html[data-theme="dark"] .btn-primary:active {
+html[data-theme="dark"] .btn-primary:active:where(:not(.client-portal, .client-portal *)){
   background: var(--ace-accent-active);
   border-color: var(--ace-accent-active)
 }
-html[data-theme="dark"] .btn-outline,
-html[data-theme="dark"] .btn-secondary {
+html[data-theme="dark"] .btn-outline:where(:not(.client-portal, .client-portal *)),html[data-theme="dark"] .btn-secondary:where(:not(.client-portal, .client-portal *)){
   color: var(--ace-text-primary);
   background: 0 0;
   border-color: var(--ace-border-strong)
 }
-html[data-theme="dark"] :is(.btn-secondary,.btn-outline):hover {
+html[data-theme="dark"] :is(.btn-secondary,.btn-outline):hover:where(:not(.client-portal, .client-portal *)){
   color: var(--ace-text-primary);
   background: var(--ace-surface-raised);
   border-color: var(--ace-text-tertiary)
@@ -9135,20 +9044,20 @@ html[data-theme="dark"] .btn-danger:hover {
   background: var(--ace-error);
   border-color: var(--ace-error)
 }
-html[data-theme="dark"] .btn:disabled {
+html[data-theme="dark"] .btn:disabled:where(:not(.client-portal, .client-portal *)){
   color: var(--ace-text-disabled);
   background: var(--ace-surface-raised);
   border-color: var(--ace-border);
   opacity: 1
 }
-html[data-theme="dark"] .shell-link {
+html[data-theme="dark"] .shell-link:where(:not(.client-portal, .client-portal *)){
   color: var(--ace-text-secondary)
 }
-html[data-theme="dark"] .shell-link:hover {
+html[data-theme="dark"] .shell-link:hover:where(:not(.client-portal, .client-portal *)){
   color: var(--ace-text-primary);
   background: var(--ace-surface-raised)
 }
-html[data-theme="dark"] .shell-link.active {
+html[data-theme="dark"] .shell-link.active:where(:not(.client-portal, .client-portal *)){
   color: var(--ace-text-primary);
   background: var(--ace-accent-muted);
   box-shadow: inset 2px 0 0 var(--ace-accent)
@@ -9166,13 +9075,13 @@ html[data-theme="dark"] :is(.nav-link.active,.settings-tab.active) {
   box-shadow: inset 0 -2px 0 var(--ace-accent)
 }
 html[data-theme="dark"] :is(.ui-icon,.shell-icon) {
-  filter: var(--ace-icon-muted-filter)!important;
   opacity: .72
-}
+}html[data-theme="dark"] :is(.ui-icon,.shell-icon):where(:not(.client-portal, .client-portal *)){
+  filter: var(--ace-icon-muted-filter)!important}
 html[data-theme="dark"] :is(.shell-link:hover .shell-icon,.shell-link.active .shell-icon,.clock-card .btn .ui-icon,.home-page .preview-action .ui-icon,.home-page .preview-action img) {
-  filter: var(--ace-icon-strong-filter)!important;
   opacity: 1
-}
+}html[data-theme="dark"] :is(.shell-link:hover .shell-icon,.shell-link.active .shell-icon,.clock-card .btn .ui-icon,.home-page .preview-action .ui-icon,.home-page .preview-action img):where(:not(.client-portal, .client-portal *)){
+  filter: var(--ace-icon-strong-filter)!important}
 html[data-theme="dark"] :is(.stat-icon .ui-icon,.summary-icon .ui-icon,.path-icon .ui-icon,.settings-tab.active .ui-icon) {
   opacity: .9
 }
@@ -9182,17 +9091,17 @@ html[data-theme="dark"] .btn-danger .ui-icon {
 html[data-theme="dark"] :is(.stat-number,.summary-value,.session-timer,.detail-value,.preview-clock,.preview-heading strong,.preview-metrics strong,.preview-summary strong,.analytics-card-header strong,.team-ring-label strong,.allocation-hours,.activity-date strong,.activity-duration,.detail-summary strong,.toast-message strong,.demo-account strong,.quick-access-heading span) {
   color: var(--ace-text-primary)!important
 }
-html[data-theme="dark"] :is(.table tbody td,table tbody td) {
+html[data-theme="dark"] :is(.table tbody td,table tbody td):where(:not(.client-portal, .client-portal *)){
   color: var(--ace-text-secondary);
   border-color: var(--ace-border)
 }
-html[data-theme="dark"] :is(.table tbody td:first-child,table tbody td:first-child,.table thead th,table thead th) {
+html[data-theme="dark"] :is(.table tbody td:first-child,table tbody td:first-child,.table thead th,table thead th):where(:not(.client-portal, .client-portal *)){
   color: var(--ace-text-primary)
 }
-html[data-theme="dark"] :is(.table tbody tr:nth-child(even),table tbody tr:nth-child(even)) {
+html[data-theme="dark"] :is(.table tbody tr:nth-child(even),table tbody tr:nth-child(even)):where(:not(.client-portal, .client-portal *)){
   background: var(--ace-surface-raised)!important
 }
-html[data-theme="dark"] :is(.table tbody tr:hover,table tbody tr:hover) {
+html[data-theme="dark"] :is(.table tbody tr:hover,table tbody tr:hover):where(:not(.client-portal, .client-portal *)){
   background: var(--ace-page-subtle)!important
 }
 html[data-theme="dark"] :is(.hours-chart,.allocation-track) {
@@ -9213,12 +9122,12 @@ html[data-theme="dark"] :is(.pagination button,.analytics-calendar-nav) {
   background: var(--ace-surface-input);
   border-color: var(--ace-border-strong)
 }
-html[data-theme="dark"] :is(.pagination button:not(:disabled):hover,.pagination button.active,.analytics-calendar-nav:hover) {
+html[data-theme="dark"] :is(.pagination button:not(:disabled):hover,.pagination button.active,.analytics-calendar-nav:hover):where(:not(.client-portal, .client-portal *)){
   color: #fff;
   background: var(--ace-accent);
   border-color: var(--ace-accent)
 }
-html[data-theme="dark"] .pagination button:disabled {
+html[data-theme="dark"] .pagination button:disabled:where(:not(.client-portal, .client-portal *)){
   color: var(--ace-text-disabled);
   background: var(--ace-page-subtle);
   border-color: var(--ace-border);
@@ -9263,7 +9172,7 @@ html[data-theme="dark"] :is(.empty-state,.modal-empty-state) {
 html[data-theme="dark"] :is(input[type="checkbox"],input[type="radio"]) {
   accent-color: var(--ace-accent)
 }
-html[data-theme="dark"] :is(.form-input,.form-select,.form-textarea) option {
+html[data-theme="dark"] :is(.form-input,.form-select,.form-textarea) option:where(:not(.client-portal, .client-portal *)){
   color: var(--ace-text-primary);
   background: var(--ace-surface-input)
 }
@@ -9314,7 +9223,7 @@ html[data-theme="dark"] :is(.shell-skeleton-title,.shell-skeleton-subtitle,.shel
   right: -14px;
   top: 24px;
   width: 28px;
-  height: 28px;
+  height: 28px}.shell-collapse:where(:not(.client-portal, .client-portal *)){
   border-radius: 7px
 }
 .shell-nav {
@@ -9327,10 +9236,10 @@ html[data-theme="dark"] :is(.shell-skeleton-title,.shell-skeleton-subtitle,.shel
   gap: 2px
 }
 .shell-nav-label {
-  font: 700 .61rem 'Montserrat',Arial,sans-serif;
-  letter-spacing: .13em;
   text-transform: uppercase
-}
+}.shell-nav-label:where(:not(.client-portal, .client-portal *)){
+  font: 700 .61rem 'Montserrat',Arial,sans-serif;
+  letter-spacing: .13em}
 .shell-nav-group-toggle {
   display: flex;
   align-items: center;
@@ -9385,7 +9294,7 @@ html[data-theme="dark"] .shell-nav-group-toggle b {
   color: var(--ace-accent-hover)
 }
 .shell-link {
-  gap: 11px;
+  gap: 11px}.shell-link:where(:not(.client-portal, .client-portal *)){
   font-size: .79rem;
   font-weight: 650
 }
@@ -9395,7 +9304,7 @@ html[data-theme="dark"] .shell-nav-group-toggle b {
   flex-basis: 18px;
   opacity: .8
 }
-.shell-link.active {
+.shell-link.active:where(:not(.client-portal, .client-portal *)){
   box-shadow: inset 2px 0 0 var(--ace-cyan)
 }
 .shell-account-wrap {
@@ -9411,25 +9320,24 @@ html[data-theme="dark"] .shell-nav-group-toggle b {
   align-items: center;
   gap: 10px;
   padding: 8px;
-  color: inherit;
   text-align: left;
-  border: 1px solid transparent;
-  border-radius: 8px;
   cursor: var(--ace-cursor-pointer, pointer)
-}
-.shell-account:hover,
-.shell-account[aria-expanded="true"] {
+}.shell-account:where(:not(.client-portal, .client-portal *)){
+  color: inherit;
+  border: 1px solid transparent;
+  border-radius: 8px}
+.shell-account:hover:where(:not(.client-portal, .client-portal *)),.shell-account[aria-expanded="true"]:where(:not(.client-portal, .client-portal *)){
   border-color: rgba(255,255,255,.08)
 }
 .shell-avatar {
   width: 36px;
-  height: 36px;
+  height: 36px}.shell-avatar:where(:not(.client-portal, .client-portal *)){
   font-size: .68rem
 }
-.shell-user strong {
+.shell-user strong:where(:not(.client-portal, .client-portal *)){
   font-size: .75rem
 }
-.shell-user span {
+.shell-user span:where(:not(.client-portal, .client-portal *)){
   font-size: .65rem
 }
 .shell-account-menu-icon {
@@ -9445,7 +9353,7 @@ html[data-theme="dark"] .shell-nav-group-toggle b {
   left: 10px;
   display: grid;
   gap: 4px;
-  padding: 8px;
+  padding: 8px}.shell-account-menu:where(:not(.client-portal, .client-portal *)){
   background: var(--ace-navy);
   border: 1px solid rgba(255,255,255,.14);
   border-radius: 9px;
@@ -9459,18 +9367,18 @@ html[data-theme="dark"] .shell-nav-group-toggle b {
   display: flex;
   align-items: center;
   padding: 0 10px;
-  color: #fff;
   text-align: left;
+  cursor: var(--ace-cursor-pointer, pointer)
+}.shell-account-menu :is(a,button):where(:not(.client-portal, .client-portal *)){
+  color: #fff;
   background: 0 0;
   border: 0;
   border-radius: 6px;
-  font: 650 .72rem 'Montserrat',Arial,sans-serif;
-  cursor: var(--ace-cursor-pointer, pointer)
-}
-.shell-account-menu :is(a,button):hover {
+  font: 650 .72rem 'Montserrat',Arial,sans-serif}
+.shell-account-menu :is(a,button):hover:where(:not(.client-portal, .client-portal *)){
   background: rgba(255,255,255,.08)
 }
-.shell-account-menu button {
+.shell-account-menu button:where(:not(.client-portal, .client-portal *)){
   color: #ffccd3
 }
 .shell-collapsed .shell-brand {
@@ -9508,98 +9416,92 @@ html[data-theme="dark"] .shell-nav-group-toggle b {
   bottom: 10px;
   width: 180px
 }
-html[data-theme="dark"] .shell-account-wrap,
-html[data-theme="dark"] .shell-brand {
+html[data-theme="dark"] .shell-account-wrap:where(:not(.client-portal, .client-portal *)),html[data-theme="dark"] .shell-brand:where(:not(.client-portal, .client-portal *)){
   border-color: var(--ace-border)
 }
-html[data-theme="dark"] .shell-nav-label {
+html[data-theme="dark"] .shell-nav-label:where(:not(.client-portal, .client-portal *)){
   color: var(--ace-text-tertiary)
 }
-html[data-theme="dark"] .shell-account:hover,
-html[data-theme="dark"] .shell-account[aria-expanded="true"] {
+html[data-theme="dark"] .shell-account:hover:where(:not(.client-portal, .client-portal *)),html[data-theme="dark"] .shell-account[aria-expanded="true"]:where(:not(.client-portal, .client-portal *)){
   background: var(--ace-surface-raised);
   border-color: var(--ace-border)
 }
-html[data-theme="dark"] .shell-account-menu :is(a,button) {
+html[data-theme="dark"] .shell-account-menu :is(a,button):where(:not(.client-portal, .client-portal *)){
   color: var(--ace-text-secondary)
 }
-html[data-theme="dark"] .shell-account-menu :is(a,button):hover {
+html[data-theme="dark"] .shell-account-menu :is(a,button):hover:where(:not(.client-portal, .client-portal *)){
   color: var(--ace-text-primary);
   background: var(--ace-surface-raised)
 }
-html[data-theme="dark"] .shell-account-menu button {
+html[data-theme="dark"] .shell-account-menu button:where(:not(.client-portal, .client-portal *)){
   color: var(--ace-error)
 }
 html:not([data-theme="dark"]) .app-sidebar {
   background: #e4f2f5;
   border-right-color: #c5e0e6
 }
-html:not([data-theme="dark"]) .shell-account-wrap,
-html:not([data-theme="dark"]) .shell-brand {
+html:not([data-theme="dark"]) .shell-account-wrap:where(:not(.client-portal, .client-portal *)),html:not([data-theme="dark"]) .shell-brand:where(:not(.client-portal, .client-portal *)){
   border-color: #d3e8ed
 }
-html:not([data-theme="dark"]) .shell-brand a > img {
+html:not([data-theme="dark"]) .shell-brand a > img:where(:not(.client-portal, .client-portal *)){
   filter: none
 }
-html:not([data-theme="dark"]) .shell-nav-label {
+html:not([data-theme="dark"]) .shell-nav-label:where(:not(.client-portal, .client-portal *)){
   color: #68828a
 }
-html:not([data-theme="dark"]) .shell-link {
+html:not([data-theme="dark"]) .shell-link:where(:not(.client-portal, .client-portal *)){
   color: #496771
 }
-html:not([data-theme="dark"]) .shell-collapse .shell-icon,
-html:not([data-theme="dark"]) .shell-link .shell-icon,
-html:not([data-theme="dark"]) .shell-mobile-toggle .shell-icon {
+html:not([data-theme="dark"]) .shell-collapse .shell-icon:where(:not(.client-portal, .client-portal *)),html:not([data-theme="dark"]) .shell-link .shell-icon:where(:not(.client-portal, .client-portal *)),html:not([data-theme="dark"]) .shell-mobile-toggle .shell-icon:where(:not(.client-portal, .client-portal *)){
   filter: none
 }
-html:not([data-theme="dark"]) .shell-link:hover {
+html:not([data-theme="dark"]) .shell-link:hover:where(:not(.client-portal, .client-portal *)){
   color: #113b49;
   background: #e8f6f8
 }
-html:not([data-theme="dark"]) .shell-link.active {
+html:not([data-theme="dark"]) .shell-link.active:where(:not(.client-portal, .client-portal *)){
   color: #113b49;
   background: #dff2f5;
   box-shadow: inset 2px 0 0 #08a2c2
 }
-html:not([data-theme="dark"]) .shell-user strong {
+html:not([data-theme="dark"]) .shell-user strong:where(:not(.client-portal, .client-portal *)){
   color: #113b49
 }
-html:not([data-theme="dark"]) .shell-user span {
+html:not([data-theme="dark"]) .shell-user span:where(:not(.client-portal, .client-portal *)){
   color: #5f7a84
 }
-html:not([data-theme="dark"]) .shell-avatar {
+html:not([data-theme="dark"]) .shell-avatar:where(:not(.client-portal, .client-portal *)){
   color: #0b7894;
   background: #fff;
   border: 1px solid #cfe5e9
 }
-html:not([data-theme="dark"]) .shell-account:hover,
-html:not([data-theme="dark"]) .shell-account[aria-expanded="true"] {
+html:not([data-theme="dark"]) .shell-account:hover:where(:not(.client-portal, .client-portal *)),html:not([data-theme="dark"]) .shell-account[aria-expanded="true"]:where(:not(.client-portal, .client-portal *)){
   background: #e8f6f8;
   border-color: #cfe5e9
 }
-html:not([data-theme="dark"]) .shell-account-menu {
+html:not([data-theme="dark"]) .shell-account-menu:where(:not(.client-portal, .client-portal *)){
   background: #fff;
   border-color: #cfe5e9;
   box-shadow: 0 10px 24px rgba(7,59,76,.12)
 }
-html:not([data-theme="dark"]) .shell-account-menu :is(a,button) {
+html:not([data-theme="dark"]) .shell-account-menu :is(a,button):where(:not(.client-portal, .client-portal *)){
   color: #244d59
 }
-html:not([data-theme="dark"]) .shell-account-menu :is(a,button):hover {
+html:not([data-theme="dark"]) .shell-account-menu :is(a,button):hover:where(:not(.client-portal, .client-portal *)){
   background: #e8f6f8
 }
-html:not([data-theme="dark"]) .shell-account-menu button {
+html:not([data-theme="dark"]) .shell-account-menu button:where(:not(.client-portal, .client-portal *)){
   color: #b4233c
 }
-html[data-theme="dark"] .shell-mobile-toggle {
+html[data-theme="dark"] .shell-mobile-toggle:where(:not(.client-portal, .client-portal *)){
   background: var(--ace-surface-nav);
   border-color: var(--ace-border-strong);
   box-shadow: 0 6px 18px rgba(0,0,0,.34)
 }
 html[data-theme="dark"] .shell-mobile-toggle .shell-icon {
-  filter: brightness(0) invert(1)!important;
   opacity: 1
-}
+}html[data-theme="dark"] .shell-mobile-toggle .shell-icon:where(:not(.client-portal, .client-portal *)){
+  filter: brightness(0) invert(1)!important}
 .theme-option {
   position: relative;
   display: grid;
@@ -9786,22 +9688,22 @@ html[data-theme="dark"] .system-theme .theme-preview-content {
     margin: 0;
     padding: 0;
     transform: translateY(-50%);
+    transition: left .2s,background-color .2s,border-color .2s,box-shadow .2s
+  }.has-app-shell .shell-collapse:where(:not(.client-portal, .client-portal *)){
     color: #fff;
     background: #073b4b;
     border: 2px solid #fff;
     border-radius: 9px;
-    box-shadow: 0 8px 22px rgba(3, 43, 56, .28);
-    transition: left .2s,background-color .2s,border-color .2s,box-shadow .2s
-  }
+    box-shadow: 0 8px 22px rgba(3, 43, 56, .28)}
   .has-app-shell .shell-collapse .shell-icon {
     width: 18px;
     height: 18px;
-    filter: brightness(0) invert(1)!important;
     transition: transform .2s
-  }
+  }.has-app-shell .shell-collapse .shell-icon:where(:not(.client-portal, .client-portal *)){
+    filter: brightness(0) invert(1)!important}
   .has-app-shell .shell-collapse:active,
   .has-app-shell .shell-collapse:hover {
-    transform: translateY(-50%);
+    transform: translateY(-50%)}.has-app-shell .shell-collapse:active:where(:not(.client-portal, .client-portal *)),.has-app-shell .shell-collapse:hover:where(:not(.client-portal, .client-portal *)){
     background: #073b4b;
     border-color: #fff;
     box-shadow: 0 8px 22px rgba(3, 43, 56, .28)
@@ -9812,19 +9714,18 @@ html[data-theme="dark"] .system-theme .theme-preview-content {
   .has-app-shell.shell-collapsed .shell-collapse .shell-icon {
     transform: rotate(180deg)
   }
-  html[data-theme="dark"] .has-app-shell .shell-collapse {
+  html[data-theme="dark"] .has-app-shell .shell-collapse:where(:not(.client-portal, .client-portal *)){
     color: #fff;
     background: #073b4b;
     border-color: #5ed8e9;
     box-shadow: 0 8px 22px rgba(0, 0, 0, .38)
   }
-  html[data-theme="dark"] .has-app-shell .shell-collapse:active,
-  html[data-theme="dark"] .has-app-shell .shell-collapse:hover {
+  html[data-theme="dark"] .has-app-shell .shell-collapse:active:where(:not(.client-portal, .client-portal *)),html[data-theme="dark"] .has-app-shell .shell-collapse:hover:where(:not(.client-portal, .client-portal *)){
     background: #073b4b;
     border-color: #5ed8e9;
     box-shadow: 0 8px 22px rgba(0, 0, 0, .38)
   }
-  html[data-theme="dark"] .has-app-shell .shell-collapse .shell-icon {
+  html[data-theme="dark"] .has-app-shell .shell-collapse .shell-icon:where(:not(.client-portal, .client-portal *)){
     filter: brightness(0) invert(1)!important
   }
 }
@@ -10038,28 +9939,27 @@ body {
     .demo-account, .settings-tab, .project-card-action):hover {
   box-shadow: 12px 12px 24px rgba(44, 93, 108, .18),-9px -9px 19px var(--neo-shadow-light)
 }
-:is(.form-input, .form-select, .form-textarea, .table-search) {
+:is(.form-input, .form-select, .form-textarea, .table-search):where(:not(.client-portal, .client-portal *)){
   background-color: var(--neo-surface);
   border-color: rgba(255, 255, 255, .82);
   box-shadow: var(--neo-inset)
 }
-:is(.form-input, .form-select, .form-textarea, .table-search):focus {
+:is(.form-input, .form-select, .form-textarea, .table-search):focus:where(:not(.client-portal, .client-portal *)){
   background-color: #f7fcfd;
   border-color: rgba(8, 162, 194, .55);
   box-shadow: var(--neo-inset),0 0 0 3px rgba(8, 162, 194, .13)
 }
-.btn {
+.btn:where(:not(.client-portal, .client-portal *)){
   border-color: rgba(255, 255, 255, .72);
   box-shadow: var(--neo-raised-sm)
 }
-.btn:hover {
+.btn:hover:where(:not(.client-portal, .client-portal *)){
   box-shadow: 7px 7px 13px rgba(44, 93, 108, .17),-6px -6px 13px var(--neo-shadow-light)
 }
-.btn:active {
+.btn:active:where(:not(.client-portal, .client-portal *)){
   box-shadow: var(--neo-inset)
 }
-.btn-primary,
-.btn-secondary {
+.btn-primary:where(:not(.client-portal, .client-portal *)),.btn-secondary:where(:not(.client-portal, .client-portal *)){
   box-shadow: 6px 6px 13px rgba(3, 98, 124, .26),-4px -4px 10px rgba(255, 255, 255, .68)
 }
 .btn-danger {
@@ -10109,7 +10009,7 @@ html[data-theme="dark"] :is(.card, .feature-card, .step-card, .stat-card, .summa
   .session-item, .theme-preview, .quick-access, .demo-account) {
   box-shadow: 8px 8px 18px var(--neo-shadow-dark),-5px -5px 14px var(--neo-shadow-light)
 }
-html[data-theme="dark"] :is(.form-input, .form-select, .form-textarea, .table-search) {
+html[data-theme="dark"] :is(.form-input, .form-select, .form-textarea, .table-search):where(:not(.client-portal, .client-portal *)){
   box-shadow: var(--neo-inset)
 }
 .app-sidebar {
@@ -10118,7 +10018,7 @@ html[data-theme="dark"] :is(.form-input, .form-select, .form-textarea, .table-se
   box-shadow: 10px 0 22px rgba(36, 82, 95, .15),-3px 0 10px rgba(255, 255, 255, .8)
 }
 .shell-brand {
-  position: relative;
+  position: relative}.shell-brand:where(:not(.client-portal, .client-portal *)){
   border-bottom: 0!important;
   box-shadow: inset 0 -1px rgba(100, 153, 165, .16),0 7px 14px rgba(67, 112, 123, .08)
 }
@@ -10128,7 +10028,7 @@ html[data-theme="dark"] :is(.form-input, .form-select, .form-textarea, .table-se
   bottom: 0;
   left: 18px;
   height: 1px;
-  content: '';
+  content: ''}.shell-brand:where(:not(.client-portal, .client-portal *))::after{
   background: linear-gradient(90deg, transparent, rgba(8, 127, 164, .3), transparent)
 }
 .shell-nav {
@@ -10143,7 +10043,7 @@ html[data-theme="dark"] :is(.form-input, .form-select, .form-textarea, .table-se
   align-items: center;
   gap: 8px;
   margin: 0 0 7px;
-  padding: 0 12px;
+  padding: 0 12px}.shell-nav-label:where(:not(.client-portal, .client-portal *)){
   color: #63818a!important;
   font-size: .59rem;
   letter-spacing: .16em
@@ -10151,13 +10051,13 @@ html[data-theme="dark"] :is(.form-input, .form-select, .form-textarea, .table-se
 .shell-nav-label::after {
   height: 1px;
   flex: 1;
-  content: '';
+  content: ''}.shell-nav-label:where(:not(.client-portal, .client-portal *))::after{
   background: rgba(81, 130, 142, .2)
 }
 .shell-link {
   min-height: 44px;
   margin: 0;
-  padding: 0 13px;
+  padding: 0 13px}.shell-link:where(:not(.client-portal, .client-portal *)){
   color: #3d606b!important;
   background: 0 0;
   border: 1px solid transparent;
@@ -10166,13 +10066,13 @@ html[data-theme="dark"] :is(.form-input, .form-select, .form-textarea, .table-se
 .shell-link .shell-icon {
   opacity: .78
 }
-.shell-link:hover {
+.shell-link:hover:where(:not(.client-portal, .client-portal *)){
   color: #0b485a!important;
   background: #eaf7f9!important;
   border-color: rgba(255, 255, 255, .82);
   box-shadow: 5px 5px 10px rgba(46, 93, 104, .12),-4px -4px 9px rgba(255, 255, 255, .86)
 }
-.shell-link.active {
+.shell-link.active:where(:not(.client-portal, .client-portal *)){
   color: #063b4b!important;
   background: #e7f5f7!important;
   border-color: rgba(255, 255, 255, .95)!important;
@@ -10181,51 +10081,49 @@ html[data-theme="dark"] :is(.form-input, .form-select, .form-textarea, .table-se
 .shell-link.active::before {
   left: 6px;
   width: 4px;
-  height: 24px;
+  height: 24px}.shell-link.active:where(:not(.client-portal, .client-portal *))::before{
   background: var(--ace-cyan);
   border-radius: 999px
 }
 .shell-link.active .shell-icon {
   opacity: 1
 }
-.shell-account-wrap {
+.shell-account-wrap:where(:not(.client-portal, .client-portal *)){
   border-top: 0!important;
   background: linear-gradient(180deg, transparent, rgba(255, 255, 255, .36))
 }
-.shell-account {
+.shell-account:where(:not(.client-portal, .client-portal *)){
   border-color: rgba(255, 255, 255, .78);
   background: #e9f5f7;
   box-shadow: 5px 5px 11px rgba(46, 93, 104, .12),-4px -4px 10px rgba(255, 255, 255, .85)
 }
-.shell-account:hover,
-.shell-account[aria-expanded="true"] {
+.shell-account:hover:where(:not(.client-portal, .client-portal *)),.shell-account[aria-expanded="true"]:where(:not(.client-portal, .client-portal *)){
   background: #e4f2f5!important;
   box-shadow: var(--neo-inset)
 }
-.shell-account-menu {
+.shell-account-menu:where(:not(.client-portal, .client-portal *)){
   background: #eaf5f7;
   border-color: rgba(255, 255, 255, .9);
   box-shadow: var(--neo-raised)
 }
-.shell-account-menu :is(a, button) {
+.shell-account-menu :is(a, button):where(:not(.client-portal, .client-portal *)){
   color: #244d59!important;
   border-radius: 9px
 }
-.shell-account-menu :is(a, button):hover {
+.shell-account-menu :is(a, button):hover:where(:not(.client-portal, .client-portal *)){
   background: #f3fbfc!important;
   box-shadow: var(--neo-raised-sm)
 }
 @media (min-width: 901px) {
-  .has-app-shell .shell-collapse {
+  .has-app-shell .shell-collapse:where(:not(.client-portal, .client-portal *)){
     border-color: #e8f6f8;
     background: #e6f3f5;
     box-shadow: 6px 6px 13px rgba(34, 77, 90, .2),-4px -4px 10px #fff
   }
-  .has-app-shell .shell-collapse .shell-icon {
+  .has-app-shell .shell-collapse .shell-icon:where(:not(.client-portal, .client-portal *)){
     filter: none!important
   }
-  .has-app-shell .shell-collapse:active,
-  .has-app-shell .shell-collapse:hover {
+  .has-app-shell .shell-collapse:active:where(:not(.client-portal, .client-portal *)),.has-app-shell .shell-collapse:hover:where(:not(.client-portal, .client-portal *)){
     background: #e0f0f3;
     border-color: #fff;
     box-shadow: var(--neo-inset)
@@ -10241,7 +10139,7 @@ html[data-theme="dark"] :is(.form-input, .form-select, .form-textarea, .table-se
 @media (max-width: 900px) {
   .app-sidebar,
   .shell-collapsed .app-sidebar {
-    width: min(310px, 88vw);
+    width: min(310px, 88vw)}.app-sidebar:where(:not(.client-portal, .client-portal *)),.shell-collapsed .app-sidebar:where(:not(.client-portal, .client-portal *)){
     border-radius: 0 20px 20px 0;
     box-shadow: 14px 0 32px rgba(16, 59, 71, .24),-3px 0 10px #fff
   }
@@ -10253,7 +10151,7 @@ html[data-theme="dark"] :is(.form-input, .form-select, .form-textarea, .table-se
     gap: 18px
   }
   .shell-link {
-    min-height: 48px;
+    min-height: 48px}.shell-link:where(:not(.client-portal, .client-portal *)){
     font-size: .84rem;
     border-radius: 13px
   }
@@ -10261,17 +10159,17 @@ html[data-theme="dark"] :is(.form-input, .form-select, .form-textarea, .table-se
     width: 46px;
     height: 46px;
     display: grid;
-    place-items: center;
+    place-items: center}.shell-mobile-toggle:where(:not(.client-portal, .client-portal *)){
     color: #0b5365!important;
     background: #e8f5f7!important;
     border: 1px solid rgba(255, 255, 255, .9)!important;
     border-radius: 14px!important;
     box-shadow: 6px 6px 13px rgba(39, 84, 96, .17),-5px -5px 12px #fff
   }
-  .shell-mobile-toggle:active {
+  .shell-mobile-toggle:active:where(:not(.client-portal, .client-portal *)){
     box-shadow: var(--neo-inset)
   }
-  .shell-mobile-toggle .shell-icon {
+  .shell-mobile-toggle .shell-icon:where(:not(.client-portal, .client-portal *)){
     filter: none!important
   }
   .shell-account-wrap {
@@ -10282,33 +10180,30 @@ html[data-theme="dark"] .app-sidebar {
   background: linear-gradient(145deg, #123e4b 0, #0a2d37 100%)!important;
   box-shadow: 10px 0 24px rgba(0, 0, 0, .42)
 }
-html[data-theme="dark"] .shell-brand::after,
-html[data-theme="dark"] .shell-nav-label::after {
+html[data-theme="dark"] .shell-brand:where(:not(.client-portal, .client-portal *))::after,html[data-theme="dark"] .shell-nav-label:where(:not(.client-portal, .client-portal *))::after{
   background: rgba(151, 219, 229, .18)
 }
-html[data-theme="dark"] .shell-link {
+html[data-theme="dark"] .shell-link:where(:not(.client-portal, .client-portal *)){
   color: #bdd5db!important
 }
-html[data-theme="dark"] .shell-link:hover {
+html[data-theme="dark"] .shell-link:hover:where(:not(.client-portal, .client-portal *)){
   color: #fff!important;
   background: rgba(112, 181, 193, .12)!important;
   border-color: rgba(151, 219, 229, .14);
   box-shadow: 5px 5px 11px rgba(0, 0, 0, .26),-3px -3px 9px rgba(97, 160, 172, .1)
 }
-html[data-theme="dark"] .shell-link.active {
+html[data-theme="dark"] .shell-link.active:where(:not(.client-portal, .client-portal *)){
   color: #fff!important;
   background: rgba(8, 162, 194, .2)!important;
   border-color: rgba(126, 221, 235, .16)!important;
   box-shadow: inset 4px 4px 8px rgba(0, 0, 0, .25),inset -3px -3px 8px rgba(104, 192, 205, .1)!important
 }
-html[data-theme="dark"] .shell-account,
-html[data-theme="dark"] .shell-account-menu {
+html[data-theme="dark"] .shell-account:where(:not(.client-portal, .client-portal *)),html[data-theme="dark"] .shell-account-menu:where(:not(.client-portal, .client-portal *)){
   background: #103a46;
   border-color: rgba(151, 219, 229, .12);
   box-shadow: 5px 5px 11px rgba(0, 0, 0, .28),-3px -3px 9px rgba(95, 170, 184, .08)
 }
-html[data-theme="dark"] .shell-account:hover,
-html[data-theme="dark"] .shell-account[aria-expanded="true"] {
+html[data-theme="dark"] .shell-account:hover:where(:not(.client-portal, .client-portal *)),html[data-theme="dark"] .shell-account[aria-expanded="true"]:where(:not(.client-portal, .client-portal *)){
   background: #103a46!important;
   box-shadow: inset 4px 4px 8px rgba(0, 0, 0, .3),inset -3px -3px 8px rgba(95, 170, 184, .1)
 }
@@ -10320,16 +10215,16 @@ html[data-theme="dark"] {
   --neo-raised-sm: 4px 4px 9px rgba(0, 0, 0, .34),-3px -3px 8px rgba(76, 121, 130, .1);
   --neo-inset: inset 3px 3px 7px rgba(0, 0, 0, .5),inset -2px -2px 6px rgba(76, 121, 130, .12)
 }
-html[data-theme="dark"] :is(.form-input, .form-select, .form-textarea, .table-search) {
+html[data-theme="dark"] :is(.form-input, .form-select, .form-textarea, .table-search):where(:not(.client-portal, .client-portal *)){
   background: #102226!important;
   border-color: #28515b!important;
   box-shadow: var(--neo-inset)!important
 }
-html[data-theme="dark"] :is(.form-input, .form-select, .form-textarea, .table-search):hover {
+html[data-theme="dark"] :is(.form-input, .form-select, .form-textarea, .table-search):hover:where(:not(.client-portal, .client-portal *)){
   border-color: #376a75!important;
   box-shadow: inset 3px 3px 7px rgba(0, 0, 0, .52),inset -2px -2px 6px rgba(84, 143, 153, .14)!important
 }
-html[data-theme="dark"] :is(.form-input, .form-select, .form-textarea, .table-search):focus {
+html[data-theme="dark"] :is(.form-input, .form-select, .form-textarea, .table-search):focus:where(:not(.client-portal, .client-portal *)){
   background: #11262a!important;
   border-color: var(--ace-accent)!important;
   box-shadow: var(--neo-inset),0 0 0 3px rgba(94, 216, 233, .12)!important
@@ -10339,20 +10234,20 @@ html[data-theme="dark"] :is(.filters-section, .analytics-toolbar, .dashboard-sec
   border-color: #203f47!important;
   box-shadow: 7px 7px 15px rgba(0, 0, 0, .26),-4px -4px 11px rgba(72, 116, 126, .07)!important
 }
-html[data-theme="dark"] .shell-account-menu :is(a, button) {
+html[data-theme="dark"] .shell-account-menu :is(a, button):where(:not(.client-portal, .client-portal *)){
   color: #d9ecef!important
 }
-html[data-theme="dark"] .shell-account-menu button {
+html[data-theme="dark"] .shell-account-menu button:where(:not(.client-portal, .client-portal *)){
   color: #ffb9c3!important
 }
-html[data-theme="dark"] .shell-account-menu :is(a, button):hover {
+html[data-theme="dark"] .shell-account-menu :is(a, button):hover:where(:not(.client-portal, .client-portal *)){
   color: #fff!important;
   background: rgba(104, 192, 205, .14)!important
 }
 html[data-theme="dark"] :is(.form-label, .filter-label, .detail-label, .record-reference,
   .help-content > h4, .faq-answer p, .toast-message span, .quick-access-heading small,
   .demo-account small, .session-summary .summary-label, .preview-heading span,
-  .preview-summary small, .activity-meta, .remark-meta, .empty-state, .modal-empty-state) {
+  .preview-summary small, .activity-meta, .remark-meta, .empty-state, .modal-empty-state):where(:not(.client-portal, .client-portal *)){
   color: var(--ace-text-secondary)!important
 }
 html[data-theme="dark"] :is(.detail-value, .session-summary .summary-value, .quick-access-heading span,
@@ -10370,10 +10265,10 @@ html[data-theme="dark"] :is(.modal .form-checkbox, .notification-option, .securi
   .settings-tab, .faq-question, .pagination button, .analytics-calendar-weekdays) {
   color: var(--ace-text-secondary)!important
 }
-html[data-theme="dark"] :is(.status-indicator, .status-text, .shell-user strong) {
+html[data-theme="dark"] :is(.status-indicator, .status-text, .shell-user strong):where(:not(.client-portal, .client-portal *)){
   color: var(--ace-text-primary)!important
 }
-html[data-theme="dark"] :is(.shell-user span, .form-input::placeholder, .form-textarea::placeholder) {
+html[data-theme="dark"] :is(.shell-user span, .form-input:where(:not(.client-portal, .client-portal *))::placeholder, .form-textarea::placeholder){
   color: var(--ace-text-tertiary)!important
 }
 @media (max-width: 640px) {
@@ -10702,13 +10597,13 @@ html[data-theme="dark"] :is(.shell-user span, .form-input::placeholder, .form-te
   }
 }
 
-html[data-theme="dark"] .shell-mobile-toggle {
+html[data-theme="dark"] .shell-mobile-toggle:where(:not(.client-portal, .client-portal *)){
   color: #c9f2f7!important;
   background: #173940!important;
   border-color: #2d626c!important;
   box-shadow: 5px 5px 12px rgba(0,0,0,.42),-3px -3px 8px rgba(91,175,188,.1)!important
 }
-html[data-theme="dark"] .shell-mobile-toggle .shell-icon {
+html[data-theme="dark"] .shell-mobile-toggle .shell-icon:where(:not(.client-portal, .client-portal *)){
   filter: brightness(0) saturate(100%) invert(91%) sepia(27%) saturate(394%) hue-rotate(140deg) brightness(102%) contrast(95%)!important
 }
 
@@ -10726,7 +10621,7 @@ html[data-theme="dark"] .shell-mobile-toggle .shell-icon {
   .app-sidebar,
   .shell-collapsed .app-sidebar {
     width: min(310px, 88vw);
-    transform: translateX(-105%);
+    transform: translateX(-105%)}.app-sidebar:where(:not(.client-portal, .client-portal *)),.shell-collapsed .app-sidebar:where(:not(.client-portal, .client-portal *)){
     box-shadow: 15px 0 35px rgba(6,59,75,.2)
   }
   .shell-mobile-open .app-sidebar {
@@ -10735,7 +10630,7 @@ html[data-theme="dark"] .shell-mobile-toggle .shell-icon {
   .shell-overlay {
     position: fixed;
     inset: 0;
-    z-index: 2990;
+    z-index: 2990}.shell-overlay:where(:not(.client-portal, .client-portal *)){
     border: 0;
     background: rgba(6,59,75,.5)
   }
@@ -10963,8 +10858,7 @@ html[data-theme="dark"] .shell-mobile-toggle .shell-icon {
   }
 }
 @media (max-width: 1180px) {
-  .app-sidebar,
-  .shell-collapsed .app-sidebar {
+  .app-sidebar:where(:not(.client-portal, .client-portal *)),.shell-collapsed .app-sidebar:where(:not(.client-portal, .client-portal *)){
     border-radius: 0 20px 20px 0;
     box-shadow: 14px 0 32px rgba(16, 59, 71, .24),-3px 0 10px #fff
   }
@@ -10976,27 +10870,27 @@ html[data-theme="dark"] .shell-mobile-toggle .shell-icon {
     gap: 18px
   }
   .shell-link {
-    min-height: 48px;
+    min-height: 48px}.shell-link:where(:not(.client-portal, .client-portal *)){
     font-size: .84rem;
     border-radius: 13px
   }
-  .shell-mobile-toggle {
+  .shell-mobile-toggle:where(:not(.client-portal, .client-portal *)){
     color: #0b5365!important;
     background: #e8f5f7!important;
     border: 1px solid rgba(255, 255, 255, .9)!important;
     border-radius: 14px!important;
     box-shadow: 6px 6px 13px rgba(39, 84, 96, .17),-5px -5px 12px #fff
   }
-  .shell-mobile-toggle:active {
+  .shell-mobile-toggle:active:where(:not(.client-portal, .client-portal *)){
     box-shadow: var(--neo-inset)
   }
-  .shell-mobile-toggle .shell-icon {
+  .shell-mobile-toggle .shell-icon:where(:not(.client-portal, .client-portal *)){
     filter: none!important
   }
   .shell-account-wrap {
     padding: 12px 16px 16px
   }
-  html[data-theme="dark"] .shell-mobile-toggle {
+  html[data-theme="dark"] .shell-mobile-toggle:where(:not(.client-portal, .client-portal *)){
     color: #c9f2f7!important;
     background: #173940!important;
     border-color: #2d626c!important;
@@ -11607,13 +11501,12 @@ html[data-theme="dark"] .admin-dashboard :is(.quick-actions .btn-primary, .dashb
   background: #0c5069;
   border-color: #0c5069
 }
-.btn-primary {
+.btn-primary:where(:not(.client-portal, .client-portal *)){
   color: #fff!important;
   background: #0c5069!important;
   border-color: #0c5069!important
 }
-.btn-primary:focus-visible,
-.btn-primary:hover {
+.btn-primary:focus-visible:where(:not(.client-portal, .client-portal *)),.btn-primary:hover:where(:not(.client-portal, .client-portal *)){
   color: #fff!important;
   background: #083e53!important;
   border-color: #083e53!important
@@ -11632,7 +11525,7 @@ html[data-theme="dark"] .admin-dashboard :is(.quick-actions .btn-primary, .dashb
 .btn-secondary .ui-icon {
   filter: none!important
 }
-html[data-theme="dark"] .btn-primary {
+html[data-theme="dark"] .btn-primary:where(:not(.client-portal, .client-portal *)){
   color: #fff!important;
   background: #0c5069!important;
   border-color: #0c5069!important
@@ -11665,7 +11558,7 @@ html[data-theme="dark"] .btn-secondary:hover {
   display: flex;
   align-items: center;
   gap: 9px;
-  padding: 0 10px;
+  padding: 0 10px}:is(.shell-account-menu, .shell-topbar-account-menu) :is(a, button):where(:not(.client-portal, .client-portal *)){
   border-radius: 8px;
   font: 700 .72rem 'Open Sans',Arial,sans-serif
 }
@@ -11676,23 +11569,22 @@ html[data-theme="dark"] .btn-secondary:hover {
   flex-basis: 16px;
   opacity: .82
 }
-.shell-account-menu :is(a, button) span,
-.shell-topbar-account-menu :is(a, button) span {
+.shell-account-menu :is(a, button) span:where(:not(.client-portal, .client-portal *)),.shell-topbar-account-menu :is(a, button) span:where(:not(.client-portal, .client-portal *)){
   color: inherit;
   font-size: inherit;
   font-weight: inherit
 }
-:is(.shell-account-menu, .shell-topbar-account-menu) :is(button[data-account-logout], button[data-topbar-logout]) {
+:is(.shell-account-menu, .shell-topbar-account-menu) :is(button[data-account-logout], button[data-topbar-logout]):where(:not(.client-portal, .client-portal *)){
   color: #c21f39!important
 }
 :is(.shell-account-menu, .shell-topbar-account-menu) :is(button[data-account-logout], button[data-topbar-logout]) .shell-icon {
-  filter: brightness(0) saturate(100%) invert(18%) sepia(77%) saturate(2485%) hue-rotate(333deg) brightness(87%) contrast(92%)!important;
   opacity: 1
-}
-html[data-theme="dark"] :is(.shell-account-menu, .shell-topbar-account-menu) :is(button[data-account-logout], button[data-topbar-logout]) {
+}:is(.shell-account-menu, .shell-topbar-account-menu) :is(button[data-account-logout], button[data-topbar-logout]) .shell-icon:where(:not(.client-portal, .client-portal *)){
+  filter: brightness(0) saturate(100%) invert(18%) sepia(77%) saturate(2485%) hue-rotate(333deg) brightness(87%) contrast(92%)!important}
+html[data-theme="dark"] :is(.shell-account-menu, .shell-topbar-account-menu) :is(button[data-account-logout], button[data-topbar-logout]):where(:not(.client-portal, .client-portal *)){
   color: #ff9eac!important
 }
-html[data-theme="dark"] :is(.shell-account-menu, .shell-topbar-account-menu) :is(button[data-account-logout], button[data-topbar-logout]) .shell-icon {
+html[data-theme="dark"] :is(.shell-account-menu, .shell-topbar-account-menu) :is(button[data-account-logout], button[data-topbar-logout]) .shell-icon:where(:not(.client-portal, .client-portal *)){
   filter: brightness(0) saturate(100%) invert(72%) sepia(19%) saturate(1306%) hue-rotate(305deg) brightness(103%) contrast(104%)!important
 }
 .user-dashboard .employee-status-panel {
@@ -11716,21 +11608,10 @@ html[data-theme="dark"] .user-dashboard .employee-status-panel {
 body {
   font-family: 'Open Sans',Arial,sans-serif
 }
-button,
-input,
-select,
-textarea {
+button:where(:not(.client-portal, .client-portal *)),input:where(:not(.client-portal, .client-portal *)),select:where(:not(.client-portal, .client-portal *)),textarea:where(:not(.client-portal, .client-portal *)){
   font: inherit
 }
-.btn,
-.dashboard-title,
-.section-title,
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
+.btn:where(:not(.client-portal, .client-portal *)),.dashboard-title:where(:not(.client-portal, .client-portal *)),.section-title:where(:not(.client-portal, .client-portal *)),h1:where(:not(.client-portal, .client-portal *)),h2:where(:not(.client-portal, .client-portal *)),h3:where(:not(.client-portal, .client-portal *)),h4:where(:not(.client-portal, .client-portal *)),h5:where(:not(.client-portal, .client-portal *)),h6:where(:not(.client-portal, .client-portal *)){
   font-family: 'Montserrat',Arial,sans-serif
 }
 body[data-user-role="employee"] .employee-dashboard-intro {
@@ -11854,8 +11735,8 @@ body[data-user-role="employee"] .remarks-list .empty-state {
   gap: 0;
   padding: 0;
   overflow: hidden;
-  border-radius: 14px;
-}
+}.shell-notification-menu:where(:not(.client-portal, .client-portal *)){
+  border-radius: 14px}
 .shell-notification-header {
   display: flex;
   align-items: center;
@@ -12177,37 +12058,37 @@ html[data-theme="dark"] .admin-employee-profile-link {
   color: var(--ace-text-primary)
 }
 .form-select {
+  color-scheme: light}.form-select:where(:not(.client-portal, .client-portal *)){
   color: var(--ace-ink);
   background-color: var(--ace-surface);
   border: 1px solid #aacfd8;
   border-radius: 10px;
   font-weight: 700;
   line-height: 1.25;
-  color-scheme: light;
   transition: border-color 160ms,box-shadow 160ms,background-color 160ms,transform 160ms
 }
-.form-select:hover:not(:disabled) {
+.form-select:hover:not(:disabled):where(:not(.client-portal, .client-portal *)){
   background-color: #fbfeff;
   border-color: #5aaebe;
   box-shadow: 0 3px 10px rgba(7, 86, 106, .1)
 }
-.form-select:focus-visible {
+.form-select:focus-visible:where(:not(.client-portal, .client-portal *)){
   outline: 0;
   border-color: var(--ace-cyan-dark);
   box-shadow: 0 0 0 3px rgba(12, 80, 105, .18),0 4px 12px rgba(7, 86, 106, .12)
 }
-.form-select option {
+.form-select option:where(:not(.client-portal, .client-portal *)){
   color: #173f4b;
   background: #fff;
   font-family: 'Open Sans',Arial,sans-serif;
   font-weight: 650
 }
-.form-select option:checked {
+.form-select option:checked:where(:not(.client-portal, .client-portal *)){
   color: #fff;
   background: linear-gradient(#0c5069, #0c5069) #0c5069
 }
 .form-select:disabled {
-  cursor: var(--ace-cursor-not-allowed, not-allowed);
+  cursor: var(--ace-cursor-not-allowed, not-allowed)}.form-select:disabled:where(:not(.client-portal, .client-portal *)){
   opacity: .62
 }
 .admin-dashboard .analytics-toolbar .form-select {
@@ -12217,7 +12098,7 @@ html[data-theme="dark"] .admin-employee-profile-link {
   background-position: right 13px center;
   background-size: 17px
 }
-.admin-dashboard .analytics-toolbar .form-select:hover:not(:disabled) {
+.admin-dashboard .analytics-toolbar .form-select:hover:not(:disabled):where(:not(.client-portal, .client-portal *)){
   background-color: rgba(7, 83, 102, .82);
   border-color: rgba(214, 249, 252, .72);
   box-shadow: 0 4px 14px rgba(0, 34, 44, .24),inset 0 1px 0 rgba(255,255,255,.13)
@@ -12231,16 +12112,16 @@ html[data-theme="dark"] .admin-employee-profile-link {
   background: linear-gradient(#0c5069, #0c5069) #0c5069
 }
 html[data-theme="dark"] .form-select {
-  color-scheme: dark;
+  color-scheme: dark}html[data-theme="dark"] .form-select:where(:not(.client-portal, .client-portal *)){
   color: var(--ace-text-primary);
   background-color: var(--ace-surface-input);
   border-color: var(--ace-border-strong)
 }
-html[data-theme="dark"] .form-select:hover:not(:disabled) {
+html[data-theme="dark"] .form-select:hover:not(:disabled):where(:not(.client-portal, .client-portal *)){
   background-color: var(--ace-surface-raised);
   border-color: #75bdcc
 }
-html[data-theme="dark"] .form-select option {
+html[data-theme="dark"] .form-select option:where(:not(.client-portal, .client-portal *)){
   color: var(--ace-text-primary);
   background: var(--ace-surface-input)
 }
@@ -12250,16 +12131,17 @@ html[data-theme="dark"] .form-select option {
 .ace-select {
   position: relative;
   width: 100%;
-  min-width: 0;
+  min-width: 0}.ace-select:where(:not(.client-portal, .client-portal *)){
   font-family: 'Open Sans',Arial,sans-serif
 }
 .ace-select-trigger {
   width: 100%;
-  min-height: 42px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  text-align: left}.ace-select-trigger:where(:not(.client-portal, .client-portal *)){
+  min-height: 42px;
   padding: 10px 13px;
   color: var(--ace-ink);
   background: var(--ace-surface);
@@ -12267,7 +12149,6 @@ html[data-theme="dark"] .form-select option {
   border-radius: 10px;
   box-shadow: var(--neo-inset);
   font: 700 .78rem/1.25 'Open Sans',Arial,sans-serif;
-  text-align: left;
   transition: border-color 160ms,box-shadow 160ms,background-color 160ms
 }
 .ace-select-trigger > span {
@@ -12278,21 +12159,20 @@ html[data-theme="dark"] .form-select option {
 }
 .ace-select-trigger > i {
   width: 9px;
-  height: 9px;
   flex: 0 0 9px;
+  transform: rotate(45deg) translateY(-2px);
+  opacity: .7}.ace-select-trigger > i:where(:not(.client-portal, .client-portal *)){
+  height: 9px;
   border-right: 2px solid currentColor;
   border-bottom: 2px solid currentColor;
-  transform: rotate(45deg) translateY(-2px);
-  opacity: .7;
   transition: transform 160ms
 }
-.ace-select-trigger:hover:not(:disabled) {
+.ace-select-trigger:hover:not(:disabled):where(:not(.client-portal, .client-portal *)){
   background: #fbfeff;
   border-color: #5aaebe;
   box-shadow: 0 3px 10px rgba(7,86,106,.1)
 }
-.ace-select-trigger:focus-visible,
-.ace-select.is-open .ace-select-trigger {
+.ace-select-trigger:focus-visible:where(:not(.client-portal, .client-portal *)),.ace-select.is-open .ace-select-trigger:where(:not(.client-portal, .client-portal *)){
   outline: 0;
   border-color: var(--ace-cyan-dark);
   box-shadow: 0 0 0 3px rgba(12,80,105,.18),0 4px 12px rgba(7,86,106,.12)
@@ -12301,7 +12181,7 @@ html[data-theme="dark"] .form-select option {
   transform: rotate(225deg) translateY(-1px)
 }
 .ace-select-trigger:disabled {
-  cursor: var(--ace-cursor-not-allowed, not-allowed);
+  cursor: var(--ace-cursor-not-allowed, not-allowed)}.ace-select-trigger:disabled:where(:not(.client-portal, .client-portal *)){
   opacity: .62
 }
 .ace-select-menu {
@@ -12314,12 +12194,12 @@ html[data-theme="dark"] .form-select option {
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 6px;
+  transform-origin: top center
+}.ace-select-menu:where(:not(.client-portal, .client-portal *)){
   background: #fff;
   border: 1px solid #b9dbe2;
   border-radius: 11px;
-  box-shadow: 0 14px 28px rgba(5,55,70,.2);
-  transform-origin: top center
-}
+  box-shadow: 0 14px 28px rgba(5,55,70,.2)}
 .ace-select-menu.is-open {
   display: grid;
   gap: 2px;
@@ -12330,32 +12210,30 @@ html[data-theme="dark"] .form-select option {
   min-height: 36px;
   padding: 8px 10px;
   overflow: hidden;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap
+}.ace-select-option:where(:not(.client-portal, .client-portal *)){
   color: #1c4652;
   background: 0 0;
   border: 0;
   border-radius: 7px;
-  font: 700 .76rem/1.25 'Open Sans',Arial,sans-serif;
-  text-align: left;
-  text-overflow: ellipsis;
-  white-space: nowrap
-}
-.ace-select-option:focus-visible,
-.ace-select-option:hover:not(:disabled) {
+  font: 700 .76rem/1.25 'Open Sans',Arial,sans-serif}
+.ace-select-option:focus-visible:where(:not(.client-portal, .client-portal *)),.ace-select-option:hover:not(:disabled):where(:not(.client-portal, .client-portal *)){
   color: #073e51;
   background: #e7f5f7;
   outline: 0
 }
-.ace-select-option.is-selected {
+.ace-select-option.is-selected:where(:not(.client-portal, .client-portal *)){
   color: #fff;
   background: #0c5069
 }
-.ace-select-option.is-selected:focus-visible,
-.ace-select-option.is-selected:hover {
+.ace-select-option.is-selected:focus-visible:where(:not(.client-portal, .client-portal *)),.ace-select-option.is-selected:hover:where(:not(.client-portal, .client-portal *)){
   color: #fff;
   background: #083e53
 }
 .ace-select-option:disabled {
-  cursor: var(--ace-cursor-not-allowed, not-allowed);
+  cursor: var(--ace-cursor-not-allowed, not-allowed)}.ace-select-option:disabled:where(:not(.client-portal, .client-portal *)){
   opacity: .48
 }
 .admin-dashboard .analytics-toolbar .ace-select-trigger {
@@ -12366,8 +12244,7 @@ html[data-theme="dark"] .form-select option {
   box-shadow: inset 0 1px 0 rgba(255,255,255,.1);
   font-size: .82rem
 }
-.admin-dashboard .analytics-toolbar .ace-select-trigger:hover:not(:disabled),
-.admin-dashboard .analytics-toolbar .ace-select.is-open .ace-select-trigger {
+.admin-dashboard .analytics-toolbar .ace-select-trigger:hover:not(:disabled):where(:not(.client-portal, .client-portal *)),.admin-dashboard .analytics-toolbar .ace-select.is-open .ace-select-trigger:where(:not(.client-portal, .client-portal *)){
   background: rgba(7,83,102,.9);
   border-color: #a9eff7;
   box-shadow: 0 0 0 3px rgba(169,239,247,.2),0 4px 14px rgba(0,34,44,.24)
@@ -12376,26 +12253,25 @@ html[data-theme="dark"] .form-select option {
   border-color: #a9dce5;
   box-shadow: 0 14px 30px rgba(0,31,41,.3)
 }
-html[data-theme="dark"] .ace-select-trigger {
+html[data-theme="dark"] .ace-select-trigger:where(:not(.client-portal, .client-portal *)){
   color: var(--ace-text-primary);
   background: var(--ace-surface-input);
   border-color: var(--ace-border-strong);
   box-shadow: var(--neo-inset)
 }
-html[data-theme="dark"] .ace-select-trigger:hover:not(:disabled) {
+html[data-theme="dark"] .ace-select-trigger:hover:not(:disabled):where(:not(.client-portal, .client-portal *)){
   background: var(--ace-surface-raised);
   border-color: #75bdcc
 }
-html[data-theme="dark"] .ace-select-menu {
+html[data-theme="dark"] .ace-select-menu:where(:not(.client-portal, .client-portal *)){
   background: var(--ace-surface-modal);
   border-color: var(--ace-border-strong);
   box-shadow: var(--ace-shadow-sm)
 }
-html[data-theme="dark"] .ace-select-option {
+html[data-theme="dark"] .ace-select-option:where(:not(.client-portal, .client-portal *)){
   color: var(--ace-text-primary)
 }
-html[data-theme="dark"] .ace-select-option:focus-visible,
-html[data-theme="dark"] .ace-select-option:hover:not(:disabled) {
+html[data-theme="dark"] .ace-select-option:focus-visible:where(:not(.client-portal, .client-portal *)),html[data-theme="dark"] .ace-select-option:hover:not(:disabled):where(:not(.client-portal, .client-portal *)){
   color: #e8fbfd;
   background: var(--ace-surface-raised)
 }
@@ -12628,8 +12504,7 @@ html[data-theme="dark"] .table-search {
 html[data-theme="dark"] :is(.table-container,.settings-section,.analytics-card,.stat-card,.summary-card) {
   box-shadow: 0 1px 2px rgba(0,0,0,.18)!important
 }
-html[data-theme="dark"] .ace-autocomplete-menu,
-html[data-theme="dark"] .ace-select-menu {
+html[data-theme="dark"] .ace-autocomplete-menu:where(:not(.client-portal, .client-portal *)),html[data-theme="dark"] .ace-select-menu:where(:not(.client-portal, .client-portal *)){
   background: var(--ace-surface-modal)!important;
   border-color: var(--ace-border-strong)!important
 }
@@ -14132,15 +14007,11 @@ html[data-theme="dark"] .schedule-validation-message {
   display: grid;
   gap: 3px
 }
-.shell-account:focus-visible,
-.shell-collapse:focus-visible,
-.shell-link:focus-visible,
-.shell-mobile-toggle:focus-visible,
-.shell-nav-group-toggle:focus-visible {
+.shell-account:focus-visible:where(:not(.client-portal, .client-portal *)),.shell-collapse:focus-visible:where(:not(.client-portal, .client-portal *)),.shell-link:focus-visible:where(:not(.client-portal, .client-portal *)),.shell-mobile-toggle:focus-visible:where(:not(.client-portal, .client-portal *)),.shell-nav-group-toggle:focus-visible:where(:not(.client-portal, .client-portal *)){
   outline: rgba(0,158,191,.7) solid 3px;
   outline-offset: 2px
 }
-.shell-link.active {
+.shell-link.active:where(:not(.client-portal, .client-portal *)){
   font-weight: 800
 }
 @media (max-width: 1180px) {
@@ -14178,7 +14049,7 @@ html[data-theme="dark"] .schedule-validation-message {
   }
 }
 .shell-brand {
-  justify-content: center;
+  justify-content: center}.shell-brand:where(:not(.client-portal, .client-portal *)){
   background: linear-gradient(180deg, rgba(255,255,255,.72), rgba(235,247,249,.34))
 }
 .shell-brand a > img {
@@ -14229,16 +14100,16 @@ html[data-theme="dark"] .schedule-validation-message {
   right: calc(100% + 10px);
   padding: 6px 8px;
   content: attr(title);
-  color: #fff;
-  background: #073b4b;
-  border-radius: 6px;
-  font: 700 .64rem 'Open Sans',Arial,sans-serif;
   white-space: nowrap;
   opacity: 0;
   pointer-events: none;
   transform: translateX(4px);
   transition: opacity .16s,transform .16s
-}
+}.shell-collapse:where(:not(.client-portal, .client-portal *))::after{
+  color: #fff;
+  background: #073b4b;
+  border-radius: 6px;
+  font: 700 .64rem 'Open Sans',Arial,sans-serif}
 .shell-collapse:focus-visible::after,
 .shell-collapse:hover::after {
   opacity: 1;
@@ -14274,7 +14145,7 @@ html[data-theme="dark"] .schedule-validation-message {
     min-height: 48px
   }
 }
-html[data-theme="dark"] .shell-brand {
+html[data-theme="dark"] .shell-brand:where(:not(.client-portal, .client-portal *)){
   background: linear-gradient(180deg, rgba(26,72,82,.9), rgba(10,45,55,.28))
 }
 html[data-theme="dark"] .shell-nav-group-toggle {
@@ -14380,7 +14251,7 @@ html[data-theme="dark"] {
   --ace-pale: var(--ace-surface-raised);
   --ace-navy: var(--ace-text-primary)
 }
-html[data-theme="dark"] .shell-topbar {
+html[data-theme="dark"] .shell-topbar:where(:not(.client-portal, .client-portal *)){
   background: rgba(5, 5, 5, .96);
   border-color: var(--ace-border)
 }
@@ -14389,17 +14260,17 @@ html[data-theme="dark"] :is(.user-dashboard .clock-card, .employee-status-panel)
   border-color: var(--ace-border-strong)!important
 }
 html[data-theme="dark"] :is(.shell-global-results a, .shell-global-results strong,
-  .shell-topbar-menu :is(a, button), .dropdown-item, .select-option) {
+  .shell-topbar-menu :is(a, button), .dropdown-item, .select-option):where(:not(.client-portal, .client-portal *)){
   color: var(--ace-text-primary)!important
 }
 html[data-theme="dark"] :is(.shell-global-results small, .shell-topbar-menu small,
-  .shell-topbar-menu span, .dropdown-item small, .select-option small) {
+  .shell-topbar-menu span, .dropdown-item small, .select-option small):where(:not(.client-portal, .client-portal *)){
   color: var(--ace-text-secondary)!important
 }
-html[data-theme="dark"] .shell-account-menu {
+html[data-theme="dark"] .shell-account-menu:where(:not(.client-portal, .client-portal *)){
   background: var(--ace-surface-nav)
 }
-html[data-theme="dark"] .shell-avatar {
+html[data-theme="dark"] .shell-avatar:where(:not(.client-portal, .client-portal *)){
   color: var(--ace-surface-nav)
 }
 .shell-nav-group-toggle > .shell-nav-group-indicator > b::before,
@@ -14508,7 +14379,7 @@ body.home-page:not(.has-app-shell) .nav-brand .nav-title {
 }
 .has-app-shell .shell-brand {
   height: 104px;
-  padding: 12px;
+  padding: 12px}.has-app-shell .shell-brand:where(:not(.client-portal, .client-portal *)){
   background: linear-gradient(180deg, #f8fcfd, #edf8fa)
 }
 .has-app-shell .shell-brand a {
@@ -14516,7 +14387,7 @@ body.home-page:not(.has-app-shell) .nav-brand .nav-title {
   width: 76px;
   height: 76px;
   padding: 6px;
-  place-items: center;
+  place-items: center}.has-app-shell .shell-brand a:where(:not(.client-portal, .client-portal *)){
   background: #fff;
   border: 1px solid #d6ecef;
   border-radius: 12px;
@@ -14820,16 +14691,16 @@ body.home-page:not(.has-app-shell) .home-v2-band {
    legacy visual layers above so the shell, menus, and Help panel always share
    the same readable dark surfaces. */
 html[data-theme="dark"] .shell-brand a > img {
-  filter: none!important;
   opacity: 1
-}
-html[data-theme="dark"] .shell-brand a {
+}html[data-theme="dark"] .shell-brand a > img:where(:not(.client-portal, .client-portal *)){
+  filter: none!important}
+html[data-theme="dark"] .shell-brand a:where(:not(.client-portal, .client-portal *)){
   background: #fff;
   border: 1px solid rgba(210, 242, 246, .28);
   border-radius: 12px;
   box-shadow: 0 8px 20px rgba(0, 0, 0, .22)
 }
-html[data-theme="dark"] .shell-nav-label {
+html[data-theme="dark"] .shell-nav-label:where(:not(.client-portal, .client-portal *)){
   color: #b8d8dd!important
 }
 html[data-theme="dark"] .shell-nav-group-toggle {
@@ -14850,16 +14721,16 @@ html[data-theme="dark"] .shell-nav-group.is-open .shell-nav-group-toggle {
 }
 html[data-theme="dark"] .shell-link .shell-icon,
 html[data-theme="dark"] .shell-nav-group-toggle .shell-icon {
-  filter: brightness(0) saturate(100%) invert(83%) sepia(20%) saturate(657%) hue-rotate(140deg) brightness(94%) contrast(91%)!important;
   opacity: .96
-}
+}html[data-theme="dark"] .shell-link .shell-icon:where(:not(.client-portal, .client-portal *)),html[data-theme="dark"] .shell-nav-group-toggle .shell-icon:where(:not(.client-portal, .client-portal *)){
+  filter: brightness(0) saturate(100%) invert(83%) sepia(20%) saturate(657%) hue-rotate(140deg) brightness(94%) contrast(91%)!important}
 html[data-theme="dark"] .shell-link:hover .shell-icon,
 html[data-theme="dark"] .shell-link.active .shell-icon,
 html[data-theme="dark"] .shell-nav-group-toggle:hover .shell-icon,
 html[data-theme="dark"] .shell-nav-group-toggle[aria-expanded="true"] .shell-icon {
-  filter: brightness(0) invert(1)!important;
   opacity: 1
-}
+}html[data-theme="dark"] .shell-link:hover .shell-icon:where(:not(.client-portal, .client-portal *)),html[data-theme="dark"] .shell-link.active .shell-icon:where(:not(.client-portal, .client-portal *)),html[data-theme="dark"] .shell-nav-group-toggle:hover .shell-icon:where(:not(.client-portal, .client-portal *)),html[data-theme="dark"] .shell-nav-group-toggle[aria-expanded="true"] .shell-icon:where(:not(.client-portal, .client-portal *)){
+  filter: brightness(0) invert(1)!important}
 html[data-theme="dark"] .faq-item {
   background: var(--ace-surface)!important;
   border-color: var(--ace-border-strong)!important
@@ -14890,15 +14761,14 @@ html[data-theme="dark"] .shell-global-result.shell-search-suggestion {
 html[data-theme="dark"] .shell-global-result.shell-search-suggestion .shell-search-result-avatar {
   background: #164d58!important
 }
-html[data-theme="dark"] :is(.ace-select-menu,.ace-autocomplete-menu,.dropdown-menu,.select-options) {
+html[data-theme="dark"] :is(.ace-select-menu,.ace-autocomplete-menu,.dropdown-menu,.select-options):where(:not(.client-portal, .client-portal *)){
   background: var(--ace-surface-modal)!important;
   border-color: var(--ace-border-strong)!important
 }
-html[data-theme="dark"] :is(.ace-select-option,.ace-autocomplete-option) {
+html[data-theme="dark"] :is(.ace-select-option,.ace-autocomplete-option):where(:not(.client-portal, .client-portal *)){
   color: var(--ace-text-primary)!important
 }
-html[data-theme="dark"] :is(.ace-select-option,.ace-autocomplete-option):hover,
-html[data-theme="dark"] :is(.ace-select-option,.ace-autocomplete-option).is-active {
+html[data-theme="dark"] :is(.ace-select-option,.ace-autocomplete-option):hover:where(:not(.client-portal, .client-portal *)),html[data-theme="dark"] :is(.ace-select-option,.ace-autocomplete-option).is-active:where(:not(.client-portal, .client-portal *)){
   color: #f5feff!important;
   background: var(--ace-accent-muted)!important
 }
@@ -15229,12 +15099,12 @@ html[data-theme="dark"] .shell-nav-group.is-open .shell-nav-group-toggle {
   background: var(--ace-surface-raised)!important;
   border-color: var(--ace-border-strong)!important;
 }
-html[data-theme="dark"] .shell-link.active { background: var(--ace-accent-muted)!important; }
-html[data-theme="dark"] .shell-topbar { background: var(--ace-page-subtle)!important; border-color: var(--ace-border)!important; }
-html[data-theme="dark"] :is(.form-input,.form-select,.ace-select-trigger,.table-search) { background: var(--ace-surface-input)!important; border-color: var(--ace-border)!important; }
-html[data-theme="dark"] :is(.form-input,.form-select,.ace-select-trigger,.table-search):hover { border-color: var(--ace-border-strong)!important; }
-html[data-theme="dark"] :is(.form-input,.form-select,.ace-select-trigger,.table-search):focus { border-color: var(--ace-accent)!important; }
-html[data-theme="dark"] :is(.ace-select-menu,.ace-autocomplete-menu,.dropdown-menu,.select-options) { background: var(--ace-surface-modal)!important; border-color: var(--ace-border-strong)!important; box-shadow: 0 14px 32px rgba(0,0,0,.28)!important; }
+html[data-theme="dark"] .shell-link.active:where(:not(.client-portal, .client-portal *)){ background: var(--ace-accent-muted)!important}
+html[data-theme="dark"] .shell-topbar:where(:not(.client-portal, .client-portal *)){ background: var(--ace-page-subtle)!important; border-color: var(--ace-border)!important}
+html[data-theme="dark"] :is(.form-input,.form-select,.ace-select-trigger,.table-search):where(:not(.client-portal, .client-portal *)){ background: var(--ace-surface-input)!important; border-color: var(--ace-border)!important}
+html[data-theme="dark"] :is(.form-input,.form-select,.ace-select-trigger,.table-search):hover:where(:not(.client-portal, .client-portal *)){ border-color: var(--ace-border-strong)!important}
+html[data-theme="dark"] :is(.form-input,.form-select,.ace-select-trigger,.table-search):focus:where(:not(.client-portal, .client-portal *)){ border-color: var(--ace-accent)!important}
+html[data-theme="dark"] :is(.ace-select-menu,.ace-autocomplete-menu,.dropdown-menu,.select-options):where(:not(.client-portal, .client-portal *)){ background: var(--ace-surface-modal)!important; border-color: var(--ace-border-strong)!important; box-shadow: 0 14px 32px rgba(0,0,0,.28)!important}
 html[data-theme="dark"] .analytics-empty,
 html[data-theme="dark"] .empty-state { background: var(--ace-surface-raised)!important; border-color: var(--ace-border)!important; }
 html[data-theme="dark"] :is(.time-leaderboard-empty > span,.analytics-empty-icon) { background: var(--ace-surface-input)!important; border-color: var(--ace-border-strong)!important; }
@@ -15243,8 +15113,8 @@ html[data-theme="dark"] :is(.modal-header,.modal-footer) { border-color: var(--a
 html[data-theme="dark"] .table-container { background: var(--ace-surface)!important; border-color: var(--ace-border)!important; }
 html[data-theme="dark"] .table :is(th,td) { border-color: var(--ace-border)!important; }
 html[data-theme="dark"] .table tbody tr:hover { background: var(--ace-surface-raised)!important; }
-html[data-theme="dark"] :is(.btn-secondary,.btn-outline) { color: var(--ace-text-primary)!important; background: var(--ace-surface-raised)!important; border-color: var(--ace-border-strong)!important; }
-html[data-theme="dark"] :is(.btn-secondary,.btn-outline):hover { background: #2b3438!important; border-color: #56656a!important; }
+html[data-theme="dark"] :is(.btn-secondary,.btn-outline):where(:not(.client-portal, .client-portal *)){ color: var(--ace-text-primary)!important; background: var(--ace-surface-raised)!important; border-color: var(--ace-border-strong)!important}
+html[data-theme="dark"] :is(.btn-secondary,.btn-outline):hover:where(:not(.client-portal, .client-portal *)){ background: #2b3438!important; border-color: #56656a!important}
 
 /* Secondary navigation keeps sibling work together without adding another
    permanent sidebar item. Links remain real pages, so refresh and Back work. */
@@ -15478,7 +15348,7 @@ html[data-theme="dark"] :is(
   .employee-profile-header p,.employee-profile-stats small,.employee-profile-card-head > small,
   .employee-profile-chart span,.employee-profile-projects span,.time-entry-no-remarks,
   .time-entry-remark-list small
-) { color: var(--ace-text-secondary); }
+):where(:not(.client-portal, .client-portal *)){ color: var(--ace-text-secondary)}
 html[data-theme="dark"] .individual-report-selection.is-invalid { color: #ffc0bb; background: var(--ace-error-bg); border-color: #75434b; }
 html[data-theme="dark"] .review-alert-card--info .review-alert-icon { color: #bdebf1; background: #1b3439; }
 html[data-theme="dark"] .review-alert-card--warning .review-alert-icon { color: #f3cf8c; background: var(--ace-warning-bg); }
@@ -15525,30 +15395,24 @@ html[data-theme="dark"] .individual-report-results-heading { background: var(--a
 
 /* Button hierarchy: primary is reserved for the one next step, neutral
    actions stay quiet, and destructive choices only use red at the decision. */
-.btn { min-height: 38px; padding: 8px 13px; border-radius: 9px; font-size: .78rem; font-weight: 750; letter-spacing: .005em; box-shadow: none; transition: background-color .14s ease, border-color .14s ease, color .14s ease, transform .14s ease; }
-.btn:not(:disabled):hover { transform: translateY(-1px); box-shadow: 0 5px 12px rgba(4,59,76,.10); }
-.btn:not(:disabled):active { transform: translateY(0); box-shadow: none; }
-.btn-primary { background: #087f9d; border-color: #087f9d; }
-.btn-primary:hover,
-.btn-primary:focus-visible { background: #066f89; border-color: #066f89; }
-.btn-secondary,
-.btn-outline { color: #0a5469; background: #fff; border-color: #b9dce3; }
-.btn-secondary:hover,
-.btn-outline:hover,
-.btn-secondary:focus-visible,
-.btn-outline:focus-visible { color: #063f51; background: #f2fafb; border-color: #82bfcc; }
+.btn:where(:not(.client-portal, .client-portal *)){ min-height: 38px; padding: 8px 13px; border-radius: 9px; font-size: .78rem; font-weight: 750; letter-spacing: .005em; box-shadow: none; transition: background-color .14s ease, border-color .14s ease, color .14s ease, transform .14s ease}
+.btn:not(:disabled):hover { transform: translateY(-1px); }.btn:not(:disabled):hover:where(:not(.client-portal, .client-portal *)){ box-shadow: 0 5px 12px rgba(4,59,76,.10)}
+.btn:not(:disabled):active { transform: translateY(0); }.btn:not(:disabled):active:where(:not(.client-portal, .client-portal *)){ box-shadow: none}
+.btn-primary:where(:not(.client-portal, .client-portal *)){ background: #087f9d; border-color: #087f9d}
+.btn-primary:hover:where(:not(.client-portal, .client-portal *)),.btn-primary:focus-visible:where(:not(.client-portal, .client-portal *)){ background: #066f89; border-color: #066f89}
+.btn-secondary:where(:not(.client-portal, .client-portal *)),.btn-outline:where(:not(.client-portal, .client-portal *)){ color: #0a5469; background: #fff; border-color: #b9dce3}
+.btn-secondary:hover:where(:not(.client-portal, .client-portal *)),.btn-outline:hover:where(:not(.client-portal, .client-portal *)),.btn-secondary:focus-visible:where(:not(.client-portal, .client-portal *)),.btn-outline:focus-visible:where(:not(.client-portal, .client-portal *)){ color: #063f51; background: #f2fafb; border-color: #82bfcc}
 .btn-danger { color: #b13046; background: #fff; border-color: #edbec8; }
 .btn-danger:hover,
 .btn-danger:focus-visible { color: #93263a; background: #fff1f3; border-color: #dc8797; }
 .btn-sm { min-height: 32px; padding: 6px 10px; border-radius: 8px; font-size: .72rem; }
-.btn:focus-visible { outline: 3px solid rgba(18,157,180,.25); outline-offset: 2px; }
+.btn:focus-visible:where(:not(.client-portal, .client-portal *)){ outline: 3px solid rgba(18,157,180,.25); outline-offset: 2px}
 .form-actions { gap: 8px; }
 .form-actions .btn + .btn { margin-left: 0; }
-html[data-theme="dark"] .btn-primary { color: #071517!important; background: var(--ace-accent)!important; border-color: var(--ace-accent)!important; }
-html[data-theme="dark"] .btn-primary:hover,
-html[data-theme="dark"] .btn-primary:focus-visible { color: #071517!important; background: var(--ace-accent-hover)!important; border-color: var(--ace-accent-hover)!important; }
-html[data-theme="dark"] :is(.btn-secondary,.btn-outline) { color: var(--ace-text-primary)!important; background: var(--ace-surface-raised)!important; border-color: var(--ace-border-strong)!important; }
-html[data-theme="dark"] :is(.btn-secondary,.btn-outline):hover { background: #2b3438!important; border-color: #56656a!important; }
+html[data-theme="dark"] .btn-primary:where(:not(.client-portal, .client-portal *)){ color: #071517!important; background: var(--ace-accent)!important; border-color: var(--ace-accent)!important}
+html[data-theme="dark"] .btn-primary:hover:where(:not(.client-portal, .client-portal *)),html[data-theme="dark"] .btn-primary:focus-visible:where(:not(.client-portal, .client-portal *)){ color: #071517!important; background: var(--ace-accent-hover)!important; border-color: var(--ace-accent-hover)!important}
+html[data-theme="dark"] :is(.btn-secondary,.btn-outline):where(:not(.client-portal, .client-portal *)){ color: var(--ace-text-primary)!important; background: var(--ace-surface-raised)!important; border-color: var(--ace-border-strong)!important}
+html[data-theme="dark"] :is(.btn-secondary,.btn-outline):hover:where(:not(.client-portal, .client-portal *)){ background: #2b3438!important; border-color: #56656a!important}
 html[data-theme="dark"] .btn-danger { color: #ffb7c2!important; background: #352329!important; border-color: #75414d!important; }
 html[data-theme="dark"] .btn-danger:hover,
 html[data-theme="dark"] .btn-danger:focus-visible { color: #ffd3d8!important; background: #472b33!important; border-color: #a65c6c!important; }
@@ -15705,12 +15569,11 @@ html[data-theme="dark"] .project-bar-fill { background: linear-gradient(90deg, #
 
 /* Dark mode uses one quiet, solid navigation surface. Legacy gradients and
    cyan-tinted controls made the sidebar compete with the actual workspace. */
-html[data-theme="dark"] :is(.app-sidebar,.shell-brand,.shell-account-wrap) {
+html[data-theme="dark"] :is(.app-sidebar,.shell-brand,.shell-account-wrap):where(:not(.client-portal, .client-portal *)){
   background-color: var(--ace-surface-nav)!important;
-  background-image: none!important;
-}
-html[data-theme="dark"] .shell-brand { border-color: var(--ace-border)!important; }
-html[data-theme="dark"] .shell-nav-label { color: var(--ace-text-tertiary)!important; }
+  background-image: none!important}
+html[data-theme="dark"] .shell-brand:where(:not(.client-portal, .client-portal *)){ border-color: var(--ace-border)!important}
+html[data-theme="dark"] .shell-nav-label:where(:not(.client-portal, .client-portal *)){ color: var(--ace-text-tertiary)!important}
 html[data-theme="dark"] .shell-nav-group-toggle {
   color: var(--ace-text-primary)!important;
   background: transparent!important;
@@ -15724,24 +15587,22 @@ html[data-theme="dark"] .shell-nav-group.is-open .shell-nav-group-toggle {
   background: #202a2f!important;
   border-color: #5b6b71!important;
 }
-html[data-theme="dark"] .shell-link { color: var(--ace-text-secondary)!important; }
-html[data-theme="dark"] .shell-link:hover { color: var(--ace-text-primary)!important; background: #202a2f!important; }
-html[data-theme="dark"] .shell-link.active { color: var(--ace-text-primary)!important; background: #243136!important; box-shadow: inset 3px 0 0 var(--ace-accent)!important; }
+html[data-theme="dark"] .shell-link:where(:not(.client-portal, .client-portal *)){ color: var(--ace-text-secondary)!important}
+html[data-theme="dark"] .shell-link:hover:where(:not(.client-portal, .client-portal *)){ color: var(--ace-text-primary)!important; background: #202a2f!important}
+html[data-theme="dark"] .shell-link.active:where(:not(.client-portal, .client-portal *)){ color: var(--ace-text-primary)!important; background: #243136!important; box-shadow: inset 3px 0 0 var(--ace-accent)!important}
 html[data-theme="dark"] :is(.shell-link .shell-icon,.shell-nav-group-toggle .shell-icon,.shell-collapse .shell-icon,.shell-account-menu-icon) {
-  filter: brightness(0) invert(1)!important;
   opacity: 1!important;
-}
-html[data-theme="dark"] .shell-collapse { color: var(--ace-text-secondary)!important; background: #1c272c!important; border-color: var(--ace-border-strong)!important; box-shadow: none!important; }
-html[data-theme="dark"] .shell-account { color: var(--ace-text-primary)!important; background: #202a2f!important; border-color: #39484e!important; }
-html[data-theme="dark"] .shell-user :is(strong,span) { color: inherit!important; }
-html[data-theme="dark"] .btn-primary {
+}html[data-theme="dark"] :is(.shell-link .shell-icon,.shell-nav-group-toggle .shell-icon,.shell-collapse .shell-icon,.shell-account-menu-icon):where(:not(.client-portal, .client-portal *)){
+  filter: brightness(0) invert(1)!important}
+html[data-theme="dark"] .shell-collapse:where(:not(.client-portal, .client-portal *)){ color: var(--ace-text-secondary)!important; background: #1c272c!important; border-color: var(--ace-border-strong)!important; box-shadow: none!important}
+html[data-theme="dark"] .shell-account:where(:not(.client-portal, .client-portal *)){ color: var(--ace-text-primary)!important; background: #202a2f!important; border-color: #39484e!important}
+html[data-theme="dark"] .shell-user :is(strong,span):where(:not(.client-portal, .client-portal *)){ color: inherit!important}
+html[data-theme="dark"] .btn-primary:where(:not(.client-portal, .client-portal *)){
   color: #142126!important;
   background: #fff!important;
   border-color: #fff!important;
-  box-shadow: none!important;
-}
-html[data-theme="dark"] .btn-primary:hover,
-html[data-theme="dark"] .btn-primary:focus-visible { color: #142126!important; background: #e8eff1!important; border-color: #e8eff1!important; }
+  box-shadow: none!important}
+html[data-theme="dark"] .btn-primary:hover:where(:not(.client-portal, .client-portal *)),html[data-theme="dark"] .btn-primary:focus-visible:where(:not(.client-portal, .client-portal *)){ color: #142126!important; background: #e8eff1!important; border-color: #e8eff1!important}
 html[data-theme="dark"] .btn-primary .ui-icon { filter: brightness(0) saturate(100%) invert(11%) sepia(10%) saturate(1212%) hue-rotate(146deg) brightness(92%) contrast(90%)!important; }
 
 /* Public pages deliberately keep their light sign-in card and photographic
@@ -15781,9 +15642,9 @@ html[data-theme="dark"] .btn-primary > .ui-icon {
   opacity: 1!important;
 }
 html[data-theme="dark"] :is(.btn-secondary,.btn-outline) > .ui-icon {
-  filter: brightness(0) invert(1)!important;
   opacity: 1!important;
-}
+}html[data-theme="dark"] :is(.btn-secondary,.btn-outline) > .ui-icon:where(:not(.client-portal, .client-portal *)){
+  filter: brightness(0) invert(1)!important}
 
 /* Dashboard analytics share one surface system across themes. This replaces
    piecemeal chart overrides with a single readable hierarchy. */
@@ -16168,60 +16029,47 @@ body { color: var(--ace-text-primary); background: var(--ace-page-bg); }
   border-radius: 12px;
   box-shadow: var(--ace-shadow-sm);
 }
-.has-app-shell .shell-topbar {
+.has-app-shell .shell-topbar:where(:not(.client-portal, .client-portal *)){
   background: var(--ace-surface)!important;
   border-color: var(--ace-border)!important;
-  box-shadow: 0 1px 3px rgba(18,38,44,.035);
-}
-.app-sidebar,
-.shell-brand,
-.shell-account-wrap {
+  box-shadow: 0 1px 3px rgba(18,38,44,.035)}
+.app-sidebar:where(:not(.client-portal, .client-portal *)),.shell-brand:where(:not(.client-portal, .client-portal *)),.shell-account-wrap:where(:not(.client-portal, .client-portal *)){
   background-color: var(--ace-surface-nav)!important;
   background-image: none!important;
-  border-color: var(--ace-border)!important;
-}
-.app-sidebar .shell-nav :is(.shell-link, .shell-nav-group-toggle) {
+  border-color: var(--ace-border)!important}
+.app-sidebar .shell-nav :is(.shell-link, .shell-nav-group-toggle):where(:not(.client-portal, .client-portal *)){
   border-radius: 10px;
   color: var(--ace-text-secondary)!important;
   background: transparent!important;
   border-color: transparent!important;
-  box-shadow: none!important;
-}
-.app-sidebar .shell-nav :is(.shell-link, .shell-nav-group-toggle):hover,
-.app-sidebar .shell-nav .shell-nav-group-toggle[aria-expanded="true"] {
+  box-shadow: none!important}
+.app-sidebar .shell-nav :is(.shell-link, .shell-nav-group-toggle):hover:where(:not(.client-portal, .client-portal *)),.app-sidebar .shell-nav .shell-nav-group-toggle[aria-expanded="true"]:where(:not(.client-portal, .client-portal *)){
   color: var(--ace-text-primary)!important;
-  background: var(--ace-nav-hover)!important;
-}
-.app-sidebar .shell-nav .shell-link[aria-current="page"] {
+  background: var(--ace-nav-hover)!important}
+.app-sidebar .shell-nav .shell-link[aria-current="page"]:where(:not(.client-portal, .client-portal *)){
   color: var(--ace-nav-active-text)!important;
   background: var(--ace-nav-active-bg)!important;
   border-color: var(--ace-nav-active-border)!important;
-  font-weight: 700;
-}
+  font-weight: 700}
 .app-sidebar .shell-nav .shell-link[aria-current="page"]::before { display: none; }
 .app-sidebar .shell-nav .shell-link[aria-current="page"] .shell-icon {
-  filter: brightness(0) invert(1)!important;
   opacity: 1;
-}
-.app-sidebar .shell-nav :is(.shell-link, .shell-nav-group-toggle):focus-visible,
-.app-sidebar :is(.shell-account, .shell-collapse):focus-visible {
+}.app-sidebar .shell-nav .shell-link[aria-current="page"] .shell-icon:where(:not(.client-portal, .client-portal *)){
+  filter: brightness(0) invert(1)!important}
+.app-sidebar .shell-nav :is(.shell-link, .shell-nav-group-toggle):focus-visible:where(:not(.client-portal, .client-portal *)),.app-sidebar :is(.shell-account, .shell-collapse):focus-visible:where(:not(.client-portal, .client-portal *)){
   outline: 2px solid var(--ace-accent);
-  outline-offset: -2px;
-}
-.app-sidebar .shell-nav-label { color: var(--ace-text-tertiary)!important; }
-.app-sidebar .shell-nav-group-items { border-color: var(--ace-border-strong); }
-.app-sidebar :is(.shell-account, .shell-collapse) {
+  outline-offset: -2px}
+.app-sidebar .shell-nav-label:where(:not(.client-portal, .client-portal *)){ color: var(--ace-text-tertiary)!important}
+.app-sidebar .shell-nav-group-items:where(:not(.client-portal, .client-portal *)){ border-color: var(--ace-border-strong)}
+.app-sidebar :is(.shell-account, .shell-collapse):where(:not(.client-portal, .client-portal *)){
   color: var(--ace-text-primary)!important;
   background: var(--ace-surface)!important;
   border-color: var(--ace-border)!important;
-  box-shadow: none!important;
-}
-.app-sidebar :is(.shell-account, .shell-collapse):hover,
-.app-sidebar .shell-account[aria-expanded="true"] {
+  box-shadow: none!important}
+.app-sidebar :is(.shell-account, .shell-collapse):hover:where(:not(.client-portal, .client-portal *)),.app-sidebar .shell-account[aria-expanded="true"]:where(:not(.client-portal, .client-portal *)){
   background: var(--ace-nav-hover)!important;
-  border-color: var(--ace-border-strong)!important;
-}
-html[data-theme="dark"] .has-app-shell .shell-topbar { box-shadow: 0 4px 18px rgb(0 0 0 / 12%); }
+  border-color: var(--ace-border-strong)!important}
+html[data-theme="dark"] .has-app-shell .shell-topbar:where(:not(.client-portal, .client-portal *)){ box-shadow: 0 4px 18px rgb(0 0 0 / 12%)}
 html[data-theme="dark"] .has-app-shell :is(.employee-eyebrow,.employee-section-kicker,.clock-kicker,.admin-section-kicker) {
   color: var(--ace-text-tertiary)!important;
 }
@@ -16381,43 +16229,36 @@ html[data-theme="dark"] .has-app-shell {
   --ace-primary-button-hover: var(--ace-accent-hover);
   --ace-primary-button-text: #102126;
 }
-.has-app-shell .btn:not(.btn-sm) {
+.has-app-shell .btn:not(.btn-sm):where(:not(.client-portal, .client-portal *)){
   min-height: var(--ace-control-height);
   padding: 9px var(--ace-control-padding-inline);
   border-radius: var(--ace-control-radius);
   font-size: var(--ace-control-font-size);
   font-weight: 750;
-  line-height: 1.2;
-}
+  line-height: 1.2}
 .has-app-shell .btn-sm {
   min-height: 34px;
   border-radius: var(--ace-control-radius);
 }
 .has-app-shell .btn:not(.btn-sm) > svg { width: 18px; height: 18px; flex: 0 0 auto; }
-.has-app-shell .shell-link { border-radius: var(--ace-control-radius); }
-.has-app-shell .btn { box-shadow: none; }
-.has-app-shell .btn-primary {
+.has-app-shell .shell-link:where(:not(.client-portal, .client-portal *)){ border-radius: var(--ace-control-radius)}
+.has-app-shell .btn:where(:not(.client-portal, .client-portal *)){ box-shadow: none}
+.has-app-shell .btn-primary:where(:not(.client-portal, .client-portal *)){
   color: var(--ace-primary-button-text)!important;
   background: var(--ace-primary-button-bg)!important;
-  border-color: var(--ace-primary-button-bg)!important;
-}
-.has-app-shell .btn-primary:hover,
-.has-app-shell .btn-primary:focus-visible {
+  border-color: var(--ace-primary-button-bg)!important}
+.has-app-shell .btn-primary:hover:where(:not(.client-portal, .client-portal *)),.has-app-shell .btn-primary:focus-visible:where(:not(.client-portal, .client-portal *)){
   color: var(--ace-primary-button-text)!important;
   background: var(--ace-primary-button-hover)!important;
-  border-color: var(--ace-primary-button-hover)!important;
-}
-html[data-theme="dark"] .has-app-shell .btn-primary {
+  border-color: var(--ace-primary-button-hover)!important}
+html[data-theme="dark"] .has-app-shell .btn-primary:where(:not(.client-portal, .client-portal *)){
   color: var(--ace-primary-button-text)!important;
   background: var(--ace-primary-button-bg)!important;
-  border-color: var(--ace-primary-button-bg)!important;
-}
-html[data-theme="dark"] .has-app-shell .btn-primary:hover,
-html[data-theme="dark"] .has-app-shell .btn-primary:focus-visible {
+  border-color: var(--ace-primary-button-bg)!important}
+html[data-theme="dark"] .has-app-shell .btn-primary:hover:where(:not(.client-portal, .client-portal *)),html[data-theme="dark"] .has-app-shell .btn-primary:focus-visible:where(:not(.client-portal, .client-portal *)){
   color: var(--ace-primary-button-text)!important;
   background: var(--ace-primary-button-hover)!important;
-  border-color: var(--ace-primary-button-hover)!important;
-}
+  border-color: var(--ace-primary-button-hover)!important}
 html:not([data-theme="dark"]) .has-app-shell .btn-primary {
   color: var(--ace-primary-button-text)!important;
   background: var(--ace-primary-button-bg)!important;
@@ -16583,7 +16424,7 @@ html:not([data-theme="dark"]) .has-app-shell :is(.btn-secondary,.btn-outline):fo
 .shell-startup-warmup strong { display: block; margin-bottom: 4px; color: var(--ace-ink, #123d49); }
 .shell-startup-warmup p { margin: 0; color: var(--ace-muted, #607c85); font-size: .9rem; line-height: 1.45; }
 .shell-startup-warmup button { flex: 0 0 auto; min-width: 185px; }
-.shell-startup-warmup button:disabled { opacity: .7; cursor: var(--ace-cursor-wait, wait); }
+.shell-startup-warmup button:disabled { cursor: var(--ace-cursor-wait, wait); }.shell-startup-warmup button:disabled:where(:not(.client-portal, .client-portal *)){ opacity: .7}
 html[data-theme="dark"] :is(.shell-skeleton-card,.shell-skeleton-panel.is-clock-card,.shell-skeleton-profile-heading,.shell-skeleton-empty) { background-color: #1b272b; border-color: #34454b; }
 html[data-theme="dark"] .shell-startup-error { background: #1b272b; border-color: #34454b; }
 html[data-theme="dark"] .shell-startup-error h1 { color: #e2e8ea; }
@@ -16622,36 +16463,30 @@ html[data-theme="dark"] .shell-skeleton-row.is-table-row::after { background: re
 
 
 /* Dark workspace refinement: distinct surfaces and visible interaction states. */
-html[data-theme="dark"] .has-app-shell :is(.shell-topbar-menu,.shell-account-menu,.shell-global-results) {
+html[data-theme="dark"] .has-app-shell :is(.shell-topbar-menu,.shell-account-menu,.shell-global-results):where(:not(.client-portal, .client-portal *)){
   background: var(--ace-surface-modal)!important;
   border-color: var(--ace-border-strong)!important;
-  box-shadow: 0 16px 40px rgb(0 0 0 / 32%)!important;
-}
-html[data-theme="dark"] .has-app-shell :is(.form-control,.form-input,.form-select,.shell-topbar-search) {
+  box-shadow: 0 16px 40px rgb(0 0 0 / 32%)!important}
+html[data-theme="dark"] .has-app-shell :is(.form-control,.form-input,.form-select,.shell-topbar-search):where(:not(.client-portal, .client-portal *)){
   color: var(--ace-text-primary);
   background: var(--ace-surface-input)!important;
-  border-color: var(--ace-border-strong)!important;
-}
+  border-color: var(--ace-border-strong)!important}
 html[data-theme="dark"] .has-app-shell :is(input,textarea)::placeholder {
-  color: var(--ace-text-tertiary);
   opacity: 1;
-}
-html[data-theme="dark"] .has-app-shell :is(button,a,input,textarea,select):focus-visible {
+}html[data-theme="dark"] .has-app-shell :is(input,textarea):where(:not(.client-portal, .client-portal *))::placeholder{
+  color: var(--ace-text-tertiary)}
+html[data-theme="dark"] .has-app-shell :is(button,a,input,textarea,select):focus-visible:where(:not(.client-portal, .client-portal *)){
   outline: 2px solid var(--ace-accent)!important;
-  outline-offset: 3px;
-}
-html[data-theme="dark"] .has-app-shell :is(.shell-topbar-icon-button,.shell-topbar-user-button):hover {
+  outline-offset: 3px}
+html[data-theme="dark"] .has-app-shell :is(.shell-topbar-icon-button,.shell-topbar-user-button):hover:where(:not(.client-portal, .client-portal *)){
   background: var(--ace-surface-raised)!important;
-  border-color: var(--ace-border-strong)!important;
-}
-html[data-theme="dark"] .has-app-shell table thead th {
+  border-color: var(--ace-border-strong)!important}
+html[data-theme="dark"] .has-app-shell table thead th:where(:not(.client-portal, .client-portal *)){
   color: var(--ace-text-secondary)!important;
   background: var(--ace-surface-nav)!important;
-  border-bottom-color: var(--ace-border-strong)!important;
-}
-html[data-theme="dark"] .has-app-shell table tbody tr:hover > td {
-  background: var(--ace-surface-raised)!important;
-}
+  border-bottom-color: var(--ace-border-strong)!important}
+html[data-theme="dark"] .has-app-shell table tbody tr:hover > td:where(:not(.client-portal, .client-portal *)){
+  background: var(--ace-surface-raised)!important}
 html[data-theme="dark"] .user-dashboard .employee-status-panel {
   background: linear-gradient(125deg, #173d48, #162a37)!important;
   border-color: #3b626d!important;
@@ -17650,18 +17485,17 @@ html[data-theme="dark"] .employee-entry-filters .filter-group:focus-within { bac
 /* Workspace frame and collapsed navigation adapted from Akio's Ace Portal. */
 :root:has(> body:is(.has-app-shell,.client-page)) {
   --ace-workspace-surround: #e8e8e8;
-  background: var(--ace-workspace-surround);
-}
+}:root:has(> body:is(.has-app-shell,.client-page)):where(:not(.client-portal, .client-portal *)){
+  background: var(--ace-workspace-surround)}
 :root[data-theme="dark"]:has(> body:is(.has-app-shell,.client-page)) { --ace-workspace-surround: #0d0d0d; }
 :root > body.has-app-shell {
   --ace-workspace-gutter: 12px;
   background: var(--ace-workspace-surround);
 }
-body.has-app-shell :is(.shell-topbar, .app-sidebar, .shell-brand, .shell-account-wrap) {
+body.has-app-shell :is(.shell-topbar, .app-sidebar, .shell-brand, .shell-account-wrap):where(:not(.client-portal, .client-portal *)){
   background-color: var(--ace-workspace-surround)!important;
   border-color: transparent!important;
-  box-shadow: none!important;
-}
+  box-shadow: none!important}
 body.has-app-shell > .main-content {
   --ace-workspace-rail: var(--shell-width);
   box-sizing: border-box;
@@ -17689,12 +17523,12 @@ body.has-app-shell > .main-content [id] { scroll-margin-top: 74px; }
   max-height: calc(100dvh - 16px);
   overflow-y: auto;
   padding: 8px;
+}.shell-group-flyout:where(:not(.client-portal, .client-portal *)){
   color: var(--ace-text-primary);
   background: var(--ace-surface-modal);
   border: 1px solid var(--ace-border);
   border-radius: 12px;
-  box-shadow: var(--ace-shadow-md);
-}
+  box-shadow: var(--ace-shadow-md)}
 .shell-group-flyout[hidden] { display: none; }
 .shell-group-flyout > p {
   margin: 5px 8px 7px;
@@ -17757,7 +17591,7 @@ body.has-app-shell > .main-content [id] { scroll-margin-top: 74px; }
 @media (max-width: 640px) {
   body.has-app-shell { --ace-workspace-gutter: 8px; }
   body.has-app-shell.shell-collapsed > .main-content,
-  body.has-app-shell > .main-content { margin-top: 70px; padding-inline: 12px; border-radius: 13px; }
+  body.has-app-shell > .main-content { margin-top: 70px; padding-inline: 12px; }body.has-app-shell.shell-collapsed > .main-content:where(:not(.client-portal, .client-portal *)),body.has-app-shell > .main-content:where(:not(.client-portal, .client-portal *)){ border-radius: 13px}
 }
 
 .admin-dashboard .dashboard-overview .dashboard-header-stats {
@@ -17793,9 +17627,9 @@ html[data-theme="dark"] .admin-dashboard .dashboard-overview .stat-icon { backgr
   max-height: min(430px, calc(100dvh - 82px));
   overflow-y: auto;
   overscroll-behavior: contain;
+}.has-app-shell .shell-topbar-search-wrap .shell-global-results:where(:not(.client-portal, .client-portal *)){
   background: var(--ace-surface-modal);
-  border-color: var(--ace-border);
-}
+  border-color: var(--ace-border)}
 .shell-global-results .shell-global-result {
   grid-template-columns: 32px minmax(0, 1fr) 16px;
   justify-content: start;
@@ -17822,12 +17656,10 @@ html[data-theme="dark"] .shell-search-open-icon { filter: brightness(0) invert(1
 }
 
 /* Let the rail and topbar share the same uninterrupted shell surface. */
-html[data-theme="dark"] body.has-app-shell > :is(.app-sidebar, .shell-topbar),
-html[data-theme="dark"] body.has-app-shell > .app-sidebar > :is(.shell-nav, .shell-brand, .shell-account-wrap) {
+html[data-theme="dark"] body.has-app-shell > :is(.app-sidebar, .shell-topbar):where(:not(.client-portal, .client-portal *)),html[data-theme="dark"] body.has-app-shell > .app-sidebar > :is(.shell-nav, .shell-brand, .shell-account-wrap):where(:not(.client-portal, .client-portal *)){
   background: var(--ace-workspace-surround)!important;
   border-color: transparent!important;
-  box-shadow: none!important;
-}
+  box-shadow: none!important}
 @media (min-width: 1181px) {
   .shell-collapsed .app-sidebar .shell-nav-group { justify-items: center; }
   .shell-collapsed .app-sidebar .shell-nav-group + .shell-nav-group::before {
@@ -17873,11 +17705,10 @@ html[data-theme="dark"] body.has-app-shell > .app-sidebar > :is(.shell-nav, .she
 }
 .shell-group-flyout .shell-link[aria-current="page"] { border-color: var(--ace-nav-active-border)!important; }
 
-html[data-theme="dark"] .has-app-shell .pagination button:not(:disabled):is(.active, [aria-current="page"], :hover) {
+html[data-theme="dark"] .has-app-shell .pagination button:not(:disabled):is(.active, [aria-current="page"], :hover):where(:not(.client-portal, .client-portal *)){
   color: #11253b!important;
   background: var(--ace-accent);
-  border-color: var(--ace-accent);
-}
+  border-color: var(--ace-accent)}
 
 html[data-theme="dark"] .help-bot-panel {
   color: var(--ace-text-primary);
@@ -18538,6 +18369,9 @@ html[data-theme="dark"] .card-tip-button img { filter: brightness(0) invert(1); 
   display: inline-flex;
   align-items: center;
   gap: 9px;
+  white-space: nowrap;
+  cursor: pointer;
+}.entry-activity-trigger:where(:not(.client-portal, .client-portal *)){
   min-height: 28px;
   padding: 4px 9px;
   border: 1px solid color-mix(in srgb, var(--ace-primary, #0d5266) 18%, var(--ace-border));
@@ -18545,22 +18379,19 @@ html[data-theme="dark"] .card-tip-button img { filter: brightness(0) invert(1); 
   background: color-mix(in srgb, var(--ace-primary, #0d5266) 5%, var(--ace-surface));
   color: var(--ace-text-primary);
   font: inherit;
-  font-weight: 600;
-  white-space: nowrap;
-  cursor: pointer;
-}
+  font-weight: 600}
 .entry-activity-trigger::after {
   content: '›';
-  font-size: 17px;
-  line-height: 1;
   transform: rotate(90deg);
   opacity: .65;
-}
+}.entry-activity-trigger:where(:not(.client-portal, .client-portal *))::after{
+  font-size: 17px;
+  line-height: 1}
 .entry-activity-summary:has(+ .entry-activity-popover:popover-open) .entry-activity-trigger {
   border-color: var(--ace-text-secondary);
   background: color-mix(in srgb, var(--ace-primary, #0d5266) 10%, var(--ace-surface));
 }
-.entry-activity-trigger:hover, .entry-activity-trigger:focus-visible { color: var(--ace-text-primary); border-color: currentColor; }
+.entry-activity-trigger:hover:where(:not(.client-portal, .client-portal *)),.entry-activity-trigger:focus-visible:where(:not(.client-portal, .client-portal *)){ color: var(--ace-text-primary); border-color: currentColor}
 .entry-activity-popover {
   position: fixed;
   inset: auto;
@@ -18569,16 +18400,16 @@ html[data-theme="dark"] .card-tip-button img { filter: brightness(0) invert(1); 
   padding: 0;
   overflow: auto;
   overscroll-behavior: contain;
+}.entry-activity-popover:where(:not(.client-portal, .client-portal *)){
   border: 1px solid var(--ace-border);
   border-radius: 16px;
   background: var(--ace-surface, #fff);
   color: var(--ace-text-primary, #173b46);
-  box-shadow: 0 18px 45px rgb(15 42 55 / 16%), 0 2px 6px rgb(15 42 55 / 8%);
-}
+  box-shadow: 0 18px 45px rgb(15 42 55 / 16%), 0 2px 6px rgb(15 42 55 / 8%)}
 .entry-activity-popover:popover-open { animation: activity-popover-enter 140ms ease-out; }
-.entry-activity-popover > header { display: flex; align-items: center; justify-content: space-between; gap: 20px; font-size: .85rem; }
-.entry-activity-close { width: 30px; height: 30px; border: 0; border-radius: 7px; background: transparent; color: inherit; font-size: 20px; cursor: pointer; }
-.entry-activity-close:hover { background: var(--ace-border); }
+.entry-activity-popover > header { display: flex; align-items: center; justify-content: space-between; gap: 20px; }.entry-activity-popover > header:where(:not(.client-portal, .client-portal *)){ font-size: .85rem}
+.entry-activity-close { width: 30px; height: 30px; cursor: pointer; }.entry-activity-close:where(:not(.client-portal, .client-portal *)){ border: 0; border-radius: 7px; background: transparent; color: inherit; font-size: 20px}
+.entry-activity-close:hover:where(:not(.client-portal, .client-portal *)){ background: var(--ace-border)}
 .entry-activity-popover .entry-activities > h3 { display: none; }
 @keyframes activity-popover-enter { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 @media (prefers-reduced-motion: reduce) { .entry-activity-popover:popover-open { animation: none; } }
@@ -18592,20 +18423,18 @@ html[data-theme="dark"] .card-tip-button img { filter: brightness(0) invert(1); 
   .entry-activity-line time { grid-column: 2; grid-row: 1; }
 }
 
-.entry-activity-trigger {
-  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
-}
-.entry-activity-trigger:hover, .entry-activity-trigger:focus-visible {
-  background: color-mix(in srgb, var(--ace-primary, #0d5266) 8%, var(--ace-surface));
-}
+.entry-activity-trigger:where(:not(.client-portal, .client-portal *)){
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease}
+.entry-activity-trigger:hover:where(:not(.client-portal, .client-portal *)),.entry-activity-trigger:focus-visible:where(:not(.client-portal, .client-portal *)){
+  background: color-mix(in srgb, var(--ace-primary, #0d5266) 8%, var(--ace-surface))}
 .entry-activity-popover > header {
   position: sticky;
   top: 0;
   z-index: 1;
   padding: 11px 14px 11px 16px;
+}.entry-activity-popover > header:where(:not(.client-portal, .client-portal *)){
   background: var(--ace-surface, #fff);
-  border-bottom: 1px solid var(--ace-border);
-}
+  border-bottom: 1px solid var(--ace-border)}
 .entry-activity-popover .entry-activities { margin: 0; padding: 0 16px 4px; }
 .entry-activity-popover .entry-activity-line {
   grid-template-columns: minmax(0, 1fr) auto;
@@ -18641,50 +18470,46 @@ html[data-theme="dark"] .card-tip-button img { filter: brightness(0) invert(1); 
 .entry-activity-summary { margin-top: 10px; }
 .entry-activity-trigger {
   gap: 10px;
+}.entry-activity-trigger:where(:not(.client-portal, .client-portal *)){
   min-height: 30px;
   padding: 5px 11px;
   color: #23578d;
   border-color: #b9d1eb;
   border-radius: 9px;
   background: linear-gradient(180deg, #f8fbff 0%, #e5effb 100%);
-  box-shadow: inset 0 1px 0 #fff, 0 2px 4px rgb(32 75 119 / 8%);
-}
-.entry-activity-trigger:hover,
-.entry-activity-trigger:focus-visible,
-.entry-activity-summary:has(+ .entry-activity-popover:popover-open) .entry-activity-trigger {
+  box-shadow: inset 0 1px 0 #fff, 0 2px 4px rgb(32 75 119 / 8%)}
+.entry-activity-trigger:hover:where(:not(.client-portal, .client-portal *)),.entry-activity-trigger:focus-visible:where(:not(.client-portal, .client-portal *)),.entry-activity-summary:has(+ .entry-activity-popover:popover-open) .entry-activity-trigger:where(:not(.client-portal, .client-portal *)){
   color: #164c85;
   border-color: #6a9dd0;
   background: linear-gradient(180deg, #edf5ff 0%, #d4e5f9 100%);
-  box-shadow: inset 0 1px 0 #fff, 0 0 0 3px rgb(62 128 197 / 12%);
-}
-.entry-activity-trigger::after { color: #377cbe; opacity: 1; }
+  box-shadow: inset 0 1px 0 #fff, 0 0 0 3px rgb(62 128 197 / 12%)}
+.entry-activity-trigger::after { opacity: 1; }.entry-activity-trigger:where(:not(.client-portal, .client-portal *))::after{ color: #377cbe}
 .entry-activity-popover {
+  scrollbar-width: thin;
+  scrollbar-color: #3c86c8 #e8f1fb;
+  scrollbar-gutter: stable;
+}.entry-activity-popover:where(:not(.client-portal, .client-portal *)){
   border-color: #adc8e5;
   border-radius: 18px;
   background: linear-gradient(145deg, #fff 0%, #f4f8fe 100%);
   color: #183d65;
-  box-shadow: 0 20px 50px rgb(26 63 105 / 22%), 0 3px 9px rgb(26 63 105 / 9%), inset 0 1px 0 #fff;
-  scrollbar-width: thin;
-  scrollbar-color: #3c86c8 #e8f1fb;
-  scrollbar-gutter: stable;
-}
+  box-shadow: 0 20px 50px rgb(26 63 105 / 22%), 0 3px 9px rgb(26 63 105 / 9%), inset 0 1px 0 #fff}
 .entry-activity-popover::-webkit-scrollbar { width: 7px; }
-.entry-activity-popover::-webkit-scrollbar-track { background: #e8f1fb; border-radius: 8px; }
-.entry-activity-popover::-webkit-scrollbar-thumb { background: #3c86c8; border-radius: 8px; border: 1px solid #e8f1fb; }
-.entry-activity-popover::-webkit-scrollbar-thumb:hover { background: #2368a9; }
+.entry-activity-popover:where(:not(.client-portal, .client-portal *))::-webkit-scrollbar-track{ background: #e8f1fb; border-radius: 8px}
+.entry-activity-popover:where(:not(.client-portal, .client-portal *))::-webkit-scrollbar-thumb{ background: #3c86c8; border-radius: 8px; border: 1px solid #e8f1fb}
+.entry-activity-popover:where(:not(.client-portal, .client-portal *))::-webkit-scrollbar-thumb:hover{ background: #2368a9}
 .entry-activity-popover > header {
   padding: 15px 14px 15px 18px;
+}.entry-activity-popover > header:where(:not(.client-portal, .client-portal *)){
   border-bottom: 1px solid #c7dbef;
   background: linear-gradient(120deg, #e9f3ff, #f7fbff);
-  box-shadow: 0 2px 8px rgb(29 72 118 / 4%);
-}
-.entry-activity-popover > header strong { color: #224f7e; letter-spacing: -.015em; }
-.entry-activity-close {
+  box-shadow: 0 2px 8px rgb(29 72 118 / 4%)}
+.entry-activity-popover > header strong:where(:not(.client-portal, .client-portal *)){ color: #224f7e; letter-spacing: -.015em}
+.entry-activity-close:where(:not(.client-portal, .client-portal *)){
   color: #4b7097;
   border: 1px solid #cadced;
-  background: rgb(255 255 255 / 75%);
-}
-.entry-activity-close:hover { background: #dceafb; border-color: #9dbde0; }
+  background: rgb(255 255 255 / 75%)}
+.entry-activity-close:hover:where(:not(.client-portal, .client-portal *)){ background: #dceafb; border-color: #9dbde0}
 .entry-activity-popover .entry-activities { padding: 8px 12px 12px; }
 .entry-activity-popover .entry-activity-line {
   position: relative;
@@ -18714,25 +18539,22 @@ html[data-theme="dark"] .card-tip-button img { filter: brightness(0) invert(1); 
   box-shadow: inset 0 1px 0 #fff;
 }
 .entry-activity-popover .entry-activity-line:last-child { border-bottom: 1px solid #d8e4f1; }
-html[data-theme="dark"] .entry-activity-trigger {
+html[data-theme="dark"] .entry-activity-trigger:where(:not(.client-portal, .client-portal *)){
   color: #b8d9ff;
   border-color: #395b82;
   background: linear-gradient(180deg, #263d58, #1c2e45);
-  box-shadow: inset 0 1px 0 #ffffff0d;
-}
+  box-shadow: inset 0 1px 0 #ffffff0d}
 html[data-theme="dark"] .entry-activity-popover {
+  scrollbar-color: #569bda #1c2e44;
+}html[data-theme="dark"] .entry-activity-popover:where(:not(.client-portal, .client-portal *)){
   color: #d2e4fa;
   border-color: #3b5c80;
-  background: linear-gradient(145deg, #1c2c40, #142234);
-  scrollbar-color: #569bda #1c2e44;
-}
-html[data-theme="dark"] .entry-activity-popover > header { background: linear-gradient(120deg, #253f5c, #1e3046); border-color: #365271; }
-html[data-theme="dark"] .entry-activity-popover > header strong,
-html[data-theme="dark"] .entry-activity-popover .entry-activity-line > :nth-child(2) { color: #d7e8fc; }
+  background: linear-gradient(145deg, #1c2c40, #142234)}
+html[data-theme="dark"] .entry-activity-popover > header:where(:not(.client-portal, .client-portal *)){ background: linear-gradient(120deg, #253f5c, #1e3046); border-color: #365271}
+html[data-theme="dark"] .entry-activity-popover > header strong:where(:not(.client-portal, .client-portal *)),html[data-theme="dark"] .entry-activity-popover .entry-activity-line > :nth-child(2):where(:not(.client-portal, .client-portal *)){ color: #d7e8fc}
 html[data-theme="dark"] .entry-activity-popover .entry-activity-line { background: #1d3046; border-color: #36506b; }
 html[data-theme="dark"] .entry-activity-popover .entry-activity-line > :first-child { color: #9cbddd; }
-html[data-theme="dark"] .entry-activity-popover .entry-activity-line time,
-html[data-theme="dark"] .entry-activity-close { color: #b7d9fb; border-color: #3b5b7e; background: #294360; box-shadow: none; }
+html[data-theme="dark"] .entry-activity-popover .entry-activity-line time:where(:not(.client-portal, .client-portal *)),html[data-theme="dark"] .entry-activity-close:where(:not(.client-portal, .client-portal *)){ color: #b7d9fb; border-color: #3b5b7e; background: #294360; box-shadow: none}
 
 .current-activity-summary { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; margin: 10px 0 0; padding: 10px 12px; border: 1px solid #ffffff35; border-radius: 10px; background: #ffffff12; }
 .user-dashboard .employee-status-panel .current-activity-summary,
@@ -18762,7 +18584,7 @@ html[data-theme="dark"] .entry-activity-close { color: #b7d9fb; border-color: #3
 @media (max-width: 540px) { .manual-entry-times { grid-template-columns: 1fr; gap: 0; } }
 
 /* Search within the shared ACE dropdown, retaining native select values. */
-.ace-select-menu .ace-select-search{position:sticky;top:0;z-index:1;width:100%;min-height:34px;margin:0 0 5px;padding:7px 9px;font:12px 'Open Sans',Arial,sans-serif;background:var(--ace-surface-input)!important;color:var(--ace-text-primary)!important;border:1px solid var(--ace-border);border-radius:6px;box-shadow:none!important}.ace-select-menu .ace-select-option[hidden],.ace-select-menu .ace-select-empty[hidden]{display:none!important}.ace-select-menu .ace-select-empty{padding:10px;font-size:12px;color:var(--ace-text-tertiary);margin:0}
+.ace-select-menu .ace-select-search{position:sticky;top:0;z-index:1;width:100%;min-height:34px;margin:0 0 5px;padding:7px 9px}.ace-select-menu .ace-select-search:where(:not(.client-portal, .client-portal *)){font:12px 'Open Sans',Arial,sans-serif;background:var(--ace-surface-input)!important;color:var(--ace-text-primary)!important;border:1px solid var(--ace-border);border-radius:6px;box-shadow:none!important}.ace-select-menu .ace-select-option[hidden],.ace-select-menu .ace-select-empty[hidden]{display:none!important}.ace-select-menu .ace-select-empty{padding:10px;margin:0}.ace-select-menu .ace-select-empty:where(:not(.client-portal, .client-portal *)){font-size:12px;color:var(--ace-text-tertiary)}
 
 /* Project/campaign lifecycle management uses the existing admin shell and forms. */
 .project-list-filters{display:flex;gap:10px;flex-wrap:wrap}.project-list-filters label{display:grid;gap:5px;min-width:140px;font-size:11px;color:var(--ace-text-secondary)}.project-list-filters .ace-select-trigger{min-height:36px}.project-list-name{display:flex;align-items:center;gap:10px;min-width:150px}.project-list-name>div{display:grid;gap:5px}.project-list-name strong{font-size:13px}.project-list-name small{font-size:11px;max-width:220px;white-space:normal;color:var(--ace-text-tertiary)}.project-color{width:10px;height:10px;border-radius:3px;flex:0 0 10px}.project-list-end{display:block;margin-top:5px;font-size:11px;color:var(--ace-text-tertiary)}.project-status{display:inline-block;padding:4px 8px;border:1px solid var(--ace-border);background:var(--ace-surface-raised);border-radius:5px;text-transform:capitalize;font-size:11px}.project-status-active{color:var(--ace-accent);background:var(--ace-accent-muted)}.project-status-paused{color:#8c641a;background:#fff6df}.project-management-dialog{max-width:660px}.project-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}.project-form-grid .form-group{min-width:0}.project-color-input{min-height:42px;padding:5px!important}.project-details{display:grid;gap:14px;margin:0 0 24px}.project-details>div{display:grid;grid-template-columns:100px 1fr;gap:12px}.project-details dt{font-size:12px;color:var(--ace-text-tertiary)}.project-details dd{margin:0;font-size:13px;overflow-wrap:anywhere}html[data-theme="dark"] .project-status-paused{color:#e5bd70;background:#332b1d}@media(max-width:600px){.project-form-grid{grid-template-columns:1fr}.project-list-filters{width:100%}.project-list-filters label{min-width:0;flex:1}}
@@ -18829,26 +18651,26 @@ html[data-theme="dark"] [data-admin-view="projects"] .table-search,html[data-the
 #projectManagementModal.membership-manager .project-management-dialog{max-width:760px}
 .membership-manager .membership-section-title{display:flex;align-items:flex-start;gap:12px;margin-bottom:22px}.membership-section-title>img{width:22px;height:22px;padding:9px;box-sizing:content-box;background:var(--ace-accent-muted);border:1px solid var(--ace-border);border-radius:9px}.membership-section-title h3{margin:1px 0 5px;font-size:15px}.membership-section-title p,.membership-section-caption{margin:0;color:var(--ace-text-secondary);font-size:12px;line-height:1.6}
 .membership-manager .membership-filters{grid-template-columns:1.4fr 1fr 1fr;gap:12px}.membership-manager .membership-selection-bar{margin:6px 0 10px}.membership-selection-summary{display:flex;align-items:center;gap:14px}.membership-selection-summary>strong{font-size:11px;white-space:nowrap;padding:5px 8px;background:var(--ace-accent-muted);border-radius:5px;color:var(--ace-text-primary)}.membership-text-button{width:auto!important;border:0;background:transparent;color:var(--ace-accent);padding:5px 0;font:600 11px 'Open Sans',Arial,sans-serif;cursor:pointer}.membership-text-button:hover{text-decoration:underline}.membership-text-button:focus-visible{outline:2px solid var(--ace-accent);outline-offset:3px;border-radius:3px}.membership-manager #memberClear{border:0;background:transparent;box-shadow:none;padding:5px 0;font-size:11px;color:var(--ace-text-secondary);min-height:28px}.membership-manager .membership-candidates>label{padding:12px;gap:10px;transition:background .15s}.membership-candidates>label:has(input:checked){background:var(--ace-accent-muted)}.membership-candidates .membership-avatar{display:grid;place-items:center;width:32px;height:32px;flex:0 0 32px;font-size:10px;font-weight:600;color:var(--ace-accent);background:var(--ace-accent-muted);border:1px solid var(--ace-border);border-radius:50%}.membership-candidates small{font-size:11px;font-weight:400}.membership-pager[hidden]{display:none!important}
-.membership-manager .membership-import{padding:0;margin:18px 0 24px;background:transparent;border:1px dashed var(--ace-border);border-radius:8px}.membership-import summary{display:flex;align-items:center;gap:10px;padding:13px 14px;cursor:pointer;list-style:none}.membership-import summary::-webkit-details-marker{display:none}.membership-import summary>img{width:19px;height:19px}.membership-import summary>span:nth-child(2){display:grid;gap:3px}.membership-import summary strong{font-size:12px;font-weight:600}.membership-import summary small{font-size:11px;color:var(--ace-text-secondary)}.membership-import-chevron{margin-left:auto;color:var(--ace-text-secondary)}.membership-import[open] .membership-import-chevron{transform:rotate(180deg)}.membership-import-body{padding:0 14px 14px}.membership-import-body>p{margin-top:0}.membership-import-body code{font-size:11px;color:var(--ace-text-primary)}.membership-upload{display:grid;grid-template-columns:24px 1fr;column-gap:10px;row-gap:4px;padding:14px;margin-bottom:8px;background:var(--ace-accent-muted);border:1px solid var(--ace-border);border-radius:7px;cursor:pointer}.membership-upload>img{grid-row:1/3;width:22px;height:22px;align-self:center}.membership-upload strong{font-size:12px;font-weight:600}.membership-upload span{font-size:11px;color:var(--ace-text-secondary);overflow-wrap:anywhere}.membership-upload:hover{border-color:var(--ace-accent)}.membership-file-input{position:absolute;width:1px;height:1px;opacity:0;clip-path:inset(50%)}.membership-import-body:has(.membership-file-input:focus-visible) .membership-upload{outline:2px solid var(--ace-accent);outline-offset:2px}.membership-manager .membership-history-heading{padding-top:20px;border-top:1px solid var(--ace-border);margin:0 0 14px;align-items:center}.membership-history-heading h3{font-size:14px;margin:0 0 4px}.membership-section-caption{font-size:11px}.membership-manager .membership-history-heading .client-tabs{gap:0;padding:3px;border:1px solid var(--ace-border);border-radius:7px;background:var(--ace-surface-raised);flex-shrink:0}.membership-history-heading .client-tabs button{background:transparent;border:0;font-size:11px;padding:7px 10px}.membership-manager .membership-history-heading .client-tabs .is-active{background:var(--ace-surface-modal);color:var(--ace-accent);box-shadow:0 1px 3px #00000012}.membership-manager #membershipList{border:1px solid var(--ace-border);border-radius:7px}.membership-manager #membershipList>.form-help{margin:0;padding:22px 14px;text-align:center;color:var(--ace-text-secondary);font-size:12px}.membership-manager .membership-table th{font-size:9px;font-weight:600;padding:9px 12px}.membership-manager .membership-table td{padding:12px;font-size:11px}.membership-manager .membership-table tbody tr:last-child td{border:0}.membership-manager .membership-table strong{display:block;margin-bottom:4px}.membership-manager .membership-table tbody tr:hover{background:var(--ace-accent-muted)}.membership-manager .membership-table small{font-weight:400;font-size:10px}.membership-manager .client-date-trigger{width:100%;min-height:42px;font-size:12px}.client-calendar-day:disabled{opacity:.3;cursor:not-allowed}.client-calendar-day:disabled:hover{background:transparent}
+.membership-manager .membership-import{padding:0;margin:18px 0 24px;background:transparent;border:1px dashed var(--ace-border);border-radius:8px}.membership-import summary{display:flex;align-items:center;gap:10px;padding:13px 14px;cursor:pointer;list-style:none}.membership-import summary::-webkit-details-marker{display:none}.membership-import summary>img{width:19px;height:19px}.membership-import summary>span:nth-child(2){display:grid;gap:3px}.membership-import summary strong{font-size:12px;font-weight:600}.membership-import summary small{font-size:11px;color:var(--ace-text-secondary)}.membership-import-chevron{margin-left:auto;color:var(--ace-text-secondary)}.membership-import[open] .membership-import-chevron{transform:rotate(180deg)}.membership-import-body{padding:0 14px 14px}.membership-import-body>p{margin-top:0}.membership-import-body code{font-size:11px;color:var(--ace-text-primary)}.membership-upload{display:grid;grid-template-columns:24px 1fr;column-gap:10px;row-gap:4px;padding:14px;margin-bottom:8px;background:var(--ace-accent-muted);border:1px solid var(--ace-border);border-radius:7px;cursor:pointer}.membership-upload>img{grid-row:1/3;width:22px;height:22px;align-self:center}.membership-upload strong{font-size:12px;font-weight:600}.membership-upload span{font-size:11px;color:var(--ace-text-secondary);overflow-wrap:anywhere}.membership-upload:hover{border-color:var(--ace-accent)}.membership-file-input{position:absolute;width:1px;height:1px;opacity:0;clip-path:inset(50%)}.membership-import-body:has(.membership-file-input:focus-visible) .membership-upload{outline:2px solid var(--ace-accent);outline-offset:2px}.membership-manager .membership-history-heading{padding-top:20px;border-top:1px solid var(--ace-border);margin:0 0 14px;align-items:center}.membership-history-heading h3{font-size:14px;margin:0 0 4px}.membership-section-caption{font-size:11px}.membership-manager .membership-history-heading .client-tabs{gap:0;padding:3px;border:1px solid var(--ace-border);border-radius:7px;background:var(--ace-surface-raised);flex-shrink:0}.membership-history-heading .client-tabs button{background:transparent;border:0;font-size:11px;padding:7px 10px}.membership-manager .membership-history-heading .client-tabs .is-active{background:var(--ace-surface-modal);color:var(--ace-accent);box-shadow:0 1px 3px #00000012}.membership-manager #membershipList{border:1px solid var(--ace-border);border-radius:7px}.membership-manager #membershipList>.form-help{margin:0;padding:22px 14px;text-align:center;color:var(--ace-text-secondary);font-size:12px}.membership-manager .membership-table th{font-size:9px;font-weight:600;padding:9px 12px}.membership-manager .membership-table td{padding:12px;font-size:11px}.membership-manager .membership-table tbody tr:last-child td{border:0}.membership-manager .membership-table strong{display:block;margin-bottom:4px}.membership-manager .membership-table tbody tr:hover{background:var(--ace-accent-muted)}.membership-manager .membership-table small{font-weight:400;font-size:10px}.membership-manager .client-date-trigger{width:100%;min-height:42px;font-size:12px}.client-calendar-day:disabled{cursor:not-allowed}.client-calendar-day:disabled:where(:not(.client-portal, .client-portal *)){opacity:.3}.client-calendar-day:disabled:hover:where(:not(.client-portal, .client-portal *)){background:transparent}
 @media(max-width:600px){.membership-manager .membership-filters{grid-template-columns:1fr 1fr}.membership-manager .membership-filters>label:first-child{grid-column:1/-1}.membership-selection-summary{gap:9px}.membership-manager .membership-history-heading{align-items:flex-start;gap:10px;flex-wrap:wrap}.membership-manager .membership-table{min-width:400px}.membership-section-title p{font-size:11px}.membership-manager #projectLifecycleForm>.form-actions{flex-direction:row!important}.membership-manager #projectLifecycleForm>.form-actions .btn{width:auto!important;min-width:85px!important}.membership-manager .membership-selection-bar{gap:8px}}
 @media(prefers-reduced-motion:reduce){.membership-manager .membership-candidates>label{transition:none}}
 
 /* Branded attendance calendar; native inputs retain form values. */
 .client-date-native{position:absolute!important;width:1px!important;height:1px!important;min-height:0!important;padding:0!important;opacity:0;pointer-events:none}
-.client-date-trigger{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:34px;padding:7px 10px;border:1px solid var(--ace-border);border-radius:6px;background:var(--ace-surface-input);color:var(--ace-text-primary);font:12px 'Open Sans',Arial,sans-serif;white-space:nowrap;cursor:pointer;text-align:left}
-.client-date-trigger:hover{border-color:var(--ace-accent)}.client-date-trigger:focus-visible,.client-date-trigger[aria-expanded="true"]{outline:2px solid var(--ace-accent);outline-offset:2px}.client-date-trigger img{opacity:.8}
-.client-date-calendar{position:fixed;inset:auto;margin:0;padding:16px;border:1px solid var(--ace-border);border-radius:12px;background:var(--ace-surface-modal);color:var(--ace-text-primary);box-shadow:var(--ace-shadow-md);overflow:auto;overscroll-behavior:contain;font-family:var(--font-family)}
-.client-date-calendar header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}.client-date-calendar header>div:first-child{display:grid;gap:5px}.client-date-calendar header small{font-size:10px;color:var(--ace-text-tertiary)}.client-date-calendar header strong{font-family:'Montserrat',Arial,sans-serif;font-size:14px;font-weight:600}
-.client-calendar-nav{display:flex;gap:5px}.client-calendar-nav button{display:grid;place-items:center;width:29px;height:29px;padding:0;border:1px solid var(--ace-border);border-radius:6px;background:var(--ace-surface-input);color:var(--ace-text-secondary);font-size:21px;line-height:1;cursor:pointer}
-.client-calendar-weekdays,.client-calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}.client-calendar-weekdays{margin-bottom:7px;text-align:center;color:var(--ace-text-tertiary);font-size:10px;font-weight:600}
+.client-date-trigger{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;white-space:nowrap;cursor:pointer;text-align:left}.client-date-trigger:where(:not(.client-portal, .client-portal *)){min-height:34px;padding:7px 10px;border:1px solid var(--ace-border);border-radius:6px;background:var(--ace-surface-input);color:var(--ace-text-primary);font:12px 'Open Sans',Arial,sans-serif}
+.client-date-trigger:hover:where(:not(.client-portal, .client-portal *)){border-color:var(--ace-accent)}.client-date-trigger:focus-visible:where(:not(.client-portal, .client-portal *)),.client-date-trigger[aria-expanded="true"]:where(:not(.client-portal, .client-portal *)){outline:2px solid var(--ace-accent);outline-offset:2px}.client-date-trigger img{opacity:.8}
+.client-date-calendar{position:fixed;inset:auto;margin:0;padding:16px;overflow:auto;overscroll-behavior:contain}.client-date-calendar:where(:not(.client-portal, .client-portal *)){border:1px solid var(--ace-border);border-radius:12px;background:var(--ace-surface-modal);color:var(--ace-text-primary);box-shadow:var(--ace-shadow-md);font-family:var(--font-family)}
+.client-date-calendar header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}.client-date-calendar header>div:first-child{display:grid;gap:5px}.client-date-calendar header small:where(:not(.client-portal, .client-portal *)){font-size:10px;color:var(--ace-text-tertiary)}.client-date-calendar header strong:where(:not(.client-portal, .client-portal *)){font-family:'Montserrat',Arial,sans-serif;font-size:14px;font-weight:600}
+.client-calendar-nav{display:flex;gap:5px}.client-calendar-nav button{display:grid;place-items:center;width:29px;height:29px;padding:0;cursor:pointer}.client-calendar-nav button:where(:not(.client-portal, .client-portal *)){border:1px solid var(--ace-border);border-radius:6px;background:var(--ace-surface-input);color:var(--ace-text-secondary);font-size:21px;line-height:1}
+.client-calendar-weekdays,.client-calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}.client-calendar-weekdays{margin-bottom:7px;text-align:center}.client-calendar-weekdays:where(:not(.client-portal, .client-portal *)){color:var(--ace-text-tertiary);font-size:10px;font-weight:600}
 .client-calendar-day{display:grid;place-items:center;min-width:0;min-height:33px;padding:4px;border:1px solid transparent;border-radius:6px;background:transparent;color:var(--ace-text-primary);font:12px 'Open Sans',Arial,sans-serif;font-variant-numeric:tabular-nums;cursor:pointer}
 .client-calendar-day.is-outside{color:var(--ace-text-disabled);opacity:.6}.client-calendar-day.is-in-range{background:var(--ace-accent-muted)}.client-calendar-day.is-today{border-color:var(--ace-accent);color:var(--ace-accent)}.client-calendar-day.is-selected{background:var(--ace-nav-active-bg);border-color:var(--ace-nav-active-border);color:var(--ace-nav-active-text);font-weight:600;opacity:1}
-.client-calendar-day:hover:not(.is-selected):not(:disabled),.client-calendar-nav button:hover{background:var(--ace-nav-hover);border-color:var(--ace-border-strong)}.client-calendar-day:focus-visible,.client-calendar-nav button:focus-visible,.client-date-calendar footer button:focus-visible{outline:2px solid var(--ace-accent);outline-offset:1px}
-.client-date-calendar footer{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding-top:10px;border-top:1px solid var(--ace-border)}.client-date-calendar footer>span{font-size:10px;color:var(--ace-text-tertiary)}.client-date-calendar footer button{padding:5px 9px;border:1px solid var(--ace-border);border-radius:5px;background:var(--ace-surface-input);color:var(--ace-accent);font:600 11px 'Open Sans',Arial,sans-serif;cursor:pointer}
-html[data-theme="dark"] .client-date-trigger img{filter:brightness(0) invert(.8)}
+.client-calendar-day:hover:not(.is-selected):not(:disabled):where(:not(.client-portal, .client-portal *)),.client-calendar-nav button:hover:where(:not(.client-portal, .client-portal *)){background:var(--ace-nav-hover);border-color:var(--ace-border-strong)}.client-calendar-day:focus-visible:where(:not(.client-portal, .client-portal *)),.client-calendar-nav button:focus-visible:where(:not(.client-portal, .client-portal *)),.client-date-calendar footer button:focus-visible:where(:not(.client-portal, .client-portal *)){outline:2px solid var(--ace-accent);outline-offset:1px}
+.client-date-calendar footer{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding-top:10px;border-top:1px solid var(--ace-border)}.client-date-calendar footer>span:where(:not(.client-portal, .client-portal *)){font-size:10px;color:var(--ace-text-tertiary)}.client-date-calendar footer button{padding:5px 9px;cursor:pointer}.client-date-calendar footer button:where(:not(.client-portal, .client-portal *)){border:1px solid var(--ace-border);border-radius:5px;background:var(--ace-surface-input);color:var(--ace-accent);font:600 11px 'Open Sans',Arial,sans-serif}
+html[data-theme="dark"] .client-date-trigger img:where(:not(.client-portal, .client-portal *)){filter:brightness(0) invert(.8)}
 .client-calendar-day.is-range-edge:not(.is-selected){border-color:var(--ace-accent);color:var(--ace-accent);background:var(--ace-accent-muted)}
 
-.client-calendar-day:disabled{opacity:.3;cursor:not-allowed}
+.client-calendar-day:disabled{cursor:not-allowed}.client-calendar-day:disabled:where(:not(.client-portal, .client-portal *)){opacity:.3}
 /* Membership selection and CSV disclosure actions. */
 #projectManagementModal.membership-manager #memberClear{display:inline-flex!important;align-items:center;justify-content:center;gap:6px;min-height:32px;padding:6px 10px!important;border:1px solid var(--ace-border)!important;border-radius:6px;background:var(--ace-surface-modal)!important;color:var(--ace-text-secondary)!important;font:600 11px 'Open Sans',Arial,sans-serif;box-shadow:none!important;white-space:nowrap}
 #projectManagementModal.membership-manager #memberClear .ui-icon{width:13px;height:13px;flex:0 0 13px}#projectManagementModal.membership-manager #memberClear:hover{color:var(--ace-accent)!important;border-color:var(--ace-accent)!important;background:var(--ace-accent-muted)!important}#projectManagementModal.membership-manager #memberClear:focus-visible{outline:2px solid var(--ace-accent);outline-offset:2px}
@@ -18867,8 +18689,8 @@ html[data-theme="dark"] .membership-section-title>img{background:transparent!imp
 
 /* Shared ACE time picker, aligned with the calendar and shared appearance tokens. */
 .ace-time-native{position:absolute!important;width:1px!important;height:1px!important;min-height:0!important;margin:0!important;padding:0!important;opacity:0;pointer-events:none}
-.ace-time-trigger{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:40px;padding:10px 12px;border:1px solid var(--ace-border);border-radius:7px;background:var(--ace-surface-input);color:var(--ace-text-primary);font:12px 'Open Sans',Arial,sans-serif;text-align:left;cursor:pointer;font-variant-numeric:tabular-nums}
-.ace-time-trigger img{flex:0 0 auto;opacity:.85}.ace-time-trigger:hover{border-color:var(--ace-accent)}.ace-time-trigger:focus-visible,.ace-time-trigger[aria-expanded="true"]{outline:2px solid var(--ace-accent);outline-offset:2px}.ace-time-trigger:disabled{opacity:.5;cursor:default}
+.ace-time-trigger{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;cursor:pointer;font-variant-numeric:tabular-nums}.ace-time-trigger:where(:not(.client-portal, .client-portal *)){min-height:40px;padding:10px 12px;border:1px solid var(--ace-border);border-radius:7px;background:var(--ace-surface-input);color:var(--ace-text-primary);font:12px 'Open Sans',Arial,sans-serif}
+.ace-time-trigger img{flex:0 0 auto;opacity:.85}.ace-time-trigger:hover:where(:not(.client-portal, .client-portal *)){border-color:var(--ace-accent)}.ace-time-trigger:focus-visible:where(:not(.client-portal, .client-portal *)),.ace-time-trigger[aria-expanded="true"]:where(:not(.client-portal, .client-portal *)){outline:2px solid var(--ace-accent);outline-offset:2px}.ace-time-trigger:disabled{cursor:default}.ace-time-trigger:disabled:where(:not(.client-portal, .client-portal *)){opacity:.5}
 .ace-datetime-control{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:8px;min-width:0}.ace-datetime-control>.client-date-trigger,.ace-datetime-control>.form-input{min-height:40px;margin:0;min-width:0}
 .ace-time-picker{position:fixed;inset:auto;margin:0;padding:0;border:1px solid var(--ace-border);border-radius:10px;background:var(--ace-surface-modal);color:var(--ace-text-primary);box-shadow:var(--ace-shadow-md);overflow:auto;overscroll-behavior:contain;font:12px 'Open Sans',Arial,sans-serif;scrollbar-color:var(--ace-accent) var(--ace-surface-raised)}
 .ace-time-picker::backdrop{background:transparent}.ace-time-picker>header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--ace-border);gap:12px}.ace-time-picker header>div{display:grid;gap:4px}.ace-time-picker small{font-size:10px;letter-spacing:.4px;color:var(--ace-text-secondary);max-width:205px;overflow-wrap:anywhere}.ace-time-picker strong{font-size:18px;font-weight:600;letter-spacing:-.4px;font-variant-numeric:tabular-nums}.ace-time-picker button{font:600 11px 'Open Sans',Arial,sans-serif;cursor:pointer}.ace-time-close{display:grid;place-items:center;flex:0 0 auto;width:28px;height:28px;border:0;border-radius:5px;background:transparent;color:var(--ace-text-secondary)}.ace-time-close:hover{background:var(--ace-accent-muted)}
@@ -18933,33 +18755,33 @@ html[data-theme="dark"] .workspace-page-tabs.scheduling-area-tabs a[aria-current
 /* Shared action-button states. Components keep their layout and compact sizes. */
 :root{--ace-primary-button-bg:#0c5069;--ace-primary-button-hover:#083e53;--ace-primary-button-text:#f2f7f8;--ace-button-neutral-text:var(--ace-text-primary,#123e4d);--ace-button-neutral-bg:var(--ace-surface-raised,#f4f7f8);--ace-button-neutral-hover:var(--ace-accent-muted,#edf7fa);--ace-button-danger-text:#a6243c;--ace-button-danger-bg:#fff5f6;--ace-button-danger-hover:#ffe8ec;--ace-button-danger-border:#dfacb6;--ace-button-primary-icon:brightness(0) invert(1);--ace-button-neutral-icon:brightness(0) saturate(100%) invert(23%) sepia(20%) saturate(1600%) hue-rotate(148deg);--ace-button-danger-icon:brightness(0) saturate(100%) invert(25%) sepia(42%) saturate(3000%) hue-rotate(320deg)}
 html[data-theme="dark"]{--ace-primary-button-bg:var(--ace-accent);--ace-primary-button-hover:var(--ace-accent-hover);--ace-primary-button-text:#102126;--ace-button-neutral-text:var(--ace-text-primary);--ace-button-neutral-bg:var(--ace-surface-raised);--ace-button-neutral-hover:var(--ace-accent-muted);--ace-button-danger-text:#ffb7c2;--ace-button-danger-bg:#352329;--ace-button-danger-hover:#472b33;--ace-button-danger-border:#75414d;--ace-button-primary-icon:brightness(0) saturate(100%) invert(10%) sepia(18%) saturate(1300%) hue-rotate(148deg);--ace-button-neutral-icon:brightness(0) invert(.9);--ace-button-danger-icon:brightness(0) saturate(100%) invert(82%) sepia(23%) saturate(760%) hue-rotate(303deg)}
-:root body .btn{gap:7px;font-weight:600;line-height:1.35;max-width:100%;white-space:normal;box-sizing:border-box;transition:background-color .14s,border-color .14s,color .14s;box-shadow:none!important}
-:root body .btn:not(:disabled):hover,:root body .btn:not(:disabled):active{transform:none;box-shadow:none!important}
-:root body .btn:is(.btn-secondary,.btn-outline){color:var(--ace-button-neutral-text)!important;background:var(--ace-button-neutral-bg)!important;border-color:var(--ace-border-strong,var(--ace-border))!important}
-:root body .btn:is(.btn-secondary,.btn-outline):not(:disabled):hover{background:var(--ace-button-neutral-hover)!important;border-color:var(--ace-accent)!important}
-:root body .btn.btn-primary{color:var(--ace-primary-button-text,#f2f7f8)!important;background:var(--ace-primary-button-bg,#0c5069)!important;border-color:var(--ace-primary-button-bg,#0c5069)!important}
-:root body .btn.btn-primary:not(:disabled):hover{background:var(--ace-primary-button-hover,#083e53)!important;border-color:var(--ace-primary-button-hover,#083e53)!important}
+:root body .btn{gap:7px;max-width:100%;white-space:normal;box-sizing:border-box}:root body .btn:where(:not(.client-portal, .client-portal *)){font-weight:600;line-height:1.35;transition:background-color .14s,border-color .14s,color .14s;box-shadow:none!important}
+:root body .btn:not(:disabled):hover,:root body .btn:not(:disabled):active{transform:none}:root body .btn:not(:disabled):hover:where(:not(.client-portal, .client-portal *)),:root body .btn:not(:disabled):active:where(:not(.client-portal, .client-portal *)){box-shadow:none!important}
+:root body .btn:is(.btn-secondary,.btn-outline):where(:not(.client-portal, .client-portal *)){color:var(--ace-button-neutral-text)!important;background:var(--ace-button-neutral-bg)!important;border-color:var(--ace-border-strong,var(--ace-border))!important}
+:root body .btn:is(.btn-secondary,.btn-outline):not(:disabled):hover:where(:not(.client-portal, .client-portal *)){background:var(--ace-button-neutral-hover)!important;border-color:var(--ace-accent)!important}
+:root body .btn.btn-primary:where(:not(.client-portal, .client-portal *)){color:var(--ace-primary-button-text,#f2f7f8)!important;background:var(--ace-primary-button-bg,#0c5069)!important;border-color:var(--ace-primary-button-bg,#0c5069)!important}
+:root body .btn.btn-primary:not(:disabled):hover:where(:not(.client-portal, .client-portal *)){background:var(--ace-primary-button-hover,#083e53)!important;border-color:var(--ace-primary-button-hover,#083e53)!important}
 :root body .btn:is(.btn-danger,.people-danger){color:var(--ace-button-danger-text)!important;background:var(--ace-button-danger-bg)!important;border-color:var(--ace-button-danger-border)!important}
-:root body .btn:is(.btn-danger,.people-danger):not(:disabled):hover{background:var(--ace-button-danger-hover)!important;border-color:var(--ace-button-danger-text)!important}
-:root body .btn:focus-visible{outline:3px solid var(--ace-accent);outline-offset:3px;box-shadow:none!important}
-:root body .btn:is(:disabled,[aria-disabled="true"]){opacity:.5;cursor:not-allowed;transform:none!important;box-shadow:none!important}
+:root body .btn:is(.btn-danger,.people-danger):not(:disabled):hover:where(:not(.client-portal, .client-portal *)){background:var(--ace-button-danger-hover)!important;border-color:var(--ace-button-danger-text)!important}
+:root body .btn:focus-visible:where(:not(.client-portal, .client-portal *)){outline:3px solid var(--ace-accent);outline-offset:3px;box-shadow:none!important}
+:root body .btn:is(:disabled,[aria-disabled="true"]){cursor:not-allowed;transform:none!important}:root body .btn:is(:disabled,[aria-disabled="true"]):where(:not(.client-portal, .client-portal *)){opacity:.5;box-shadow:none!important}
 :root body .btn[aria-busy="true"]{opacity:.8;cursor:wait}
-:root body .btn img[src*="assets/icons/"]{flex:0 0 auto;width:16px;height:16px;object-fit:contain;opacity:1!important}
-:root body .btn:is(.btn-secondary,.btn-outline) img[src*="assets/icons/"]{filter:var(--ace-button-neutral-icon)!important}
+:root body .btn img[src*="assets/icons/"]{flex:0 0 auto;width:16px;object-fit:contain;opacity:1!important}:root body .btn img[src*="assets/icons/"]:where(:not(.client-portal, .client-portal *)){height:16px}
+:root body .btn:is(.btn-secondary,.btn-outline) img[src*="assets/icons/"]:where(:not(.client-portal, .client-portal *)){filter:var(--ace-button-neutral-icon)!important}
 :root body .btn.btn-primary img[src*="assets/icons/"]{filter:var(--ace-button-primary-icon)!important}
 :root body .btn:is(.btn-danger,.people-danger) img[src*="assets/icons/"]{filter:var(--ace-button-danger-icon)!important}
 :root body .btn.btn-google img{filter:none!important}
 .user-dashboard .employee-status-panel .clock-actions{--ace-button-danger-text:#fff;--ace-button-danger-bg:#b52740;--ace-button-danger-hover:#962036;--ace-button-danger-border:#b52740;--ace-button-danger-icon:brightness(0) invert(1)}
 .project-more-button>.ui-icon,.modal-close>.ui-icon{width:18px;height:18px;flex-shrink:0}
-@media(prefers-reduced-motion:reduce){:root body .btn{transition:none}}
+@media(prefers-reduced-motion:reduce){:root body .btn:where(:not(.client-portal, .client-portal *)){transition:none}}
 
-.client-calendar-nav .ui-icon{width:16px;height:16px;filter:var(--ace-button-neutral-icon)}
+.client-calendar-nav .ui-icon{width:16px;height:16px}.client-calendar-nav .ui-icon:where(:not(.client-portal, .client-portal *)){filter:var(--ace-button-neutral-icon)}
 
 /* Select menus inside modal dialogs belong to the browser top layer. */
 .ace-select-menu[popover]{inset:auto;margin:0;color:var(--ace-text-primary);background:var(--ace-surface-modal)}
 
 .export-timezone-choice{padding:12px;border-bottom:1px solid var(--ace-border)}.export-timezone-choice>span{display:block;font-size:11px;font-weight:600;margin-bottom:8px;color:var(--ace-text-secondary)}.export-timezone-choice>div{display:flex;gap:5px;padding:3px;border:1px solid var(--ace-border);border-radius:7px;background:var(--ace-surface-input)}.export-timezone-choice button{flex:1;min-height:34px;border:0;border-radius:5px;background:transparent;color:var(--ace-text-primary);font:600 12px 'Open Sans',Arial,sans-serif;cursor:pointer}.export-timezone-choice button[aria-pressed="true"]{background:var(--ace-accent);color:var(--ace-text-on-accent,#fff)}.export-timezone-choice small{display:block;font-size:10px;line-height:1.5;color:var(--ace-text-secondary);margin-top:8px}.export-timezone-choice button:focus-visible{outline:2px solid var(--ace-accent);outline-offset:2px}
-.client-export-timezone{display:grid;gap:4px;min-width:130px}.client-export-timezone>span{font-size:10px;color:var(--ace-text-secondary)}.client-export-timezone .form-select,.client-export-timezone .ace-select-trigger{min-height:32px;font-size:11px;box-shadow:none;background:var(--ace-surface-input);color:var(--ace-text-primary)}.client-export-actions{align-items:end;flex-wrap:wrap}
+.client-export-timezone{display:grid;gap:4px;min-width:130px}.client-export-timezone>span:where(:not(.client-portal, .client-portal *)){font-size:10px;color:var(--ace-text-secondary)}.client-export-timezone .form-select:where(:not(.client-portal, .client-portal *)),.client-export-timezone .ace-select-trigger:where(:not(.client-portal, .client-portal *)){min-height:32px;font-size:11px;box-shadow:none;background:var(--ace-surface-input);color:var(--ace-text-primary)}.client-export-actions{align-items:end;flex-wrap:wrap}
 
 html[data-theme="dark"] .export-timezone-choice button[aria-pressed="true"]{color:#122c40}
 

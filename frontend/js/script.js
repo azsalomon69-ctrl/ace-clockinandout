@@ -1530,6 +1530,7 @@ function initializeAppShell() {
 
     document.body.classList.add('has-app-shell');
     document.body.dataset.userRole = isClient?'client':isAdmin ? 'admin' : 'employee';
+    document.body.classList.toggle('client-portal',isClient||isClientDashboard);
     if (isSharedSettings && isAdmin) {
         const title = document.querySelector('.settings-title');
         const subtitle = document.querySelector('.settings-subtitle');

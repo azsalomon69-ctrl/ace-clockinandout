@@ -1,0 +1,142 @@
+/* ACE client portal — Phase 1 foundation.
+   Presentation is owned here. Page styles retain layout; legacy shared paint is excluded
+   with a zero-specificity client guard. No new dependencies or !important declarations. */
+.client-portal {
+  --ace-space-1:8px; --ace-space-2:16px; --ace-space-3:24px; --ace-space-4:32px;
+  --ace-font-caption:12px; --ace-font-body:14px; --ace-font-section:18px; --ace-font-title:28px;
+  --ace-radius-sm:8px; --ace-radius:12px; --ace-radius-lg:16px;
+  --ace-page-bg:#f4f7f8; --ace-page-subtle:#e9f0f2; --ace-workspace-surround:#e9f0f2;
+  --ace-surface:#ffffff; --ace-surface-raised:#edf3f5; --ace-surface-input:#ffffff; --ace-surface-modal:#ffffff;
+  --ace-text-primary:#122f3a; --ace-text-secondary:#46616b; --ace-text-tertiary:#536a73;
+  --ace-border:#c5d3d9; --ace-border-strong:#718a95;
+  --ace-accent:#086574; --ace-accent-hover:#074f5c; --ace-accent-active:#123d50; --ace-accent-muted:#e3f2f3;
+  --ace-nav-active-bg:#123d50; --ace-nav-active-text:#ffffff; --ace-nav-active-border:#123d50; --ace-nav-hover:#d9e9ec;
+  --ace-primary-button-bg:#086574; --ace-primary-button-hover:#074f5c; --ace-primary-button-text:#ffffff;
+  --ace-button-neutral-text:var(--ace-text-primary); --ace-button-neutral-bg:var(--ace-surface); --ace-button-neutral-hover:var(--ace-accent-muted);
+  --ace-focus:#087688; --ace-text-on-accent:#ffffff; --ace-modal-backdrop:#08263180;
+  --ace-shadow-xs:0 1px 2px #122f3a0a; --ace-shadow-sm:0 3px 12px #122f3a0c; --ace-shadow-md:0 16px 40px #122f3a24;
+  --ace-icon-filter:brightness(0) saturate(100%) invert(25%) sepia(32%) saturate(1300%) hue-rotate(145deg);
+  --ace-draft-bg:#f0edf8; --ace-draft-fg:#51417e; --ace-draft-border:#9c89bd;
+  --ace-published-bg:#e4f3f8; --ace-published-fg:#145568; --ace-published-border:#5493a3;
+  --ace-cancelled-bg:#edf1f3; --ace-cancelled-fg:#455b65; --ace-cancelled-border:#82949c;
+  --ace-no-show-bg:#fdebed; --ace-no-show-fg:#9c2438; --ace-no-show-border:#ca6f7e;
+  --ace-completed-bg:#e6f5ed; --ace-completed-fg:#1f6445; --ace-completed-border:#60997c;
+  --ace-unscheduled-bg:#edf2f6; --ace-unscheduled-fg:#3e5269; --ace-unscheduled-border:#8c9dab;
+  --ace-late-bg:#fff3d8; --ace-late-fg:#80530d; --ace-late-border:#b18b3c;
+  --ace-on-shift-bg:#def4f3; --ace-on-shift-fg:#075f60; --ace-on-shift-border:#489c9e;
+  color:var(--ace-text-primary); background:var(--ace-workspace-surround);
+  font-family:'Open Sans',Arial,sans-serif; font-size:var(--ace-font-body); line-height:1.5;
+}
+html[data-theme="dark"] .client-portal {
+  color-scheme:dark;
+  --ace-page-bg:#141414; --ace-page-subtle:#1c1c1c; --ace-workspace-surround:#0d0d0d;
+  --ace-surface:#222222; --ace-surface-raised:#2c2c2c; --ace-surface-input:#1c1c1c; --ace-surface-modal:#2c2c2c;
+  --ace-text-primary:#ededed; --ace-text-secondary:#c6c6c6; --ace-text-tertiary:#a0a0a0;
+  --ace-border:#363636; --ace-border-strong:#555555;
+  --ace-accent:#8ab7df; --ace-accent-hover:#b9d6ee; --ace-accent-active:#5b96cc; --ace-accent-muted:#172b40;
+  --ace-nav-active-bg:#333333; --ace-nav-active-text:#ededed; --ace-nav-active-border:#555555; --ace-nav-hover:#2c2c2c;
+  --ace-primary-button-bg:#8ab7df; --ace-primary-button-hover:#b9d6ee; --ace-primary-button-text:#102126;
+  --ace-focus:#8ab7df; --ace-text-on-accent:#102126; --ace-modal-backdrop:#00000099;
+  --ace-shadow-xs:0 1px 2px #0000001a; --ace-shadow-sm:0 3px 12px #00000026; --ace-shadow-md:0 16px 40px #00000052;
+  --ace-icon-filter:brightness(0) invert(.9);
+  --ace-draft-bg:#292940; --ace-draft-fg:#d9caf5; --ace-draft-border:#8975b1;
+  --ace-published-bg:#153d4b; --ace-published-fg:#9ddced; --ace-published-border:#4c9bb0;
+  --ace-cancelled-bg:#293b45; --ace-cancelled-fg:#c4d2d8; --ace-cancelled-border:#738b97;
+  --ace-no-show-bg:#45232d; --ace-no-show-fg:#ffc3cd; --ace-no-show-border:#d78294;
+  --ace-completed-bg:#173d33; --ace-completed-fg:#a5e5c5; --ace-completed-border:#5aab8a;
+  --ace-unscheduled-bg:#273b4c; --ace-unscheduled-fg:#cadcf1; --ace-unscheduled-border:#7f9dba;
+  --ace-late-bg:#46371c; --ace-late-fg:#ffdc93; --ace-late-border:#c69e52;
+  --ace-on-shift-bg:#123f40; --ace-on-shift-fg:#96e4df; --ace-on-shift-border:#55b2ac;
+}
+/* Typography: body 14px; supporting text never below 12px. */
+.client-portal :where(button,input,select,textarea){font-family:inherit;font-size:var(--ace-font-body);line-height:1.5;color:inherit}
+.client-portal :where(h1,h2,h3){font-family:'Montserrat',Arial,sans-serif;color:var(--ace-text-primary);font-weight:650;line-height:1.25;letter-spacing:-.02em}
+.client-portal h1{font-size:var(--ace-font-title)}
+.client-portal h2{font-size:var(--ace-font-section)}
+.client-portal h3{font-size:16px}
+.client-portal :where(small,label,th,dt,.form-label,.form-help,.client-status,.client-readonly,.client-cell-date,.client-cell-time,.client-date-scope,.client-filter-notice,.client-pagination,.client-project-tag,.client-kpi>div>span,.client-person-avatar,.client-activity-project,.client-activity-range,.client-activity-duration,.client-hours-delta,.client-hours-values small,.client-live,.client-export-timezone,.client-export-menu-title,.client-view-label,.planning-footer,.planning-board-hint,.planning-editor-note,.planning-template small,.planning-shift small,.planning-total,.planning-constraint,.planning-busy,.planning-cell-add,.shell-nav-group-toggle,.shell-nav-label,.shell-user>span,.shell-topbar-user-copy>span,.shell-topbar-account-caption){font-size:var(--ace-font-caption);line-height:1.5}
+.client-portal :where(td,p,.client-person strong,.client-employee-link,.client-directory-search input,.client-activity-heading strong,.client-account-fields dd){font-size:var(--ace-font-body);line-height:1.5}
+.client-portal :where(.client-muted,.client-cell-date,.client-cell-time,small,dt,.form-help,.client-date-scope){color:var(--ace-text-secondary)}
+.client-portal :where(.client-stats strong){font-size:20px;font-weight:650;line-height:1.2;font-variant-numeric:tabular-nums}
+.client-portal :where(.client-hours-values strong){font-size:14px;font-weight:650;font-variant-numeric:tabular-nums}
+.client-portal :where(a,.client-employee-link){color:var(--ace-accent)}
+/* Shared controls. Page-specific geometry remains in its own stylesheet. */
+.client-portal :where(.btn,.ace-select-trigger,.client-date-trigger,.ace-time-trigger,.form-input,.form-select,.form-textarea){min-height:40px;border:1px solid var(--ace-border-strong);border-radius:var(--ace-radius-sm);padding:8px 12px;font-size:14px;line-height:1.5;background:var(--ace-surface-input);color:var(--ace-text-primary);box-shadow:none;transition:background-color 160ms ease,border-color 160ms ease,color 160ms ease}
+.client-portal :where(.btn){display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:600;text-decoration:none;cursor:pointer}
+.client-portal :where(.btn-primary){color:var(--ace-primary-button-text);background:var(--ace-primary-button-bg);border-color:var(--ace-primary-button-bg)}
+.client-portal :where(.btn-primary:not(:disabled):hover){background:var(--ace-primary-button-hover);border-color:var(--ace-primary-button-hover)}
+.client-portal :where(.btn-outline,.btn-secondary){background:var(--ace-surface);color:var(--ace-text-primary)}
+.client-portal :where(.btn-outline:not(:disabled):hover,.btn-secondary:not(:disabled):hover,.ace-select-trigger:not(:disabled):hover,.client-date-trigger:hover,.ace-time-trigger:hover){background:var(--ace-accent-muted);border-color:var(--ace-accent)}
+.client-portal :where(.btn-danger){background:var(--ace-no-show-bg);color:var(--ace-no-show-fg);border-color:var(--ace-no-show-border)}
+.client-portal :where(.btn:disabled,.ace-select-trigger:disabled,.planning-cell-add:disabled){background:var(--ace-surface-raised);color:var(--ace-text-secondary);border-color:var(--ace-border);opacity:1;cursor:not-allowed}
+.client-portal :where(input,textarea)::placeholder{color:var(--ace-text-tertiary);opacity:1}
+.client-portal :where(input[type="checkbox"]){accent-color:var(--ace-accent)}
+.client-portal :where(button,a,input,textarea,select,summary,[tabindex]):focus-visible{outline:3px solid var(--ace-focus);outline-offset:3px}
+.client-portal :where(img[src*="assets/icons/"]){filter:var(--ace-icon-filter);opacity:1}
+.client-portal :where(.btn-primary img[src*="assets/icons/"]){filter:brightness(0) invert(1)}
+html[data-theme="dark"] .client-portal :where(.btn-primary img[src*="assets/icons/"]){filter:brightness(0) saturate(100%) invert(12%) sepia(20%) saturate(1300%) hue-rotate(145deg)}
+/* Navigation retains the shared layout and collapsed/mobile behavior. */
+.client-portal :where(.app-sidebar,.shell-brand,.shell-nav,.shell-topbar,.shell-account-wrap){background:var(--ace-workspace-surround);color:var(--ace-text-primary);border-color:transparent;box-shadow:none}
+.client-portal :where(.shell-link,.shell-topbar-user-button,.shell-account){font-size:14px;color:var(--ace-text-primary);background:transparent;border:1px solid transparent;border-radius:var(--ace-radius-sm);text-decoration:none}
+.client-portal :where(.shell-link:hover,.shell-account:hover,.shell-topbar-user-button:hover){background:var(--ace-nav-hover)}
+.client-portal :where(.shell-link.active){background:var(--ace-nav-active-bg);color:var(--ace-nav-active-text);border-color:var(--ace-nav-active-border)}
+.client-portal :where(.shell-link.active img){filter:brightness(0) invert(1)}
+html[data-theme="dark"] .client-portal :where(.shell-link.active img){filter:brightness(0) invert(.9)}
+.client-portal :where(.shell-nav-label,.shell-nav-group-toggle,.shell-user>span){color:var(--ace-text-secondary);font-weight:600}
+.client-portal :where(.shell-avatar){background:var(--ace-accent-muted);color:var(--ace-accent);border-radius:50%;font-size:14px;font-weight:650}
+/* Cards, overlays and data surfaces share one material system. */
+.client-portal :where(.client-toolbar,.client-table-panel,.client-state,.planning-toolbar,.planning-panel,.planning-content,.client-export-menu,.ace-select-menu,.client-date-calendar,.ace-time-picker,.client-account-menu,.shell-topbar-account-menu,.shell-account-menu){background:var(--ace-surface);color:var(--ace-text-primary);border:1px solid var(--ace-border);border-radius:var(--ace-radius);box-shadow:var(--ace-shadow-xs)}
+.client-portal :where(.client-content,.planning-wrap){background:var(--ace-page-bg);color:var(--ace-text-primary)}
+.client-portal :where(.client-export-menu,.ace-select-menu,.client-date-calendar,.ace-time-picker,.client-account-menu,.shell-topbar-account-menu,.shell-account-menu){box-shadow:var(--ace-shadow-md)}
+.client-portal :where(dialog){background:var(--ace-surface-modal);color:var(--ace-text-primary);border:1px solid var(--ace-border);border-radius:var(--ace-radius);box-shadow:var(--ace-shadow-md)}
+.client-portal dialog::backdrop{background:var(--ace-modal-backdrop);backdrop-filter:blur(3px)}
+.client-portal :where(.ace-select-option,.client-calendar-grid button,.client-calendar-nav button,.ace-time-minute-options button,.ace-time-period button){font-size:14px;color:var(--ace-text-primary);background:transparent;border:1px solid transparent;border-radius:var(--ace-radius-sm)}
+.client-portal :where(.ace-select-option:hover,.client-calendar-grid button:hover){background:var(--ace-accent-muted)}
+.client-portal :where(.ace-select-option.is-selected,.client-calendar-grid button[aria-pressed="true"],.planning-view-switch .is-active){color:var(--ace-primary-button-text);background:var(--ace-primary-button-bg);border-color:var(--ace-primary-button-bg)}
+.client-portal :where(.entry-activity-popover){background:var(--ace-surface-modal);color:var(--ace-text-primary);border:1px solid var(--ace-border);border-radius:var(--ace-radius);box-shadow:var(--ace-shadow-md)}
+.client-portal :where(.entry-activity-popover>header,.client-table-head,.planning-panel>header){background:var(--ace-surface);color:var(--ace-text-primary);border-color:var(--ace-border)}
+.client-portal :where(.entry-activity-trigger){min-height:32px;padding:6px 10px;font-size:12px;font-weight:600;background:var(--ace-accent-muted);color:var(--ace-accent);border:1px solid var(--ace-border-strong);border-radius:var(--ace-radius-sm)}
+.client-portal :where(.entry-activity-close,.planning-close){color:var(--ace-text-primary);background:transparent;border:1px solid var(--ace-border);border-radius:var(--ace-radius-sm);font-size:16px}
+.client-portal :where(.client-person-avatar){border-radius:50%;background:var(--ace-accent-muted);color:var(--ace-accent);border:1px solid var(--ace-border)}
+.client-portal :where(.client-project-tag,.client-readonly){border:1px solid var(--ace-border);border-radius:6px;background:var(--ace-surface-raised);color:var(--ace-text-secondary)}
+.client-portal :where(.client-employee-link){font-weight:600;background:transparent;border:0;padding:0}
+.client-portal :where(.client-kpi){background:var(--ace-surface);border:1px solid var(--ace-border);border-radius:var(--ace-radius-sm);color:var(--ace-text-primary)}
+.client-portal :where(.client-kpi-icon,.client-empty-icon,.client-state-icon){border-radius:var(--ace-radius-sm);background:var(--ace-accent-muted);color:var(--ace-accent)}
+.client-portal :where(.client-kpi.is-selected,.client-kpi[aria-pressed="true"]){background:var(--ace-accent-muted);border-color:var(--ace-accent)}
+.client-portal :where(.client-hours-delta,.client-activity-project,.client-activity-range small){color:var(--ace-text-secondary)}
+.client-portal :where(.client-activity-duration){border-radius:6px;padding:4px 6px;background:var(--ace-accent-muted);color:var(--ace-accent);font-weight:600}
+.client-portal :where(.client-filter-notice){background:var(--ace-accent-muted);color:var(--ace-text-primary);border-color:var(--ace-accent);border-radius:var(--ace-radius-sm)}
+.client-portal :where(.planning-toast){background:var(--ace-surface-modal);color:var(--ace-text-primary);border:1px solid var(--ace-border);border-inline-start:3px solid var(--ace-accent);border-radius:var(--ace-radius-sm);box-shadow:var(--ace-shadow-md);font-size:14px}
+/* Tables keep their existing responsive structure. */
+.client-portal :where(table){font-size:14px;color:var(--ace-text-primary)}
+.client-portal :where(th){font-size:12px;font-weight:650;letter-spacing:.02em;color:var(--ace-text-secondary);background:var(--ace-surface-raised)}
+.client-portal :where(td){font-size:14px;line-height:1.5;color:var(--ace-text-primary)}
+.client-portal :where(.client-table-panel tbody tr){background:var(--ace-surface);transition:background-color 160ms ease}
+.client-portal :where(.client-table-panel tbody tr:hover){background:var(--ace-accent-muted)}
+.client-portal :where(td[data-label])::before{font-size:12px;color:var(--ace-text-secondary)}
+.client-portal :where(.planning-board:not(.is-day)){min-width:1280px}
+/* One semantic palette, always accompanied by existing readable status labels. */
+.client-portal :where(.is-draft,.client-status-draft,[data-status="draft"]){--status-bg:var(--ace-draft-bg);--status-fg:var(--ace-draft-fg);--status-border:var(--ace-draft-border)}
+.client-portal :where(.is-published,[data-status="published"]){--status-bg:var(--ace-published-bg);--status-fg:var(--ace-published-fg);--status-border:var(--ace-published-border)}
+.client-portal :where(.is-cancelled,[data-status="cancelled"]){--status-bg:var(--ace-cancelled-bg);--status-fg:var(--ace-cancelled-fg);--status-border:var(--ace-cancelled-border)}
+.client-portal :where(.is-no_show,.client-attendance-no_show,[data-status="no-show"]){--status-bg:var(--ace-no-show-bg);--status-fg:var(--ace-no-show-fg);--status-border:var(--ace-no-show-border)}
+.client-portal :where(.is-completed,[data-status="completed"]){--status-bg:var(--ace-completed-bg);--status-fg:var(--ace-completed-fg);--status-border:var(--ace-completed-border)}
+.client-portal :where(.client-attendance-unscheduled,[data-status="unscheduled"]){--status-bg:var(--ace-unscheduled-bg);--status-fg:var(--ace-unscheduled-fg);--status-border:var(--ace-unscheduled-border)}
+.client-portal :where(.client-attendance-late,[data-status="late"]){--status-bg:var(--ace-late-bg);--status-fg:var(--ace-late-fg);--status-border:var(--ace-late-border)}
+.client-portal :where(.is-in_progress,.client-live,[data-status="on-shift"]){--status-bg:var(--ace-on-shift-bg);--status-fg:var(--ace-on-shift-fg);--status-border:var(--ace-on-shift-border)}
+.client-portal :where(.client-attendance-on_time,.client-attendance-planned,.client-attendance-waiting){--status-bg:var(--ace-published-bg);--status-fg:var(--ace-published-fg);--status-border:var(--ace-published-border)}
+.client-portal :where(.client-attendance-status,[data-status],.planning-shift,.planning-status,.client-live){color:var(--status-fg,var(--ace-text-primary));background:var(--status-bg,var(--ace-surface));border:1px solid var(--status-border,var(--ace-border));border-radius:6px;font-size:12px;font-weight:600;line-height:1.5}
+.client-portal :where(.client-attendance-status,[data-status],.planning-status,.client-live){display:inline-flex;align-items:center;gap:4px;padding:3px 7px}
+.client-portal :where(.planning-shift){font-size:14px}
+.client-portal :where(.planning-shift small,.planning-shift strong){color:inherit}
+.client-portal :where(.planning-shift strong){font-size:12px;font-weight:650;white-space:normal}
+.client-portal :where(.planning-cell-add){background:var(--ace-surface);color:var(--ace-accent);border:1px dashed var(--ace-border-strong);border-radius:var(--ace-radius-sm)}
+.client-portal :where(.planning-template){background:var(--ace-surface);color:var(--ace-text-primary);border:1px solid var(--ace-border);border-radius:var(--ace-radius-sm)}
+.client-portal :where(.planning-template button){background:transparent;border:0;color:inherit}
+.client-portal :where(.planning-view-switch){background:var(--ace-surface-raised);border:1px solid var(--ace-border);border-radius:var(--ace-radius-sm)}
+.client-portal :where(.planning-view-switch button){background:transparent;color:var(--ace-text-secondary);border:0;border-radius:6px;font-size:12px}
+/* Existing data skeleton shapes retain their layout and motion. */
+.client-portal :where(.data-loading-line,.client-skeleton-cell,.client-skeleton-label,.client-skeleton-row,.client-is-loading .client-stats strong){background:var(--ace-border);border-radius:6px;color:transparent}
+@media(prefers-reduced-motion:reduce){.client-portal :where(*,*::before,*::after){animation-duration:.001ms;animation-iteration-count:1;transition-duration:.001ms;scroll-behavior:auto}}
+.client-portal :where(.shell-mobile-toggle,.shell-topbar-icon-button,.shell-collapse){display:grid;place-items:center;min-width:44px;min-height:44px;background:var(--ace-surface);color:var(--ace-accent);border:1px solid var(--ace-border-strong);border-radius:var(--ace-radius-sm);box-shadow:var(--ace-shadow-xs)}
+.client-portal :where(.client-table-scroll td,.client-table-scroll tr,.client-table-panel,.client-pagination){border-color:var(--ace-border)}
