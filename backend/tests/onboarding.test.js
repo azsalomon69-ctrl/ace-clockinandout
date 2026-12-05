@@ -242,11 +242,14 @@ test('dark navigation is flat and action colors come from the shared button pale
   assert.match(buttons, /html\[data-theme="dark"\]\s*\{[^}]*--ace-action-primary:oklch\(0.922 0 0\)/, 'Dark action colors should use the approved shared palette');
 });
 
-test('public home stays light and sign-in pairs readable surfaces with the system palette', () => {
+test('marketing supports its scoped blue theme and sign-in retains readable system surfaces', () => {
   const styles = readFileSync(new URL('../../frontend/css/public.css', import.meta.url), 'utf8').replaceAll(':where(:not([data-ace-standard], [data-ace-standard] *))', ' ');
   const home = readFileSync(new URL('../../frontend/index.html', import.meta.url), 'utf8');
   const login = readFileSync(new URL('../../frontend/login.html', import.meta.url), 'utf8');
-  assert.match(home, /class="public-light-theme"/);
+  assert.match(home, /class="marketing-theme"/);
+  assert.match(home, /css\/landing\.css/);
+  const landing = readFileSync(new URL('../../frontend/css/landing.css', import.meta.url), 'utf8');
+  assert.match(landing, /html\.marketing-theme\[data-theme="dark"\]/);
   assert.match(login, /class="public-system-theme"/);
   assert.match(styles, /:root\.public-light-theme \{[^}]*color-scheme: light;[^}]*--ace-text-primary: #213247;[^}]*background: #f5f8fc;/);
   assert.match(styles, /@media \(prefers-color-scheme: dark\) \{\s*:root\.public-system-theme \{[^}]*--ace-surface: #111111;[^}]*--ace-text-primary: #ededed;/);

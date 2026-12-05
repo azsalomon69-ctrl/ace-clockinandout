@@ -1,123 +1,52 @@
-<!DOCTYPE html>
-<!-- Akio <3: Project page maintained by Akio Zaki Salomon. -->
-<html lang="en" class="public-light-theme">
+<!doctype html>
+<html lang="en" class="marketing-theme" data-theme="light">
 <head>
-    <link rel="icon" type="image/png" href="/assets/images/ace-logo.png">
-    <meta charset="UTF-8">
-    <meta name="color-scheme" content="light">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="ACE brings time tracking, project context, reports, and administration into one clear company workspace.">
-    <title>ACE Outsource Solutions · Time Tracking</title>
-    <link rel="stylesheet" href="/css/theme.css">
-<link rel="stylesheet" href="/css/app.css?v=cache-bust-20260930-2">
-    <link rel="stylesheet" href="/css/public.css">
-<link rel="stylesheet" href="/css/buttons.css"><script src="/js/button-controls.js" defer></script></head>
-<body class="public-page public-tour-page is-tour-starting">
-    <div class="public-tour-loader" role="status" aria-label="Loading">
-        <div class="public-tour-loader-scene" aria-hidden="true">
-            <div class="public-tour-loader-orbit"></div>
-            <div class="public-tour-loader-orbit"></div>
-            <div class="public-tour-loader-mark">
-                <img src="/assets/images/ace-logo-hd-cropped.png" alt="" width="104" height="104" fetchpriority="high">
-            </div>
-        </div>
-    </div>
-    <a class="skip-link" href="#main-content">Skip to main content</a>
-    <header class="public-header public-width">
-        <a class="public-brand" href="/">
-            <img src="/assets/images/ace-logo-hd-cropped.png" alt="">
-            <span>ACE Outsource Solutions</span>
-        </a>
-        <nav class="public-nav" aria-label="Main navigation">
-            <button class="public-help" type="button" id="navHelpBtn">Help</button>
-            <a class="public-button public-button-small" href="/login">Sign in <img src="/assets/icons/chevron-right.svg" alt=""></a>
-        </nav>
-    </header>
-
-    <main class="public-width public-tour" id="main-content">
-        <nav class="public-tour-tabs" aria-label="Workspace previews">
-            <a href="#tour-clock" data-tour-link aria-current="true"><img src="/assets/icons/timer.svg" alt=""><span>Clock in & out</span></a>
-            <a href="#tour-employee" data-tour-link><img src="/assets/icons/file-text.svg" alt=""><span>My time</span></a>
-            <a href="#tour-admin" data-tour-link><img src="/assets/icons/layout-panel-top.svg" alt=""><span>Admin dashboard</span></a>
-            <a href="#tour-entries" data-tour-link><img src="/assets/icons/chart-column-big.svg" alt=""><span>Manage time</span></a>
-        </nav>
-        <div class="public-tour-track" id="publicTourTrack" tabindex="0" aria-label="Preview gallery">
-            <section class="public-tour-panel" id="tour-clock" aria-labelledby="tour-clock-title">
-                <div class="public-tour-caption"><h1 id="tour-clock-title">Employee clock-in</h1><p>Start a shift and see your weekly time at a glance.</p>
-
-                </div>
-                <div data-tour-devices class="public-tour-devices is-device-loading shows-phone">
-                    <div class="public-laptop"><img src="/assets/images/tour-employee-desktop.png" alt="ACE employee dashboard with shift controls and weekly time" width="1440" height="900" fetchpriority="high"></div>
-                    <div class="public-phone"><img src="/assets/images/tour-employee-phone.png?v=full-display" alt="ACE mobile employee dashboard with Clock In and the Home dock" width="780" height="1688"></div>
-                </div>
-            </section>
-            <section class="public-tour-panel public-screenshot-panel" id="tour-employee" aria-labelledby="tour-employee-title">
-                <div class="public-tour-caption">
-                    <div>
-                        <h2 id="tour-employee-title">Your shifts, in one place.</h2>
-                        <p>Find recorded hours, clock-out notes, and administrator feedback.</p>
-                    </div>
-                </div>
-                <figure class="public-screenshot">
-                    <div class="public-screenshot-window">
-                        <picture>
-                            <source media="(max-width: 600px)" srcset="/assets/images/tour-employee-history-mobile.png" width="780" height="1440">
-                            <img src="/assets/images/tour-employee-history.png" alt="ACE employee time entry history with sample shifts" width="1440" height="900" loading="lazy" decoding="async">
-                        </picture>
-                    </div>
-                </figure>
-                <dl class="public-preview-features">
-                    <div><dt><img src="/assets/icons/funnel.svg" alt="" width="20" height="20">Find a shift</dt><dd>Filter by date, project, or status.</dd></div>
-                    <div><dt><img src="/assets/icons/clock.svg" alt="" width="20" height="20">Review your hours</dt><dd>See clock-in, clock-out, and duration for each entry.</dd></div>
-                    <div><dt><img src="/assets/icons/message-circle-more.svg" alt="" width="20" height="20">Check feedback</dt><dd>Open a record to review notes and remarks.</dd></div>
-                </dl>
-            </section>
-            <section class="public-tour-panel public-screenshot-panel" id="tour-admin" aria-labelledby="tour-admin-title">
-                <div class="public-tour-caption">
-                    <div>
-                        <h2 id="tour-admin-title">See where the hours go.</h2>
-                        <p>See who is clocked in and how time is distributed across projects.</p>
-                    </div>
-                </div>
-                <figure class="public-screenshot">
-                    <div class="public-screenshot-window">
-                        <picture>
-                            <source media="(max-width: 600px)" srcset="/assets/images/tour-admin-dashboard-mobile.png" width="780" height="1440">
-                            <img src="/assets/images/tour-admin-dashboard.png" alt="ACE admin dashboard showing sample team activity" width="1440" height="900" loading="lazy" decoding="async">
-                        </picture>
-                    </div>
-                </figure>
-                <dl class="public-preview-features">
-                    <div><dt><img src="/assets/icons/users.svg" alt="" width="20" height="20">Check who’s working</dt><dd>See who’s clocked in and how many entries were recorded today.</dd></div>
-                    <div><dt><img src="/assets/icons/chart-column-big.svg" alt="" width="20" height="20">Compare project hours</dt><dd>See where time went over the selected period.</dd></div>
-                    <div><dt><img src="/assets/icons/bell.svg" alt="" width="20" height="20">Follow up</dt><dd>Open recent entries and review time-entry alerts.</dd></div>
-                </dl>
-            </section>
-            <section class="public-tour-panel public-screenshot-panel" id="tour-entries" aria-labelledby="tour-entries-title">
-                <div class="public-tour-caption">
-                    <div>
-                        <h2 id="tour-entries-title">Review shifts with context.</h2>
-                        <p>Find the shift you need and review the details before taking action.</p>
-                    </div>
-                </div>
-                <figure class="public-screenshot">
-                    <div class="public-screenshot-window">
-                        <picture>
-                            <source media="(max-width: 600px)" srcset="/assets/images/tour-admin-entries-mobile.png" width="780" height="1440">
-                            <img src="/assets/images/tour-admin-entries.png" alt="ACE admin time entries with sample shift information" width="1440" height="900" loading="lazy" decoding="async">
-                        </picture>
-                    </div>
-                </figure>
-                <dl class="public-preview-features">
-                    <div><dt><img src="/assets/icons/search.svg" alt="" width="20" height="20">Narrow the list</dt><dd>Filter shifts by employee, project, date, or status.</dd></div>
-                    <div><dt><img src="/assets/icons/file-text.svg" alt="" width="20" height="20">Review the record</dt><dd>Check timestamps, notes, remarks, and status together.</dd></div>
-                    <div><dt><img src="/assets/icons/download.svg" alt="" width="20" height="20">Export records</dt><dd>Download the entries that match your filters.</dd></div>
-                </dl>
-            </section>
-        </div>
-    </main>
-    <footer class="public-footer public-width">© ACE Outsource Solutions 2026 <a class="public-device-credits" href="/assets/tour-devices/credits.txt">3D model credits</a></footer>
-
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark">
+<title>ACE Clock · Every shift. One clear picture.</title>
+<meta name="description" content="Plan shifts, track employee time and review project activity in one shared ACE workspace. Built for employees, administrators and clients.">
+<meta property="og:title" content="ACE Clock · Every shift. One clear picture."><meta property="og:description" content="Less chasing hours. More clarity about the work behind them."><meta property="og:type" content="website">
+<link rel="icon" type="image/svg+xml" href="/assets/images/ace-mark.svg"><script src="/js/landing-boot.js"></script>
+<link rel="stylesheet" href="/css/theme.css"><link rel="stylesheet" href="/css/app.css"><link rel="stylesheet" href="/css/buttons.css"><link rel="stylesheet" href="/css/landing.css">
+<script src="/js/button-controls.js" defer></script>
+</head>
+<body class="public-page marketing-page">
+<a class="mk-skip" href="#main-content">Skip to content</a>
+<header class="mk-header"><div class="mk-container mk-header-inner">
+<a class="mk-brand" href="/" aria-label="ACE Clock home"><span class="ace-logo-mark" aria-hidden="true"></span><span>ACE<span class="mk-brand-caption">Clock</span></span></a>
+<button class="btn btn-outline mk-menu-toggle" id="marketingMenuToggle" type="button" aria-expanded="false" aria-controls="marketingNavigation"><img src="/assets/icons/menu.svg" width="18" height="18" alt="" aria-hidden="true">Menu</button>
+<nav class="mk-nav" id="marketingNavigation" aria-label="Main navigation"><a href="#product">Product</a><a href="#features">Features</a><a href="#teams">For your team</a><a href="#access">Access</a><a href="#faq">FAQ</a></nav>
+<div class="mk-header-actions"><button class="btn btn-outline btn-icon" id="marketingTheme" type="button" aria-label="Switch to dark theme"><img src="/assets/icons/moon.svg" width="18" height="18" alt="" aria-hidden="true"></button><a class="btn btn-primary" href="/login">Sign in <img src="/assets/icons/chevron-right.svg" width="18" height="18" alt="" aria-hidden="true"></a></div>
+</div></header>
+<main id="main-content">
+<section class="mk-hero mk-container" aria-labelledby="hero-title">
+<div class="mk-eyebrow"><span class="mk-blue-dot" aria-hidden="true"></span>Your team’s working day, connected</div>
+<h1 id="hero-title">Every shift.<br><span>One clear picture.</span></h1>
+<p class="mk-hero-copy">Plan the day. Record the hours. See the work behind them.<br class="mk-desktop-break"> One shared workspace for your people, projects and clients.</p>
+<div class="mk-hero-actions"><a class="btn btn-primary btn-lg" href="/login">Open your workspace <img src="/assets/icons/chevron-right.svg" width="18" height="18" alt="" aria-hidden="true"></a><a class="btn btn-outline btn-lg" href="#product">Explore ACE <img src="/assets/icons/eye.svg" width="18" height="18" alt="" aria-hidden="true"></a></div>
+<p class="mk-hero-note">Invited accounts <span aria-hidden="true">·</span> Role-based access <span aria-hidden="true">·</span> Desktop &amp; mobile</p>
+<div class="mk-preview" data-reveal aria-hidden="true">
+<div class="mk-border-beam" aria-hidden="true"><span></span></div>
+<div class="mk-preview-top"><span class="mk-preview-brand"><img src="/assets/icons/layout-panel-top.svg" width="18" height="18" alt="" aria-hidden="true">ACE workspace</span><span class="mk-sample-label">Illustrative data</span><span class="mk-preview-avatar" aria-hidden="true">AM</span></div>
+<div class="mk-preview-body"><aside class="mk-preview-sidebar" aria-label="Preview sections"><span class="mk-preview-nav is-current"><img src="/assets/icons/layout-panel-top.svg" width="18" height="18" alt="" aria-hidden="true">Overview</span><span class="mk-preview-nav"><img src="/assets/icons/users.svg" width="18" height="18" alt="" aria-hidden="true">People</span><span class="mk-preview-nav"><img src="/assets/icons/calendar-days.svg" width="18" height="18" alt="" aria-hidden="true">Schedules</span><span class="mk-preview-nav"><img src="/assets/icons/timer.svg" width="18" height="18" alt="" aria-hidden="true">Time entries</span><div class="mk-preview-bottom">One team.<br>A clearer working day.</div></aside>
+<div class="mk-preview-main"><div class="mk-preview-heading"><div><span class="mk-caption">WORKSPACE OVERVIEW</span><h2>Today, at a glance</h2></div><span class="mk-preview-date"><img src="/assets/icons/calendar-days.svg" width="18" height="18" alt="" aria-hidden="true">Your team’s day</span></div>
+<div class="mk-preview-stats"><div><span>On shift</span><strong>12 <small>people</small></strong><span class="mk-stat-context">Currently clocked in</span></div><div><span>Active projects</span><strong>3 <small>projects</small></strong><span class="mk-stat-context">Shared team context</span></div><div><span>Worked this week</span><strong>124<small>h</small> 30<small>m</small></strong><span class="mk-stat-context">Recorded work time</span></div></div>
+<div class="mk-preview-table"><div class="mk-preview-table-title"><strong>Team activity</strong><span>Planned and recorded, together</span></div><div class="mk-demo-row mk-demo-labels"><span>Employee</span><span>Project</span><span>Status</span><span>Worked</span></div><div class="mk-demo-row"><span class="mk-demo-person"><i aria-hidden="true">AM</i>Alex Morgan</span><span>Customer support</span><span><b class="mk-demo-status is-on-shift">On shift</b></span><span>6h 24m</span></div><div class="mk-demo-row"><span class="mk-demo-person"><i aria-hidden="true">JC</i>Jamie Chen</span><span>Operations</span><span><b class="mk-demo-status ">Completed</b></span><span>8h 00m</span></div><div class="mk-demo-row"><span class="mk-demo-person"><i aria-hidden="true">TR</i>Taylor Reed</span><span>Customer support</span><span><b class="mk-demo-status ">Scheduled</b></span><span>—</span></div></div>
+</div></div></div><p class="mk-preview-caption">A preview of the workspace. Your view depends on your role and project access.</p>
+</section>
+<div class="mk-value-strip"><div class="mk-container"><span><img src="/assets/icons/timer.svg" width="18" height="18" alt="" aria-hidden="true">Time with context</span><span><img src="/assets/icons/calendar-days.svg" width="18" height="18" alt="" aria-hidden="true">Planning made clear</span><span><img src="/assets/icons/users.svg" width="18" height="18" alt="" aria-hidden="true">One connected team</span><span><img src="/assets/icons/file-text.svg" width="18" height="18" alt="" aria-hidden="true">Records ready to review</span></div></div>
+<section class="mk-section mk-container" id="features" aria-labelledby="features-title"><div class="mk-section-heading" data-reveal><span class="mk-kicker">LESS ADMIN. MORE CLARITY.</span><h2 id="features-title">The details that matter.<br>Already in one place.</h2><p>Bring the schedule, the shift and the project together—so you can spend less time piecing the day back together.</p></div>
+<div class="mk-feature-grid"><article class="mk-feature" data-reveal><span class="mk-feature-icon"><img src="/assets/icons/calendar-days.svg" width="18" height="18" alt="" aria-hidden="true"></span><h3>A plan your team can follow</h3><p>Prepare shifts, publish them to employees and keep project schedules visible.</p><div class="mk-mini-week" aria-hidden="true"><span>MON<b>9:00 AM<br>5:00 PM</b></span><span>TUE<b>9:00 AM<br>5:00 PM</b></span><span>WED<b>9:00 AM<br>5:00 PM</b></span></div></article><article class="mk-feature" data-reveal><span class="mk-feature-icon"><img src="/assets/icons/timer.svg" width="18" height="18" alt="" aria-hidden="true"></span><h3>Hours with a little more context</h3><p>Keep recorded time alongside projects, activity notes and the shift it belongs to.</p><div class="mk-mini-entry" aria-hidden="true"><span class="mk-blue-dot"></span><div><strong>Customer support</strong><small>Shift completed · activity recorded</small></div><b>8h 00m</b></div></article><article class="mk-feature" data-reveal><span class="mk-feature-icon"><img src="/assets/icons/file-text.svg" width="18" height="18" alt="" aria-hidden="true"></span><h3>A clearer record to review</h3><p>Filter the records you need, review the details and export them in a useful format.</p><div class="mk-file-types" aria-label="Export formats"><span>PDF</span><span>CSV</span><span>Excel</span></div></article></div></section>
+<section class="mk-section mk-product" id="product" aria-labelledby="product-title"><div class="mk-container"><div class="mk-section-heading mk-heading-row" data-reveal><div><span class="mk-kicker">TAKE A LOOK INSIDE</span><h2 id="product-title">A familiar workspace.<br>A simpler way to keep up.</h2></div><p>Clear views for the people doing the work and the people keeping it moving.</p></div>
+<div class="mk-demo-tabs" role="tablist" aria-label="Product previews"><button class="btn btn-outline" type="button" id="tab-tour-clock" role="tab" aria-selected="true" aria-controls="tour-clock" tabindex="0">Clock in & out</button><button class="btn btn-outline" type="button" id="tab-tour-employee" role="tab" aria-selected="false" aria-controls="tour-employee" tabindex="-1">Employee history</button><button class="btn btn-outline" type="button" id="tab-tour-admin" role="tab" aria-selected="false" aria-controls="tour-admin" tabindex="-1">Admin overview</button><button class="btn btn-outline" type="button" id="tab-tour-entries" role="tab" aria-selected="false" aria-controls="tour-entries" tabindex="-1">Time entries</button></div>
+<div class="mk-product-frame"><section id="tour-clock" role="tabpanel" aria-labelledby="tab-tour-clock" tabindex="0" ><picture><source media="(max-width:600px)" srcset="/assets/images/tour-employee-phone.png"><img src="/assets/images/tour-employee-desktop.png" alt="Employee dashboard with clock-in controls and weekly hours" width="1440" height="900" loading="lazy" decoding="async"></picture></section><section id="tour-employee" role="tabpanel" aria-labelledby="tab-tour-employee" tabindex="0" hidden><picture><source media="(max-width:600px)" srcset="/assets/images/tour-employee-history-mobile.png"><img src="/assets/images/tour-employee-history.png" alt="Employee time entries with notes and feedback" width="1440" height="900" loading="lazy" decoding="async"></picture></section><section id="tour-admin" role="tabpanel" aria-labelledby="tab-tour-admin" tabindex="0" hidden><picture><source media="(max-width:600px)" srcset="/assets/images/tour-admin-dashboard-mobile.png"><img src="/assets/images/tour-admin-dashboard.png" alt="Administrator dashboard with team time and projects" width="1440" height="900" loading="lazy" decoding="async"></picture></section><section id="tour-entries" role="tabpanel" aria-labelledby="tab-tour-entries" tabindex="0" hidden><picture><source media="(max-width:600px)" srcset="/assets/images/tour-admin-entries-mobile.png"><img src="/assets/images/tour-admin-entries.png" alt="Administrator time entry filters and shift details" width="1440" height="900" loading="lazy" decoding="async"></picture></section></div><p class="mk-preview-caption">Product previews use sample records. Screens may vary by role and available access.</p>
+</div></section>
+<section class="mk-section mk-container" aria-labelledby="workflow-title"><div class="mk-section-heading" data-reveal><span class="mk-kicker">A BETTER DAILY RHYTHM</span><h2 id="workflow-title">From planned to recorded.</h2></div><ol class="mk-workflow"><li data-reveal><span>01</span><h3>Plan the shift</h3><p>Put the right people on the right project and publish the schedule.</p></li><li data-reveal><span>02</span><h3>Record the work</h3><p>Employees clock in and out, with project activity kept alongside their hours.</p></li><li data-reveal><span>03</span><h3>Review with context</h3><p>Check attendance and recorded time, then share the records you need.</p></li></ol></section>
+<section class="mk-section mk-team-section" id="teams" aria-labelledby="teams-title"><div class="mk-container"><div class="mk-section-heading" data-reveal><span class="mk-kicker">BUILT AROUND YOUR TEAM</span><h2 id="teams-title">Different roles.<br>The same source of truth.</h2><p>Each person gets the view they need, with access set by your organization.</p></div><div class="mk-role-grid"><article class="mk-role-card" data-reveal><span class="mk-role-icon"><img src="/assets/icons/users.svg" width="18" height="18" alt="" aria-hidden="true"></span><span class="mk-caption">For employees</span><h3>Know what’s recorded.</h3><p>See your shifts, recorded hours, activity notes and administrator feedback.</p></article><article class="mk-role-card" data-reveal><span class="mk-role-icon"><img src="/assets/icons/layout-panel-top.svg" width="18" height="18" alt="" aria-hidden="true"></span><span class="mk-caption">For administrators</span><h3>Know what needs attention.</h3><p>Manage people, prepare schedules and review time entries with the details in view.</p></article><article class="mk-role-card" data-reveal><span class="mk-role-icon"><img src="/assets/icons/eye.svg" width="18" height="18" alt="" aria-hidden="true"></span><span class="mk-caption">For clients</span><h3>Stay close to the work.</h3><p>View hours and activity for shared projects, with planning only when access allows it.</p></article></div></div></section>
+<section class="mk-section mk-container" id="access" aria-labelledby="access-title"><div class="mk-access-card" data-reveal><div><span class="mk-kicker">YOUR ORGANIZATION. YOUR WORKSPACE.</span><h2 id="access-title">Ready when your team is.</h2><p>ACE access is managed by your organization. Already invited? Sign in to get started. Need an account or setup information? Your administrator is the right place to start.</p><div class="mk-access-actions"><a class="btn btn-primary btn-lg" href="/login">Sign in to ACE <img src="/assets/icons/chevron-right.svg" width="18" height="18" alt="" aria-hidden="true"></a><button class="btn btn-outline btn-lg" type="button" data-open-help>How to get access</button></div></div><div class="mk-access-list"><span class="mk-caption">IN ONE SHARED WORKSPACE</span><ul><li><img src="/assets/icons/check.svg" width="18" height="18" alt="" aria-hidden="true">Employee time and activity</li><li><img src="/assets/icons/check.svg" width="18" height="18" alt="" aria-hidden="true">Shift and project planning</li><li><img src="/assets/icons/check.svg" width="18" height="18" alt="" aria-hidden="true">Role-based project access</li><li><img src="/assets/icons/check.svg" width="18" height="18" alt="" aria-hidden="true">PDF, CSV and Excel exports</li></ul><p>Access and available actions depend on your assigned role.</p></div></div></section>
+<section class="mk-section mk-container mk-faq" id="faq" aria-labelledby="faq-title"><div class="mk-section-heading" data-reveal><span class="mk-kicker">A FEW THINGS, ANSWERED</span><h2 id="faq-title">Good to know<br>before you sign in.</h2><button class="btn btn-outline" type="button" id="navHelpBtn">Open help center <img src="/assets/icons/chevron-right.svg" width="18" height="18" alt="" aria-hidden="true"></button></div><div><details class="mk-faq-item"><summary>How do I get an ACE account?<span aria-hidden="true">+</span></summary><p>Your organization’s administrator invites you. Use the invitation to set up your account, then sign in with the email address they invited.</p></details><details class="mk-faq-item"><summary>Who is ACE for?<span aria-hidden="true">+</span></summary><p>Employees record their shifts, administrators manage people and time records, and clients view the projects shared with them. Your role determines what you can see and do.</p></details><details class="mk-faq-item"><summary>Can clients see every employee or project?<span aria-hidden="true">+</span></summary><p>No. Clients can view only the projects shared with their account. Shift-planning access is available only when an administrator grants it.</p></details><details class="mk-faq-item"><summary>Can recorded hours be corrected?<span aria-hidden="true">+</span></summary><p>Administrators can review recorded time and make permitted corrections. Employees should contact their administrator if a clock-in or clock-out needs attention.</p></details><details class="mk-faq-item"><summary>What happens if the connection is slow?<span aria-hidden="true">+</span></summary><p>Follow the status shown in your workspace. ACE reconnects automatically when possible. A delayed clock action may need to finish syncing or be reviewed by an administrator.</p></details><details class="mk-faq-item"><summary>Can I export time records?<span aria-hidden="true">+</span></summary><p>Authorized users can export the records available to them as PDF, CSV or Excel. The available filters and export options depend on your role.</p></details></div></section>
+<section class="mk-final-cta"><div class="mk-container"><div><span class="mk-kicker">MAKE ROOM FOR A CLEARER DAY</span><h2>Your people. Your projects.<br>One place to keep up.</h2></div><a class="btn btn-primary btn-lg" href="/login">Open your workspace <img src="/assets/icons/chevron-right.svg" width="18" height="18" alt="" aria-hidden="true"></a></div></section>
+</main>
+<footer class="mk-footer mk-container"><a class="mk-brand" href="/"><span class="ace-logo-mark" aria-hidden="true"></span><span>ACE<span class="mk-brand-caption">Clock</span></span></a><p>Time, projects and people. Connected.</p><nav aria-label="Footer"><a href="#product">Product</a><a href="#access">Workspace access</a><a href="#faq">Help &amp; FAQ</a></nav><small>© <span id="marketingYear">2026</span> ACE Outsource Solutions</small></footer>
     <div id="helpModal" class="modal">
         <div class="modal-content">
             <div class="modal-header">
@@ -165,6 +94,6 @@
     <script src="/js/supabase-auth.js?v=cache-bust-20260930-1"></script>
     <script src="/js/sidebar.js?v=cache-bust-20260930-1"></script>
     <script src="/js/select-controls.js"></script><script src="/js/script.js?v=cache-bust-20260930-31"></script>
-    <script src="/js/public-tour.js" defer></script>
+    <script src="/js/landing.js" defer></script>
 </body>
 </html>

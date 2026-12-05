@@ -342,10 +342,10 @@ function showStartupWarmupNotice() {
     notice.setAttribute('aria-label', 'Service connection status');
     notice.innerHTML = '' +
         '<div class="startup-message">' +
-            '<header class="startup-brand"><img src="/assets/images/ace-logo-hd-cropped.png" alt=""><span>ACE Clock In / Out</span></header>' +
+            '<header class="startup-brand"><span class="ace-logo-mark" aria-hidden="true"></span><span>ACE Clock In / Out</span></header>' +
             '<div class="startup-connection-body">' +
-                '<h1 data-warmup-title>Connecting to ACE</h1>' +
-                '<p data-warmup-description>ACE may be waking up after inactivity.</p>' +
+                '<h1 data-warmup-title>Getting your workspace ready</h1>' +
+                '<p data-warmup-description>ACE may take a moment to wake up. We’re connecting you automatically.</p>' +
                 '<div class="startup-connection-status">' +
                     '<div class="startup-loading-track" aria-hidden="true"><span></span></div>' +
                     '<p class="startup-warmup-status" role="status">We’ll continue automatically when ACE is ready. You don’t need to refresh.</p>' +
@@ -363,7 +363,7 @@ function showStartupWarmupNotice() {
     play.addEventListener('click', () => startStartupMole(notice, play));
     host.prepend(notice);
     notice.querySelector('[data-startup-refresh]').addEventListener('click', () => window.location.reload());
-    startStartupMole(notice, play, false);
+    // Keep connection feedback primary; the existing game starts on request.
 }
 
 function showStartupConnectionError() {
@@ -1540,7 +1540,7 @@ function initializeAppShell() {
     const sidebar = document.createElement('aside');
     sidebar.className = 'app-sidebar';
     sidebar.id = 'appSidebar';
-    sidebar.innerHTML = `<div class="shell-brand"><a href="${isClient?'/client-dashboard':isAdmin ? 'admin-dashboard.html' : 'user-dashboard.html'}" aria-label="ACE Outsource Solutions"><img src="assets/images/ace-logo-hd-cropped.png" alt="ACE Outsource Solutions"></a><button class="shell-collapse" type="button" aria-label="Collapse sidebar">${icon('chevron')}</button></div><nav class="shell-nav" aria-label="${isClient?'Client':isAdmin ? 'Administrator' : 'Employee'} navigation">${links}</nav><div class="shell-account-wrap"><button class="shell-account" type="button" aria-label="Open account menu" aria-expanded="false" aria-controls="shellAccountMenu"><span class="shell-avatar">${user.ProfilePictureUrl ? `<img src="${escapeHtml(user.ProfilePictureUrl)}" alt="">` : escapeHtml(initials)}</span><span class="shell-user"><strong>${escapeHtml(user.FullName)}</strong><span>${isClient?'Client':isAdmin ? 'Administrator' : 'Employee'}</span></span>${suppliedIconMarkup('chevrons-up-down', 'shell-icon shell-account-menu-icon')}</button><div class="shell-account-menu" id="shellAccountMenu" role="menu" hidden><a href="${isClient?'/client-dashboard?account=1':'settings.html'}" role="menuitem">${suppliedIconMarkup('settings', 'shell-icon')}<span>Profile &amp; settings</span></a><button type="button" role="menuitem" data-restart-tutorial>${suppliedIconMarkup('info', 'shell-icon')}<span>Restart tutorial</span></button><button type="button" role="menuitem" data-account-logout>${suppliedIconMarkup('log-out', 'shell-icon')}<span>Sign out</span></button></div></div>`;
+    sidebar.innerHTML = `<div class="shell-brand"><a href="${isClient?'/client-dashboard':isAdmin ? 'admin-dashboard.html' : 'user-dashboard.html'}" aria-label="ACE Outsource Solutions"><span class="ace-logo-mark" aria-hidden="true"></span></a><button class="shell-collapse" type="button" aria-label="Collapse sidebar">${icon('chevron')}</button></div><nav class="shell-nav" aria-label="${isClient?'Client':isAdmin ? 'Administrator' : 'Employee'} navigation">${links}</nav><div class="shell-account-wrap"><button class="shell-account" type="button" aria-label="Open account menu" aria-expanded="false" aria-controls="shellAccountMenu"><span class="shell-avatar">${user.ProfilePictureUrl ? `<img src="${escapeHtml(user.ProfilePictureUrl)}" alt="">` : escapeHtml(initials)}</span><span class="shell-user"><strong>${escapeHtml(user.FullName)}</strong><span>${isClient?'Client':isAdmin ? 'Administrator' : 'Employee'}</span></span>${suppliedIconMarkup('chevrons-up-down', 'shell-icon shell-account-menu-icon')}</button><div class="shell-account-menu" id="shellAccountMenu" role="menu" hidden><a href="${isClient?'/client-dashboard?account=1':'settings.html'}" role="menuitem">${suppliedIconMarkup('settings', 'shell-icon')}<span>Profile &amp; settings</span></a><button type="button" role="menuitem" data-restart-tutorial>${suppliedIconMarkup('info', 'shell-icon')}<span>Restart tutorial</span></button><button type="button" role="menuitem" data-account-logout>${suppliedIconMarkup('log-out', 'shell-icon')}<span>Sign out</span></button></div></div>`;
     const sidebarUpdates = document.createElement('section');
     sidebarUpdates.className = 'shell-sidebar-updates';
     sidebarUpdates.setAttribute('aria-label', isAdmin ? 'Time-entry alerts' : 'Recent notifications');
