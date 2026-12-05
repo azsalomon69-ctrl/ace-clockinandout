@@ -219,7 +219,7 @@ test('admin dashboard keeps its compact operations hierarchy across screen sizes
   const styles = readFileSync(new URL('../../frontend/css/app.css', import.meta.url), 'utf8');
   assert.match(dashboard, /<section class="dashboard-command-center" id="adminDashboardHeader" aria-labelledby="operationsTitle">[\s\S]*?<time [^>]*id="currentDate"[^>]*aria-live="polite"/);
   assert.match(dashboard, /class="dashboard-overview"[^>]*aria-label="Current workspace status"/);
-  assert.match(styles, /\.admin-dashboard \.dashboard-command-center \{[^}]*grid-template-columns: minmax\(210px,\.9fr\) minmax\(0,2\.2fr\)/);
+  assert.match(styles, /\.admin-dashboard \.dashboard-command-center \{[^}]*grid-template-columns: minmax\(180px,1fr\) auto/);
   assert.match(styles, /@media \(max-width: 720px\) \{\s*\.admin-dashboard \.dashboard-overview \.dashboard-header-stats \{ grid-template-columns: repeat\(auto-fit, minmax\(min\(100%, 145px\), 1fr\)\);/);
 });
 

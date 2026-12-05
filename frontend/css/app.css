@@ -147,12 +147,12 @@ h3 {
 h4 {
   font-size: var(--text-lg)
 }
-a {
+a:where(:not([data-ace-standard], [data-ace-standard] *)) {
   color: var(--primary-color);
   text-decoration: none;
   transition: color var(--transition-fast)
 }
-a:hover {
+a:hover:where(:not([data-ace-standard], [data-ace-standard] *)) {
   color: var(--primary-hover)
 }
 .navbar {
@@ -15347,11 +15347,11 @@ html[data-theme="dark"] .employee-quick-action-list a:hover { background: #23414
 .admin-dashboard .dashboard-header-copy .dashboard-title { margin: 0 0 4px; font-size: clamp(1.6rem,2.5vw,2.15rem); letter-spacing: -.045em; }
 .admin-dashboard .dashboard-header-copy > p:last-child { margin: 0; font-size: .73rem; line-height: 1.45; }
 .admin-dashboard .admin-dashboard-date { display: grid; min-width: 166px; padding: 10px 13px 10px 38px; color: #466b78; font: 700 .64rem/1.35 'Montserrat',Arial,sans-serif; text-align: left; border: 1px solid #d9eaee; border-radius: 7px; background: #fff url('../assets/icons/calendar-days.svg') no-repeat 13px center/16px; box-shadow: 0 2px 7px rgba(9,64,79,.04); }
-.admin-dashboard .dashboard-command-center { order: 2; display: grid; grid-template-columns: minmax(210px,.9fr) minmax(0,2.2fr); align-items: center; gap: 20px; min-height: 94px; margin: -4px 0 0; padding: 18px 20px; border: 1px solid #dcecef; border-radius: 10px; background: #fff; box-shadow: 0 2px 7px rgba(9,64,79,.045); }
+.admin-dashboard .dashboard-command-center { order: 2; display: grid; grid-template-columns: minmax(180px,1fr) auto; align-items: center; gap: 20px; min-height: 94px; margin: -4px 0 0; padding: 18px 20px; border: 1px solid #dcecef; border-radius: 10px; background: #fff; box-shadow: 0 2px 7px rgba(9,64,79,.045); }
 .admin-dashboard .dashboard-command-copy h2 { margin: 0 0 4px; color: #123b4c; font-size: .94rem; }
 .admin-dashboard .dashboard-command-copy > p:last-child { margin: 0; color: #668690; font-size: .7rem; line-height: 1.4; }
 .admin-dashboard .dashboard-command-copy .admin-section-kicker { margin-bottom: 4px; font-size: .62rem; }
-.admin-dashboard .dashboard-command-center .quick-actions { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 8px; }
+.admin-dashboard .dashboard-command-center .quick-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 .admin-dashboard .dashboard-command-center .quick-actions .btn { justify-content: center; white-space: nowrap; }
 .admin-dashboard .dashboard-overview { order: 3; }
 .admin-dashboard .dashboard-header-stats { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 10px; margin: 0; padding: 0; border: 0; }
@@ -15422,7 +15422,7 @@ html[data-theme="dark"] .active-entries-count { border-color: rgba(18,192,212,.3
 html[data-theme="dark"] .active-entries-heading p:not(.admin-section-kicker),html[data-theme="dark"] .active-entry-identity span:not(.active-entry-avatar),html[data-theme="dark"] .active-entry-meta dt,html[data-theme="dark"] .active-entries-empty,html[data-theme="dark"] .active-entries-note { color: var(--ace-text-secondary); }
 @media (max-width: 900px) {
   .admin-dashboard .dashboard-command-center { grid-template-columns: 1fr; gap: 10px; }
-  .admin-dashboard .dashboard-command-center .quick-actions { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .admin-dashboard .dashboard-command-center .quick-actions { justify-content: flex-start; }
 }
 @media (max-width: 640px) {
   .admin-dashboard .dashboard-content { gap: 10px; }

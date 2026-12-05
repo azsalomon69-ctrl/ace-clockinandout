@@ -24,3 +24,5 @@ Legacy CSS ownership: ordinary action presentation is centralized; replaced ordi
 Neutral theme source: https://github.com/shadcn-ui/ui/blob/main/apps/v4/registry/themes.ts (neutral entry). All button theme values are scoped to --ace-action-*; no global page theme tokens are replaced.
 
 Buttons use locally hosted Geist Medium (500), from the official vercel/geist-font repository. Font license: frontend/assets/fonts/geist/OFL.txt. Extra small 12px, small 12.8px, default/large 14px; large changes height rather than enlarging text.
+
+Readability correction: global anchor color/hover rules exclude standardized action links, so buttons such as Manage Schedules inherit their variant foreground. Dark secondary (#171717) and outline (#141414) surfaces are deliberately darker than ACE raised cards. Dashboard desktop quick actions use content-sized flex items rather than four equal-width grid tracks; mobile keeps full-width targets.
