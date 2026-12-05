@@ -11173,12 +11173,18 @@ html[data-theme="dark"] .admin-dashboard :is(.quick-actions .btn-primary, .dashb
 }
 :is(.shell-account-menu, .shell-topbar-account-menu) :is(a, button) {
   display: flex;
-  align-items: center}:is(.shell-account-menu, .shell-topbar-account-menu) :is(a, button):where(:not([data-ace-standard], [data-ace-standard] *)){
+  align-items: center;
+  justify-content: flex-start;
+  box-sizing: border-box;
+  width: 100%;
   min-height: 40px;
+  height: auto;
   gap: 9px;
-  padding: 0 10px;
+  padding: 8px 10px;
   border-radius: 8px;
-  font:700 12px var(--font-family, 'Geist Sans', sans-serif)
+  text-align: left;
+  border: 1px solid transparent;
+  font: 500 14px var(--font-family, 'Geist Sans', sans-serif);
 }
 .shell-account-menu :is(a, button) .shell-icon,
 .shell-topbar-account-menu :is(a, button) .shell-icon {
@@ -13952,11 +13958,8 @@ body.home-page:not(.has-app-shell) .nav-brand .nav-title {
   height: 76px;
   padding: 6px;
   place-items: center;
-  border: 1px solid #e5e5e5;
   border-radius: 12px;
-  box-shadow: 0 5px 14px rgba(64,64,64,.1)
-}.has-app-shell .shell-brand a:where(:not(.client-portal, .client-portal *)){
-  background: #fff}
+}
 .has-app-shell .shell-brand a > img {
   object-fit: contain
 }.has-app-shell .shell-brand a > img:where(:not([data-ace-standard], [data-ace-standard] *)){
@@ -14247,12 +14250,7 @@ html[data-theme="dark"] .shell-brand a > img:where(:not([data-ace-standard], [da
   opacity: 1
 }html[data-theme="dark"] .shell-brand a > img:where(:not(.client-portal, .client-portal *)):where(:not([data-ace-standard], [data-ace-standard] *)){
   filter: none!important}
-html[data-theme="dark"] .shell-brand a {
-  border: 1px solid rgba(229,229,229,.28);
-  border-radius: 12px;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, .22)
-}html[data-theme="dark"] .shell-brand a:where(:not(.client-portal, .client-portal *)){
-  background: #fff}
+
 html[data-theme="dark"] .shell-nav-label:where(:not(.client-portal, .client-portal *)):where(:not([data-ace-standard], [data-ace-standard] *)){
   color: #d4d4d4!important
 }
