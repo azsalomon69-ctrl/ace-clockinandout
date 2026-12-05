@@ -6,11 +6,16 @@
     const links = '.btn-link,.btn-text,.membership-text-button,.client-employee-link,.project-name-link,.account-inline-button,.schedule-assignment-count,.admin-details-drawer-link';
     const choices = '.client-date-presets,.client-tabs,.project-access-tabs,.workspace-page-tabs,.scheduling-area-tabs,.planning-view-switch,.access-directory-filters,.users-role-filters,.employee-report-formats,.ace-time-period,.ace-time-quick';
     const glyphNames = { x:'Close', 'chevron-left':'Previous', 'chevron-right':'Next', 'chevron-down':'Open options', 'chevrons-up-down':'Open options', ellipsis:'More actions', 'trash-2':'Delete', eye:'View details', 'square-pen':'Edit', pencil:'Edit', menu:'Open menu', sun:'Change appearance', moon:'Change appearance', bell:'Notifications' };
+    const authored = new WeakMap();
+    const variants = ['default','secondary','outline','destructive','ghost','link'];
+    const sizes = ['default','xs','sm','lg','icon','icon-xs','icon-sm','icon-lg'];
     function classify(button) {
         if (!(button instanceof HTMLElement)) return;
+        if (!authored.has(button)) authored.set(button, { variant:variants.includes(button.dataset.variant) ? button.dataset.variant : null, size:sizes.includes(button.dataset.size) ? button.dataset.size : null });
+        const explicit = authored.get(button);
         const text = button.textContent.replace(/[×✕✖]/g, '').trim();
         const image = button.querySelector('img[src],svg');
-        const iconOnly = button.matches('.btn-icon,.modal-close,.planning-close,.entry-activity-close,.ace-time-close,.toast-close,.shell-collapse,.shell-topbar-icon-button,.help-bot-close,.report-preview-close,.deleted-entries-close') || (!text && Boolean(image));
+        const iconOnly = Boolean(explicit.size?.startsWith('icon')) || button.matches('.btn-icon,.modal-close,.planning-close,.entry-activity-close,.ace-time-close,.toast-close,.shell-collapse,.shell-topbar-icon-button,.help-bot-close,.report-preview-close,.deleted-entries-close') || (!text && Boolean(image));
         let kind = 'secondary';
         if (button.matches(composites)) kind = 'composite';
         else if (button.matches(fields)) kind = 'field';
@@ -39,8 +44,8 @@
         // Official shadcn variant/size vocabulary; legacy classes remain for existing handlers.
         if (!['composite','field'].includes(kind)) {
             button.dataset.slot = 'button';
-            button.dataset.variant = button.matches(danger) ? 'destructive' : kind === 'primary' || (kind === 'icon' && button.matches('.btn-primary')) ? 'default' : ['outline','secondary','ghost','link'].includes(kind) ? kind : kind === 'provider' ? 'outline' : 'ghost';
-            button.dataset.size = kind === 'icon' ? (compact ? 'icon-sm' : button.matches('.btn-lg') ? 'icon-lg' : 'icon') : compact ? 'sm' : button.matches('.btn-lg') ? 'lg' : 'default';
+            button.dataset.variant = explicit.variant || (button.matches(danger) ? 'destructive' : kind === 'primary' || (kind === 'icon' && button.matches('.btn-primary')) ? 'default' : ['outline','secondary','ghost','link'].includes(kind) ? kind : kind === 'provider' ? 'outline' : 'ghost');
+            button.dataset.size = explicit.size || (kind === 'icon' ? (compact ? 'icon-sm' : button.matches('.btn-lg') ? 'icon-lg' : 'icon') : compact ? 'sm' : button.matches('.btn-lg') ? 'lg' : 'default');
         }
         if (iconOnly && !button.getAttribute('aria-label') && !button.getAttribute('aria-labelledby')) {
             const file = button.querySelector('img')?.getAttribute('src')?.split('/').pop()?.replace('.svg','');

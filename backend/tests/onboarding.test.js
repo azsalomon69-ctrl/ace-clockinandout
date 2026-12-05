@@ -239,7 +239,7 @@ test('dark navigation is flat and action colors come from the shared button pale
   assert.match(styles, /html\[data-theme="dark"\] :is\(\.app-sidebar,\.shell-brand,\.shell-account-wrap\) \{[\s\S]*?background-image: none!important;/, 'Dark sidebar surfaces must not use gradients');
   assert.match(styles, /html\[data-theme="dark"\] :is\(\.shell-link \.shell-icon,\.shell-nav-group-toggle \.shell-icon,[\s\S]*?filter: brightness\(0\) invert\(1\)!important;/, 'Dark sidebar navigation icons should be white');
   const buttons = readFileSync(new URL('../../frontend/css/buttons.css', import.meta.url), 'utf8');
-  assert.match(buttons, /html\[data-theme="dark"\]\s*\{[^}]*--ace-action-primary:#142d32/, 'Dark action colors should use the approved shared palette');
+  assert.match(buttons, /html\[data-theme="dark"\]\s*\{[^}]*--ace-action-primary:oklch\(0.922 0 0\)/, 'Dark action colors should use the approved shared palette');
 });
 
 test('public home stays light and sign-in pairs readable surfaces with the system palette', () => {
@@ -263,7 +263,7 @@ test('action buttons retain visible icons after dynamic page content is added', 
   assert.match(shellSource, /button\.insertAdjacentHTML\('afterbegin', suppliedIconMarkup\(name\)\);/, 'Dynamically rendered action buttons should receive a real image icon');
   assert.doesNotMatch(shellSource, /(?:dataset\.aceButtonIcon\s*=|--ace-button-icon)/, 'Button icons must not depend on mask-only state');
   assert.match(buttons, /filter:var\(--action-image\)/, 'Shared action icons should inherit the semantic variant color');
-  assert.match(buttons, /--ace-action-neutral-icon:brightness\(0\) invert\(\.93\)/, 'Dark neutral action icons should remain visible');
+  assert.match(buttons, /--ace-action-neutral-icon:brightness\(0\) invert\(\.98\)/, 'Dark neutral action icons should remain visible');
   assert.doesNotMatch(styles, /html\[data-theme="dark"\] :is\([^)]*\.btn-primary \.ui-icon[^)]*\) \{[\s\S]*?--ace-icon-strong-filter/, 'A more-specific dark-theme rule must not override primary button icon contrast');
   assert.doesNotMatch(styles, /\.btn\[data-ace-button-icon\][^{]*?(?:::before)?[^{]*\{[\s\S]*?(?:-webkit-)?mask:/, 'Action icons must not use a CSS mask replacement');
   assert.doesNotMatch(styles, /\.btn\[data-ace-button-icon\]\s*>\s*\.ui-icon\s*\{\s*display:\s*none/i, 'Button image icons must remain visible');
