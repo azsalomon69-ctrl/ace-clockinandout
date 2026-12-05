@@ -1,6 +1,6 @@
 /* Client usability: local affordances and feedback; palette and familiar page layout stay unchanged. */
 .client-portal{--client-motion-fast:160ms;--client-motion-ease:cubic-bezier(.2,0,0,1)}
-.client-page .client-more-filters,.client-page .client-date-presets button{display:inline-flex;align-items:center;justify-content:center}.client-page .client-more-filters:where(:not([data-ace-standard], [data-ace-standard] *)),.client-page .client-date-presets button:where(:not([data-ace-standard], [data-ace-standard] *)){gap:7px;border:1px solid var(--ace-border);border-radius:6px;background:var(--ace-surface);color:var(--ace-text-primary);font:600 12px 'Open Sans',Arial,sans-serif;cursor:pointer}
+.client-page .client-more-filters,.client-page .client-date-presets button{display:inline-flex;align-items:center;justify-content:center}.client-page .client-more-filters:where(:not([data-ace-standard], [data-ace-standard] *)),.client-page .client-date-presets button:where(:not([data-ace-standard], [data-ace-standard] *)){gap:7px;border:1px solid var(--ace-border);border-radius:6px;background:var(--ace-surface);color:var(--ace-text-primary);font:600 12px var(--font-family, 'Geist Sans', sans-serif);cursor:pointer}
 .client-page .client-more-filters{display:none}.client-page .client-more-filters:where(:not([data-ace-standard], [data-ace-standard] *)){min-height:44px;padding:9px 12px}
 .client-page .client-date-presets{display:flex;flex-wrap:wrap;margin-top:7px}.client-page .client-date-presets:where(:not([data-ace-standard], [data-ace-standard] *)){gap:5px}
 .client-page .client-date-presets button:where(:not([data-ace-standard], [data-ace-standard] *)){min-height:28px;padding:4px 7px}
@@ -25,6 +25,7 @@
 @keyframes client-context-enter{from{opacity:0;translate:0 4px}to{opacity:1;translate:0 0}}
 @keyframes client-feedback-spin{to{rotate:360deg}}
 @media(max-width:600px){
+ .client-portal{--client-filter-control-height:44px}
  .client-page #clientFilters>.client-more-filters{display:inline-flex;order:3;grid-column:1/-1;justify-self:start}
  .client-page #clientFilters[data-secondary-open="false"]>.client-secondary-filter{display:none}
  .client-page #clientFilters[data-secondary-open="true"]>.client-secondary-filter{order:4}

@@ -11,7 +11,7 @@ The official component uses Base UI ButtonPrimitive, class-variance-authority an
 Variants: default, secondary, outline, destructive, ghost, link. Nova sizes: default/icon 32px, sm/icon-sm 28px, lg/icon-lg 36px, xs/icon-xs 24px. Medium typography 14px, small 12.8px, icons 16px (small 14px), 8px radius. Shared focus ring, invalid, expanded, disabled and pressed states follow Nova. Destructive uses tinted red, not an invented extra variant.
 
 Intentional ACE adaptations:
-- Correction: buttons now use the official neutral theme tokens from registry/themes.ts, including LIGHT primary surfaces in dark mode. ACE page/sidebar branding remains unchanged. The earlier teal/navy button customization did not match the supplied reference and has been removed.
+- Correction: buttons now use the official neutral theme tokens from registry/themes.ts, including LIGHT primary surfaces in dark mode. The application now uses the shared neutral theme, including page and sidebar surfaces. The earlier teal/navy button customization did not match the supplied reference and has been removed.
 - Touch targets grow to 44px on mobile/coarse pointers. Native calendar grid geometry remains specialized.
 - Existing user font preferences remain supported.
 - aria-busy feedback uses ACE's existing loading lifecycle and spinner. shadcn's Button does not supply its own loading prop or submission guard. Existing handlers retain responsibility for disabling submissions.
@@ -21,8 +21,8 @@ Intentional ACE adaptations:
 
 Legacy CSS ownership: ordinary action presentation is centralized; replaced ordinary rules were removed and mixed/specialized rules were guarded so compound controls retain their own geometry. This repair restores 324 previously deleted specialized declarations through guarded rules (current migration: 646 removed, 2066 guarded versus 970 removed, 1732 guarded before repair). No business logic, API, routes or permissions change.
 
-Neutral theme source: https://github.com/shadcn-ui/ui/blob/main/apps/v4/registry/themes.ts (neutral entry). All button theme values are scoped to --ace-action-*; no global page theme tokens are replaced.
+Neutral theme source: https://github.com/shadcn-ui/ui/blob/main/apps/v4/registry/themes.ts (neutral entry). All button theme values are scoped to --ace-action-*; shared page theme tokens now live in theme.css (see ui-theme.md).
 
-Buttons use locally hosted Geist Medium (500), from the official vercel/geist-font repository. Font license: frontend/assets/fonts/geist/OFL.txt. Extra small 12px, small 12.8px, default/large 14px; large changes height rather than enlarging text.
+Buttons use weight 500 from the locally hosted Geist Sans variable font, from the official vercel/geist-font repository. Font license: frontend/assets/fonts/geist/OFL.txt. Extra small 12px, small 12.8px, default/large 14px; large changes height rather than enlarging text.
 
-Readability correction: global anchor color/hover rules exclude standardized action links, so buttons such as Manage Schedules inherit their variant foreground. Dark secondary (#171717) and outline (#141414) surfaces are deliberately darker than ACE raised cards. Dashboard desktop quick actions use content-sized flex items rather than four equal-width grid tracks; mobile keeps full-width targets.
+Readability correction: global anchor color/hover rules exclude standardized action links, so buttons such as Manage Schedules inherit their variant foreground. Dark secondary (#0a0a0a) and outline (#101010) surfaces are deliberately darker than ACE raised cards. Dashboard desktop quick actions use content-sized flex items rather than four equal-width grid tracks; mobile keeps full-width targets.

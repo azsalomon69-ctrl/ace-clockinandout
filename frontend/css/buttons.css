@@ -1,7 +1,6 @@
-@font-face {font-family:Geist;src:url("/assets/fonts/geist/Geist-Medium.woff2") format("woff2");font-style:normal;font-weight:500;font-display:swap}
 /* ACE adaptation of shadcn/ui Base Button + Nova styles. See docs/button-system.md for source and intentional platform adaptations. */
 :root {
- --ace-action-font-family:Geist,ui-sans-serif,system-ui,sans-serif;--ace-action-height:32px;--ace-action-compact-height:28px;--ace-action-large-height:36px;--ace-action-touch:44px;
+ --ace-action-font-family:"Geist Sans",ui-sans-serif,system-ui,sans-serif;--ace-action-height:32px;--ace-action-compact-height:28px;--ace-action-large-height:36px;--ace-action-touch:44px;
  --ace-action-min-width:0px;--ace-action-padding:10px;--ace-action-radius:8px;--ace-action-gap:6px;
  --ace-action-font:14px;--ace-action-small-font:12.8px;--ace-action-large-font:14px;--ace-action-icon:16px;--ace-action-small-icon:14px;--ace-action-duration:160ms;--ace-action-ease:cubic-bezier(.2,0,0,1);
  --ace-action-primary:oklch(0.205 0 0);--ace-action-primary-hover:color-mix(in oklch,var(--ace-action-primary) 80%,transparent);--ace-action-on-primary:oklch(0.985 0 0);
@@ -14,14 +13,14 @@ html[data-font-size="small"] {--ace-action-font:13px;--ace-action-small-font:12p
 html[data-font-size="large"] {--ace-action-font:16px;--ace-action-small-font:14px;--ace-action-large-font:18px;--ace-action-icon:20px;--ace-action-small-icon:18px}
 html[data-theme="dark"] {
  --ace-action-primary:oklch(0.922 0 0);--ace-action-primary-hover:color-mix(in oklch,var(--ace-action-primary) 80%,transparent);--ace-action-on-primary:oklch(0.205 0 0);
- --ace-action-secondary:#171717;--ace-action-secondary-hover:color-mix(in oklch,var(--ace-action-secondary),var(--ace-action-text) 5%);--ace-action-outline:#141414;--ace-action-outline-hover:#202020;--ace-action-text:oklch(0.985 0 0);--ace-action-muted:oklch(0.708 0 0);--ace-action-border:oklch(1 0 0 / 15%);--ace-action-focus:oklch(0.556 0 0);
+ --ace-action-secondary:#0a0a0a;--ace-action-secondary-hover:color-mix(in oklch,var(--ace-action-secondary),var(--ace-action-text) 5%);--ace-action-outline:#101010;--ace-action-outline-hover:#202020;--ace-action-text:oklch(0.985 0 0);--ace-action-muted:oklch(0.708 0 0);--ace-action-border:oklch(1 0 0 / 15%);--ace-action-focus:oklch(0.556 0 0);
  --ace-action-ghost-hover:oklch(0.269 0 0 / 50%);--ace-action-link:var(--ace-action-primary);--ace-action-selected:oklch(0.269 0 0);
  --ace-action-danger:oklch(0.704 0.191 22.216);--ace-action-danger-bg:color-mix(in oklch,var(--ace-action-danger) 20%,transparent);--ace-action-danger-hover:color-mix(in oklch,var(--ace-action-danger) 30%,transparent);
  --ace-action-neutral-icon:brightness(0) invert(.98);--ace-action-primary-icon:brightness(0);--ace-action-danger-icon:brightness(0) saturate(100%) invert(51%) sepia(71%) saturate(1800%) hue-rotate(326deg);
 }
 @media(prefers-color-scheme:dark){html.public-system-theme:not([data-theme="light"]){
  --ace-action-primary:oklch(0.922 0 0);--ace-action-primary-hover:color-mix(in oklch,var(--ace-action-primary) 80%,transparent);--ace-action-on-primary:oklch(0.205 0 0);
- --ace-action-secondary:#171717;--ace-action-secondary-hover:color-mix(in oklch,var(--ace-action-secondary),var(--ace-action-text) 5%);--ace-action-outline:#141414;--ace-action-outline-hover:#202020;--ace-action-text:oklch(0.985 0 0);--ace-action-muted:oklch(0.708 0 0);--ace-action-border:oklch(1 0 0 / 15%);--ace-action-focus:oklch(0.556 0 0);
+ --ace-action-secondary:#0a0a0a;--ace-action-secondary-hover:color-mix(in oklch,var(--ace-action-secondary),var(--ace-action-text) 5%);--ace-action-outline:#101010;--ace-action-outline-hover:#202020;--ace-action-text:oklch(0.985 0 0);--ace-action-muted:oklch(0.708 0 0);--ace-action-border:oklch(1 0 0 / 15%);--ace-action-focus:oklch(0.556 0 0);
  --ace-action-ghost-hover:oklch(0.269 0 0 / 50%);--ace-action-link:var(--ace-action-primary);--ace-action-selected:oklch(0.269 0 0);
  --ace-action-danger:oklch(0.704 0.191 22.216);--ace-action-danger-bg:color-mix(in oklch,var(--ace-action-danger) 20%,transparent);--ace-action-danger-hover:color-mix(in oklch,var(--ace-action-danger) 30%,transparent);
  --ace-action-neutral-icon:brightness(0) invert(.98);--ace-action-primary-icon:brightness(0);--ace-action-danger-icon:brightness(0) saturate(100%) invert(51%) sepia(71%) saturate(1800%) hue-rotate(326deg);

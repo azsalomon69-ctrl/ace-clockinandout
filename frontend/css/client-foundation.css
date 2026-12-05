@@ -1,43 +1,43 @@
 /* Client portal palette only. Existing styles own layout, typography and controls. */
 .client-portal {
-  --ace-page-bg:#f4f7f8; --ace-page-subtle:#e9f0f2; --ace-workspace-surround:#e9f0f2;
-  --ace-surface:#ffffff; --ace-surface-raised:#edf3f5; --ace-surface-input:#ffffff; --ace-surface-modal:#ffffff;
-  --ace-text-primary:#122f3a; --ace-text-secondary:#46616b; --ace-text-tertiary:#536a73;
-  --ace-border:#c5d3d9; --ace-border-strong:#718a95;
-  --ace-accent:#086574; --ace-accent-hover:#074f5c; --ace-accent-active:#123d50; --ace-accent-muted:#e3f2f3;
-  --ace-nav-active-bg:#123d50; --ace-nav-active-text:#ffffff; --ace-nav-active-border:#123d50; --ace-nav-hover:#d9e9ec;
-  --ace-primary-button-bg:#086574; --ace-primary-button-hover:#074f5c; --ace-primary-button-text:#ffffff;
-  --ace-button-neutral-text:var(--ace-text-primary); --ace-button-neutral-bg:var(--ace-surface); --ace-button-neutral-hover:var(--ace-accent-muted);
-  --ace-focus:#087688; --ace-text-on-accent:#ffffff; --ace-modal-backdrop:#08263180;
-  --ace-icon-filter:brightness(0) saturate(100%) invert(25%) sepia(32%) saturate(1300%) hue-rotate(145deg);
-  --ace-draft-bg:#f0edf8; --ace-draft-fg:#51417e; --ace-draft-border:#9c89bd;
-  --ace-published-bg:#e4f3f8; --ace-published-fg:#145568; --ace-published-border:#5493a3;
-  --ace-cancelled-bg:#edf1f3; --ace-cancelled-fg:#455b65; --ace-cancelled-border:#82949c;
+  --ace-page-bg:var(--background); --ace-page-subtle:var(--muted); --ace-workspace-surround:var(--muted);
+  --ace-surface:var(--card); --ace-surface-raised:var(--muted); --ace-surface-input:var(--background); --ace-surface-modal:var(--popover);
+  --ace-text-primary:var(--foreground); --ace-text-secondary:var(--muted-foreground); --ace-text-tertiary:var(--muted-foreground);
+  --ace-border:var(--border); --ace-border-strong:var(--input);
+  --ace-accent:var(--primary); --ace-accent-hover:var(--foreground); --ace-accent-active:var(--primary); --ace-accent-muted:var(--accent);
+  --ace-nav-active-bg:var(--sidebar-primary); --ace-nav-active-text:var(--sidebar-primary-foreground); --ace-nav-active-border:var(--sidebar-primary); --ace-nav-hover:var(--sidebar-accent);
+  --ace-primary-button-bg:var(--primary); --ace-primary-button-hover:var(--foreground); --ace-primary-button-text:var(--primary-foreground);
+  --ace-button-neutral-text:var(--foreground); --ace-button-neutral-bg:var(--secondary); --ace-button-neutral-hover:var(--accent);
+  --ace-focus:var(--ring); --ace-text-on-accent:var(--primary-foreground); --ace-modal-backdrop:#08263180;
+  --ace-icon-filter:var(--ui-icon-filter);
+  --ace-draft-bg:#f5f5f5; --ace-draft-fg:#404040; --ace-draft-border:#a3a3a3;
+  --ace-published-bg:#f5f5f5; --ace-published-fg:#404040; --ace-published-border:#737373;
+  --ace-cancelled-bg:#f5f5f5; --ace-cancelled-fg:#525252; --ace-cancelled-border:#a3a3a3;
   --ace-no-show-bg:#fdebed; --ace-no-show-fg:#9c2438; --ace-no-show-border:#ca6f7e;
   --ace-completed-bg:#e6f5ed; --ace-completed-fg:#1f6445; --ace-completed-border:#60997c;
-  --ace-unscheduled-bg:#edf2f6; --ace-unscheduled-fg:#3e5269; --ace-unscheduled-border:#8c9dab;
+  --ace-unscheduled-bg:#f5f5f5; --ace-unscheduled-fg:#525252; --ace-unscheduled-border:#a3a3a3;
   --ace-late-bg:#fff3d8; --ace-late-fg:#80530d; --ace-late-border:#b18b3c;
-  --ace-on-shift-bg:#def4f3; --ace-on-shift-fg:#075f60; --ace-on-shift-border:#489c9e;
+  --ace-on-shift-bg:#def4f3; --ace-on-shift-fg:#525252; --ace-on-shift-border:#737373;
   color:var(--ace-text-primary); background:var(--ace-workspace-surround);
 }
 html[data-theme="dark"] .client-portal {
-  --ace-page-bg:#141414; --ace-page-subtle:#1c1c1c; --ace-workspace-surround:#0d0d0d;
-  --ace-surface:#222222; --ace-surface-raised:#2c2c2c; --ace-surface-input:#1c1c1c; --ace-surface-modal:#2c2c2c;
-  --ace-text-primary:#ededed; --ace-text-secondary:#c6c6c6; --ace-text-tertiary:#a0a0a0;
-  --ace-border:#363636; --ace-border-strong:#555555;
-  --ace-accent:#8ab7df; --ace-accent-hover:#b9d6ee; --ace-accent-active:#5b96cc; --ace-accent-muted:#172b40;
-  --ace-nav-active-bg:#333333; --ace-nav-active-text:#ededed; --ace-nav-active-border:#555555; --ace-nav-hover:#2c2c2c;
-  --ace-primary-button-bg:#8ab7df; --ace-primary-button-hover:#b9d6ee; --ace-primary-button-text:#102126;
-  --ace-focus:#8ab7df; --ace-text-on-accent:#102126; --ace-modal-backdrop:#00000099;
-  --ace-icon-filter:brightness(0) invert(.9);
-  --ace-draft-bg:#292940; --ace-draft-fg:#d9caf5; --ace-draft-border:#8975b1;
-  --ace-published-bg:#153d4b; --ace-published-fg:#9ddced; --ace-published-border:#4c9bb0;
-  --ace-cancelled-bg:#293b45; --ace-cancelled-fg:#c4d2d8; --ace-cancelled-border:#738b97;
+  --ace-page-bg:var(--background); --ace-page-subtle:var(--muted); --ace-workspace-surround:var(--muted);
+  --ace-surface:var(--card); --ace-surface-raised:var(--muted); --ace-surface-input:var(--background); --ace-surface-modal:var(--popover);
+  --ace-text-primary:var(--foreground); --ace-text-secondary:var(--muted-foreground); --ace-text-tertiary:var(--muted-foreground);
+  --ace-border:var(--border); --ace-border-strong:var(--input);
+  --ace-accent:var(--primary); --ace-accent-hover:var(--foreground); --ace-accent-active:var(--primary); --ace-accent-muted:var(--accent);
+  --ace-nav-active-bg:var(--sidebar-accent); --ace-nav-active-text:var(--sidebar-accent-foreground); --ace-nav-active-border:var(--sidebar-border); --ace-nav-hover:var(--sidebar-accent);
+  --ace-primary-button-bg:var(--primary); --ace-primary-button-hover:var(--foreground); --ace-primary-button-text:var(--primary-foreground);
+  --ace-focus:var(--ring); --ace-text-on-accent:var(--primary-foreground); --ace-modal-backdrop:#00000099;
+  --ace-icon-filter:var(--ui-icon-filter);
+  --ace-draft-bg:#262626; --ace-draft-fg:#d4d4d4; --ace-draft-border:#737373;
+  --ace-published-bg:#404040; --ace-published-fg:#d4d4d4; --ace-published-border:#a3a3a3;
+  --ace-cancelled-bg:#404040; --ace-cancelled-fg:#d4d4d4; --ace-cancelled-border:#737373;
   --ace-no-show-bg:#45232d; --ace-no-show-fg:#ffc3cd; --ace-no-show-border:#d78294;
   --ace-completed-bg:#173d33; --ace-completed-fg:#a5e5c5; --ace-completed-border:#5aab8a;
-  --ace-unscheduled-bg:#273b4c; --ace-unscheduled-fg:#cadcf1; --ace-unscheduled-border:#7f9dba;
+  --ace-unscheduled-bg:#404040; --ace-unscheduled-fg:#d4d4d4; --ace-unscheduled-border:#a3a3a3;
   --ace-late-bg:#46371c; --ace-late-fg:#ffdc93; --ace-late-border:#c69e52;
-  --ace-on-shift-bg:#123f40; --ace-on-shift-fg:#96e4df; --ace-on-shift-border:#55b2ac;
+  --ace-on-shift-bg:#404040; --ace-on-shift-fg:#96e4df; --ace-on-shift-border:#55b2ac;
 }
 .client-portal :where(button,input,select,textarea):where(:not([data-ace-standard], [data-ace-standard] *)){color:inherit}
 .client-portal :where(h1,h2,h3){color:var(--ace-text-primary)}

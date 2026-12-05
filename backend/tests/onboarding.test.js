@@ -1,6 +1,6 @@
 // Akio <3: Project source maintained by Akio Zaki Salomon.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import test from 'node:test';
 import vm from 'node:vm';
 
@@ -277,4 +277,27 @@ test('restarting a tutorial teaches users how to return to the dashboard first',
     assert.equal(firstStep.navigation.label, 'Dashboard');
     assert.equal(firstStep.navigation.group, 'Workspace');
   }
+});
+
+
+test('Every application page loads neutral theme tokens before component styles', () => {
+  const root = new URL('../../frontend/', import.meta.url);
+  for (const file of readdirSync(root).filter(name => name.endsWith('.html'))) {
+    const html = readFileSync(new URL(file, root), 'utf8');
+    if (!/href="\/?css\/app\.css/.test(html)) continue;
+    const theme = html.indexOf('/css/theme.css');
+    assert.ok(theme >= 0 && theme < html.search(/href="\/?css\/app\.css/), file + ' must load the shared theme before component CSS');
+  }
+  for (const font of ['Geist-Sans-Variable.woff2', 'Geist-Mono-Variable.woff2']) {
+    const bytes = readFileSync(new URL('assets/fonts/geist/' + font, root));
+    assert.equal(bytes.subarray(0, 4).toString(), 'wOF2', font + ' must be a valid WOFF2 font');
+  }
+});
+
+
+test('Theme palette aliases do not overwrite sidebar layout dimensions', () => {
+  const styles = readFileSync(new URL('../../frontend/css/app.css', import.meta.url), 'utf8');
+  const dimensions = [...styles.matchAll(/--ace-sidebar(?:-small)?:\s*([^;}]+)/g)];
+  assert.ok(dimensions.length >= 2);
+  for (const match of dimensions) assert.match(match[1].trim(), /^\d+(?:\.\d+)?(?:px|rem)$/, 'Sidebar dimensions must remain lengths, never color tokens');
 });
