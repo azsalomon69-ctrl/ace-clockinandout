@@ -1,6 +1,6 @@
 /* Shared button semantics. Does not register action handlers or alter permissions. */
 (() => {
-    const composites = '.client-kpi,.access-client-row,.project-card,.planning-shift,.planning-availability-row,.faq-question,.shell-account,.client-account-trigger,.shell-topbar-user-button,.employee-bottom-nav-item,.employee-bottom-nav-clock,.shell-global-result,.admin-details-drawer-backdrop,.help-bot-launcher,.ace-disabled-action';
+    const composites = '.client-kpi,.access-client-row,.project-card,.planning-shift,.planning-availability-row,.faq-question,.shell-account,.client-account-trigger,.shell-topbar-user-button,.employee-bottom-nav-item,.employee-bottom-nav-clock,.shell-global-result,.admin-details-drawer-backdrop,.help-bot-launcher,.ace-disabled-action,.shell-collapse,.shell-nav-group-toggle,.shell-nav-label,.shell-folded-group,.shell-topbar-icon-button,.shell-mobile-toggle,.entry-activity-trigger,.startup-mole-board button';
     const fields = '.ace-select-trigger,.client-date-trigger,.ace-time-trigger';
     const danger = '.btn-danger,.people-danger,.entry-danger,.is-danger,.admin-delete-entry,.admin-remove-user,.active-entry-stop,.admin-delete-section,.delete-schedule,.admin-delete-record,.permanent-delete-user,.permanent-delete-entry,.deleted-entry-permanent,.account-remove-project,.admin-unassign-project,.remove-selected-user,.admin-cancel-invitation,[data-delete-template],[data-holiday-bulk="archive"],[data-end-membership],[data-remove-manager],[data-unassign-user],button[type="submit"][value="rejected"],#availabilityDelete,#planningDeleteShift';
     const links = '.btn-link,.btn-text,.membership-text-button,.client-employee-link,.project-name-link,.account-inline-button,.schedule-assignment-count,.admin-details-drawer-link';
@@ -22,11 +22,13 @@
         else if (button.matches(danger)) kind = 'danger';
         else if (button.matches(links)) kind = 'link';
         else if (button.matches('.btn-primary,.ace-action-confirm,.help-bot-send,.mobile-clock-action,button[type="submit"]:not(.btn-outline,.btn-secondary,.btn-text,.btn-ghost)')) kind = 'primary';
+        else if (button.matches('.btn-outline')) kind = 'outline';
         else if (button.matches('.btn-ghost,.btn-tertiary,[role="menuitem"],.project-menu-action,.admin-row-action') || button.closest('[role="menu"],.admin-action-menu,.shell-account-menu,.shell-topbar-account-menu')) kind = 'ghost';
-        if (kind === 'icon' && button.matches('.modal-close,.planning-close,.entry-activity-close,.ace-time-close,.toast-close,.help-bot-close,.report-preview-close,.deleted-entries-close') && /^[\s×✕✖]+$/.test(button.textContent) && !button.querySelector('img,svg')) {
+        if (kind === 'icon' && button.matches('.modal-close,.planning-close,.entry-activity-close,.ace-time-close,.toast-close,.help-bot-close,.report-preview-close,.deleted-entries-close') && /^[\s×✕✖]*$/.test(button.textContent) && !button.querySelector('img,svg')) {
             const closeIcon = document.createElement('img'); closeIcon.src = '/assets/icons/x.svg'; closeIcon.alt = ''; closeIcon.setAttribute('aria-hidden', 'true'); closeIcon.dataset.aceCloseIcon = '';
             const walker = document.createTreeWalker(button, NodeFilter.SHOW_TEXT); let node;
             while ((node = walker.nextNode())) { if (/[×✕✖]/.test(node.textContent)) { node.replaceWith(closeIcon); break; } }
+            if (!closeIcon.parentNode) button.append(closeIcon);
         }
         button.dataset.aceButton = kind;
         if (['composite','field'].includes(kind)) button.removeAttribute('data-ace-standard');
@@ -34,6 +36,12 @@
         button.dataset.aceTone = button.matches(danger) ? 'danger' : button.matches('.btn-primary') ? 'primary' : 'neutral';
         const compact = button.matches('.btn-sm,.admin-row-action,.entry-activity-trigger') || Boolean(button.closest('td,.table-actions,.client-pagination,.membership-pager'));
         button.dataset.aceSize = compact ? 'compact' : button.matches('.btn-lg') ? 'large' : 'regular';
+        // Official shadcn variant/size vocabulary; legacy classes remain for existing handlers.
+        if (!['composite','field'].includes(kind)) {
+            button.dataset.slot = 'button';
+            button.dataset.variant = button.matches(danger) ? 'destructive' : kind === 'primary' || (kind === 'icon' && button.matches('.btn-primary')) ? 'default' : ['outline','secondary','ghost','link'].includes(kind) ? kind : kind === 'provider' ? 'outline' : 'ghost';
+            button.dataset.size = kind === 'icon' ? (compact ? 'icon-sm' : button.matches('.btn-lg') ? 'icon-lg' : 'icon') : compact ? 'sm' : button.matches('.btn-lg') ? 'lg' : 'default';
+        }
         if (iconOnly && !button.getAttribute('aria-label') && !button.getAttribute('aria-labelledby')) {
             const file = button.querySelector('img')?.getAttribute('src')?.split('/').pop()?.replace('.svg','');
             const label = button.getAttribute('title') || (button.matches('.modal-close,.planning-close,.entry-activity-close,.ace-time-close,.toast-close,.help-bot-close,.report-preview-close,.deleted-entries-close') ? 'Close' : glyphNames[file]);

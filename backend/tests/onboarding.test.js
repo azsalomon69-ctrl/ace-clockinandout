@@ -239,7 +239,7 @@ test('dark navigation is flat and action colors come from the shared button pale
   assert.match(styles, /html\[data-theme="dark"\] :is\(\.app-sidebar,\.shell-brand,\.shell-account-wrap\) \{[\s\S]*?background-image: none!important;/, 'Dark sidebar surfaces must not use gradients');
   assert.match(styles, /html\[data-theme="dark"\] :is\(\.shell-link \.shell-icon,\.shell-nav-group-toggle \.shell-icon,[\s\S]*?filter: brightness\(0\) invert\(1\)!important;/, 'Dark sidebar navigation icons should be white');
   const buttons = readFileSync(new URL('../../frontend/css/buttons.css', import.meta.url), 'utf8');
-  assert.match(buttons, /html\[data-theme="dark"\]\s*\{[^}]*--ace-action-primary:#8ab7df/, 'Dark action colors should use the approved shared palette');
+  assert.match(buttons, /html\[data-theme="dark"\]\s*\{[^}]*--ace-action-primary:#142d32/, 'Dark action colors should use the approved shared palette');
 });
 
 test('public home stays light and sign-in pairs readable surfaces with the system palette', () => {

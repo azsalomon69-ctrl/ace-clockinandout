@@ -3,8 +3,8 @@
 .client-page .client-more-filters,.client-page .client-date-presets button{display:inline-flex;align-items:center;justify-content:center}.client-page .client-more-filters:where(:not([data-ace-standard], [data-ace-standard] *)),.client-page .client-date-presets button:where(:not([data-ace-standard], [data-ace-standard] *)){gap:7px;border:1px solid var(--ace-border);border-radius:6px;background:var(--ace-surface);color:var(--ace-text-primary);font:600 12px 'Open Sans',Arial,sans-serif;cursor:pointer}
 .client-page .client-more-filters{display:none}.client-page .client-more-filters:where(:not([data-ace-standard], [data-ace-standard] *)){min-height:44px;padding:9px 12px}
 .client-page .client-date-presets{display:flex;flex-wrap:wrap;margin-top:7px}.client-page .client-date-presets:where(:not([data-ace-standard], [data-ace-standard] *)){gap:5px}
-
-
+.client-page .client-date-presets button:where(:not([data-ace-standard], [data-ace-standard] *)){min-height:28px;padding:4px 7px}
+.client-page .client-date-presets button[aria-pressed="true"]:where(:not([data-ace-standard], [data-ace-standard] *)){background:var(--ace-accent-muted);color:var(--ace-accent);border-color:var(--ace-accent)}
 .client-page .client-project-search{display:grid;gap:6px;padding:4px 0 10px;font-size:12px;color:var(--ace-text-secondary)}
 .client-page .client-project-search input{box-sizing:border-box;width:100%;min-height:40px;margin:0;font-size:13px}
 .client-page .client-project-search-empty{padding:12px 4px;margin:0;color:var(--ace-text-secondary);font-size:12px}
@@ -36,12 +36,12 @@
  .client-page #clientFilters .client-filter-actions{order:5}
  body.client-page #clientFilters .client-filter-actions>.btn:where(:not([data-ace-standard], [data-ace-standard] *)),body.client-page .client-heading-actions>#clientRefresh:where(:not([data-ace-standard], [data-ace-standard] *)){height:44px}
  body.client-page :is(.client-export-toggle,.entry-activity-trigger,.client-employee-link,.client-date-presets button,#clientProjectLabel,#clientAllProjects,#clientProjectsDone){box-sizing:border-box}body.client-page :is(.client-export-toggle,.entry-activity-trigger,.client-employee-link,.client-date-presets button,#clientProjectLabel,#clientAllProjects,#clientProjectsDone):where(:not([data-ace-standard], [data-ace-standard] *)){min-height:44px}
-
+ body.client-page #clientWorkspace>.client-stats button.client-kpi:where(:not([data-ace-standard], [data-ace-standard] *)){min-height:44px}
  body.client-page .client-project-options label:has(input[type="checkbox"]){min-height:44px}
  body.client-page .client-project-options{max-height:min(65dvh,440px);overflow:auto}
  body.client-portal .planning-cell-add:where(:not([data-ace-standard], [data-ace-standard] *)){height:44px;min-height:44px}
-
-
+ body.client-portal .planning-template button:where(:not([data-ace-standard], [data-ace-standard] *)){min-height:44px}
+ body.client-portal .planning-template button[data-delete-template]:where(:not([data-ace-standard], [data-ace-standard] *)){min-width:44px}
 
 }
 @media(prefers-reduced-motion:reduce){

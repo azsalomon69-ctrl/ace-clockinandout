@@ -1,0 +1,22 @@
+# ACE button system
+
+Reference inspected December 5, 2026: shadcn/ui Base Button and Nova styling, upstream commit f171c8ffcd10316e1133fc176d5c67cbe862c03c.
+
+- Documentation: https://ui.shadcn.com/docs/components/base/button
+- Component: https://github.com/shadcn-ui/ui/blob/f171c8ffcd10316e1133fc176d5c67cbe862c03c/apps/v4/registry/bases/base/ui/button.tsx
+- Styling: https://github.com/shadcn-ui/ui/blob/f171c8ffcd10316e1133fc176d5c67cbe862c03c/apps/v4/registry/styles/style-nova.css (Button section)
+
+The official component uses Base UI ButtonPrimitive, class-variance-authority and cn. ACE is a native HTML/CSS/JavaScript application and does not install those React dependencies. buttons.css translates the source rules; button-controls.js maps existing action classes to the documented data-slot, variant and size vocabulary. Existing DOM nodes, form semantics, handlers and links remain intact.
+
+Variants: default, secondary, outline, destructive, ghost, link. Nova sizes: default/icon 32px, sm/icon-sm 28px, lg/icon-lg 36px, xs/icon-xs 24px. Medium typography 14px, small 12.8px, icons 16px (small 14px), 8px radius. Shared focus ring, invalid, expanded, disabled and pressed states follow Nova. Destructive uses tinted red, not an invented extra variant.
+
+Intentional ACE adaptations:
+- Existing teal/navy accents and charcoal surfaces retained, as explicitly selected by the user. No yellow palette is introduced.
+- Touch targets grow to 44px on mobile/coarse pointers. Native calendar grid geometry remains specialized.
+- Existing user font preferences remain supported.
+- aria-busy feedback uses ACE's existing loading lifecycle and spinner. shadcn's Button does not supply its own loading prop or submission guard. Existing handlers retain responsibility for disabling submissions.
+- Reduced-motion preference disables transitions and spinner motion.
+- Calendar/select options, segmented selections, Google provider control, sidebar controls, activity disclosures, project cards and loading-game targets are compound/domain controls, not additional shadcn variants. Their required geometry and semantics remain intact. Ordinary action surfaces use the six variants. Sidebar tooltip positioning, collapse rotation and navigation grouping are explicitly excluded from generic action replacement.
+- Existing native anchors stay links; no role=button is added to navigation links, following official As Link guidance.
+
+Legacy CSS ownership: ordinary action presentation is centralized; replaced ordinary rules were removed and mixed/specialized rules were guarded so compound controls retain their own geometry. This repair restores 324 previously deleted specialized declarations through guarded rules (current migration: 646 removed, 2066 guarded versus 970 removed, 1732 guarded before repair). No business logic, API, routes or permissions change.
