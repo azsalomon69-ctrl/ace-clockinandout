@@ -1,664 +1,502 @@
-// Akio <3: Project source maintained by Akio Zaki Salomon.
-window.ACETutorial = (() => {
-    const stateKey = userId => `ace_tutorial_fallback_${userId}_${profile.Role}`;
-    const readyEvent = 'ace:app-ready';
-    const targetTimeout = 1800;
-    let profile;
-    let roleConfig;
-    let overlay;
-    let active = false;
-    let firstFocus;
-    let placementCleanup;
-    let placementFrame;
-    let focusCleanup;
-    let currentStepIndex;
-    let persistenceQueue = Promise.resolve();
-
-    const pageName = () => {
-        const part = location.pathname.split('/').pop() || '';
-        return part.includes('.') ? part : `${part || (profile?.Role === 'ADMIN' ? 'admin-dashboard' : 'user-dashboard')}.html`;
-    };
-    const fallback = () => {
-        try { return JSON.parse(localStorage.getItem(stateKey(profile.UserId)) || 'null'); } catch { return null; }
-    };
-    const savedState = () => fallback() || {};
-    const setFallback = patch => localStorage.setItem(stateKey(profile.UserId), JSON.stringify({ ...savedState(), ...patch }));
-    const removeFallback = () => localStorage.removeItem(stateKey(profile.UserId));
-    const escape = value => String(value ?? '').replace(/[&<>'"]/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' })[char]);
-    const normalized = source => ({
-        status: source?.tutorial_status || source?.status || 'NOT_STARTED',
-        step: Number(source?.tutorial_step ?? source?.step ?? 0) || 0,
-        version: Number(source?.tutorial_version ?? source?.version ?? roleConfig.version) || roleConfig.version
-    });
-    // Pending writes use status/step/version; normalize that complete snapshot
-    // before considering the server's differently named tutorial_* fields.
-    const tutorialState = () => normalized(fallback() || profile.RawTutorial);
-    const launchMode = (account, config, state) => {
-        if (!account || account.Status !== 'ACTIVE' || !config) return 'NONE';
-        if (state.status === 'NOT_STARTED') return 'WELCOME';
-        if (state.status === 'IN_PROGRESS') return 'RESUME';
-        return 'NONE';
-    };
-
-    async function persist(patch, { fallbackAlreadySaved = false } = {}) {
-        const payload = { ...patch, version: roleConfig.version };
-        const apply = async () => window.ACEAuth.request('/v1/me/tutorial', { method: 'PATCH', body: JSON.stringify(payload) });
-        // Store first: a tab closing mid-request may never run a rejection handler.
-        if (!fallbackAlreadySaved) setFallback(payload);
-        try {
-            const result = await apply().catch(async error => { await new Promise(resolve => setTimeout(resolve, 250)); return apply(); });
-            profile.RawTutorial = result.profile;
-            // Do not clear a newer local step while an earlier queued save is
-            // completing. The newest step remains the resume source until its
-            // own request confirms it.
-            const local = fallback();
-            if (local?.status === payload.status && Number(local?.step) === payload.step && Number(local?.version) === payload.version) removeFallback();
-            return true;
-        } catch (error) {
-            console.warn('[onboarding] Could not save tutorial state; using this browser until the next successful save.', error);
-            return false;
+/* ACE Learning: sole onboarding coordinator. Legacy walkthrough UI has been retired. */
+window.ACEOnboarding = (() => {
+  let account, store, catalog = [], dialog, launcher, panel, initializing = false, identity = '', lastFocus, welcomeStep = 0, selection = [], goals = [], appearance = {}, starting = false;
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    '\'': '&#39;'
+  }[c]));
+  const state = () => store?.state || {};
+  const button = (text, action, variant = 'outline', attrs = '') => '<button class="btn btn-' + variant + '" type="button" data-learn="' + action + '" ' + attrs + '>' + text + '</button>';
+  const save = patch => store.save(patch);
+  function applyAppearance(value) {
+    if (!Object.keys(value || {}).length) return;
+    const old = JSON.parse(localStorage.getItem('ace_appearance_preferences') || '{}');
+    localStorage.setItem('ace_appearance_preferences', JSON.stringify({
+      ...old,
+      ...value
+    }));
+    if (typeof applyStoredAppearance === 'function') applyStoredAppearance(); else {
+      document.documentElement.dataset.theme = value.theme === 'system' ? matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light' : value.theme;
+      document.documentElement.dataset.fontSize = value.fontSize || 'medium';
+      document.body.classList.toggle('compact-mode', !!value.compact);
+    }
+    window.dispatchEvent(new StorageEvent('storage', {
+      key: 'ace_appearance_preferences',
+      newValue: localStorage.getItem('ace_appearance_preferences')
+    }));
+  }
+  function syncMessage() {
+    return '<p class="learn-sync" role="status">' + (store.error ? 'Your changes are saved on this device but have not synced. ' + button('Retry sync', 'retry', 'ghost') : store.saving ? 'Saving to your account…' : 'Progress is saved to your account.') + '</p>';
+  }
+  function closeDialog() {
+    if (dialog?.open) dialog.close();
+    window.ACEWalkthrough?.stop();
+    if (lastFocus?.isConnected) lastFocus.focus();
+  }
+  function shell(title, kicker, content, footer = '') {
+    if (!dialog) {
+      dialog = document.createElement('dialog');
+      dialog.className = 'learn-dialog';
+      dialog.setAttribute('aria-labelledby', 'learnTitle');
+      dialog.addEventListener('click', handle);
+      dialog.addEventListener('keydown', event => {
+        if (event.key !== 'Tab') return;
+        const controls = [ ...dialog.querySelectorAll('button:not(:disabled),input:not(:disabled),select:not(:disabled),a[href],[tabindex="0"]') ].filter(e => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden');
+        const first = controls[0], last = controls.at(-1);
+        if (!first) return;
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last || !dialog.contains(document.activeElement)) {
+          event.preventDefault();
+          first.focus();
         }
-    }
-    function queuePersist(patch) {
-        // A tutorial should never appear frozen while a save waits on the
-        // network. Save the local resume point immediately, then serialize
-        // API updates so quick Next clicks cannot write steps out of order.
-        const payload = { ...patch, version: roleConfig.version };
-        setFallback(payload);
-        persistenceQueue = persistenceQueue
-            .catch(() => false)
-            .then(() => persist(patch, { fallbackAlreadySaved: true }));
-        return persistenceQueue;
-    }
-    const isMobile = () => window.matchMedia('(max-width: 768px)').matches;
-    // Keep the compact hide/restore control phone-only. Desktop tutorials
-    // already leave enough room to keep the coachmark visible while working.
-    const mobileHideAction = () => isMobile()
-        ? '<button class="btn btn-text ace-tutorial-mobile-hide" type="button" data-tutorial-hide>Hide guide</button>'
-        : '';
-    // The body class is the normal source of truth. The control's accessible
-    // label is also checked because the sidebar can render before a retained
-    // collapsed preference has been reflected on the body.
-    const isDesktopSidebarCollapsed = () => !isMobile() && (
-        document.body.classList.contains('shell-collapsed') ||
-        document.querySelector('.shell-collapse[aria-label="Expand sidebar"]')?.getAttribute('aria-expanded') === 'false'
-    );
-    const nextFrame = () => new Promise(resolve => requestAnimationFrame(resolve));
-    const scrollBehavior = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
-    const waitForScrollEnd = () => new Promise(resolve => {
-        let quietTimer;
-        let finished = false;
-        const finish = () => {
-            if (finished) return;
-            finished = true;
-            window.removeEventListener('scroll', onScroll, true);
-            clearTimeout(quietTimer);
-            resolve();
-        };
-        const onScroll = () => {
-            clearTimeout(quietTimer);
-            quietTimer = setTimeout(finish, 110);
-        };
-        window.addEventListener('scroll', onScroll, true);
-        quietTimer = setTimeout(finish, 160);
-        setTimeout(finish, 900);
-    });
-    function clearPlacementListeners() {
-        if (placementFrame) cancelAnimationFrame(placementFrame);
-        placementFrame = null;
-        placementCleanup?.();
-        placementCleanup = null;
-    }
-    function clearFocusContainment() {
-        focusCleanup?.();
-        focusCleanup = null;
-    }
-    function containFocus() {
-        clearFocusContainment();
-        const onFocusIn = event => {
-            const card = overlay?.querySelector('.ace-tutorial-card');
-            if (!card || card.contains(event.target)) return;
-            const control = card.querySelector('button:not([disabled])');
-            control?.focus();
-        };
-        document.addEventListener('focusin', onFocusIn);
-        focusCleanup = () => document.removeEventListener('focusin', onFocusIn);
-    }
-    function close() {
-        active = false;
-        clearPlacementListeners();
-        clearFocusContainment();
-        document.body.classList.remove('ace-tutorial-welcome-open');
-        overlay?.remove(); overlay = null;
-        document.querySelectorAll('.shell-collapse[data-tutorial-forced-visible]').forEach(element => {
-            element.style.removeProperty('display');
-            element.style.removeProperty('visibility');
-            element.style.removeProperty('opacity');
-            element.removeAttribute('data-tutorial-forced-visible');
+      });
+      dialog.addEventListener('cancel', () => {
+        if (store && state().welcome === 'new') save({
+          welcome: 'skipped',
+          minimized: true
         });
-        document.querySelectorAll('.ace-tutorial-target').forEach(element => element.classList.remove('ace-tutorial-target'));
-        firstFocus?.focus?.();
+      });
+      dialog.addEventListener('close', () => {
+        refreshChecklist();
+        if (lastFocus?.isConnected) lastFocus.focus();
+      });
+      document.body.append(dialog);
     }
-    function trap(event) {
-        if (event.key === 'Escape') {
-            event.preventDefault();
-            if (overlay?.querySelector('.ace-tutorial-welcome')) finish('SKIPPED');
-            else if (overlay?.dataset.exitConfirmation === 'true') showStep(currentStepIndex);
-            else confirmExit();
-            return;
-        }
-        if (event.key !== 'Tab' || !overlay || overlay.getAttribute('aria-modal') !== 'true') return;
-        const nodes = [...overlay.querySelectorAll('button:not([disabled])')];
-        if (!nodes.length) return;
-        const first = nodes[0], last = nodes[nodes.length - 1];
-        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
-        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    dialog.innerHTML = '<header><div><p class="learn-kicker">' + esc(kicker) + '</p><h2 id="learnTitle">' + esc(title) + '</h2></div>' + button('×', 'close', 'ghost', 'aria-label="Close learning"') + '</header><div class="learn-content">' + content + '</div><footer>' + footer + '</footer>';
+    if (!dialog.open) {
+      const focused = document.activeElement;
+      lastFocus = focused?.closest('.shell-topbar-account-menu') ? document.querySelector('.shell-topbar-user-button') : focused?.closest('.shell-account-menu') ? document.querySelector('.shell-account') : focused;
+      dialog.showModal();
     }
-    function makeOverlay(content, label, { welcome = false, navigation = false } = {}) {
-        close(); active = true; firstFocus = document.activeElement;
-        if (welcome) document.body.classList.add('ace-tutorial-welcome-open');
-        overlay = document.createElement('section');
-        overlay.className = `ace-tutorial-overlay${navigation ? ' ace-tutorial-navigation-overlay' : ''}`;
-        overlay.setAttribute('role', 'dialog'); overlay.setAttribute('aria-modal', String(welcome)); overlay.setAttribute('aria-label', label);
-        overlay.innerHTML = `<div class="ace-tutorial-scrim"></div><div class="ace-tutorial-live" aria-live="polite" aria-atomic="true"></div>${content}`;
-        overlay.addEventListener('keydown', trap);
-        document.body.append(overlay);
-        if (welcome) containFocus();
-        return overlay;
-    }
-    function welcome() {
-        const ui = makeOverlay(`<div class="ace-tutorial-card ace-tutorial-welcome"><p class="ace-tutorial-eyebrow">WELCOME</p><h2>Take a quick tour?</h2><p>We can show you the main tools in your ACE workspace. It only takes a moment.</p><div class="ace-tutorial-actions"><button class="btn btn-secondary" type="button" data-tutorial-skip>Skip tutorial</button><button class="btn btn-primary" type="button" data-tutorial-start>Start tutorial</button></div></div>`, 'Welcome to ACE', { welcome: true });
-        ui.querySelector('[data-tutorial-start]').addEventListener('click', () => start({ fromBeginning: true }));
-        ui.querySelector('[data-tutorial-skip]').addEventListener('click', () => finish('SKIPPED'));
-        ui.querySelector('[data-tutorial-start]').focus();
-    }
-    async function waitForTarget(selector) {
-        const immediate = document.querySelector(selector);
-        if (immediate) return coachmarkTarget(immediate);
-        await new Promise(resolve => setTimeout(resolve, targetTimeout));
-        const target = document.querySelector(selector);
-        if (!target) console.warn(`[onboarding] Target not found: ${selector}`);
-        return coachmarkTarget(target);
-    }
-    // Form selects are replaced by the visible ACE control after the page
-    // loads. A coachmark must teach that real control, never the hidden native
-    // select underneath it.
-    function coachmarkTarget(target) {
-        if (!target) return null;
-        if (target.matches('select.ace-native-select')) return target.nextElementSibling?.matches('.ace-select') ? target.nextElementSibling : target;
-        return target;
-    }
-    function targetIsVisible(target) {
-        if (!target || target.closest('[hidden]')) return false;
-        const style = window.getComputedStyle(target);
-        if (style.display === 'none' || style.visibility === 'hidden') return false;
-        const rect = target.getBoundingClientRect();
-        return rect.width > 2 && rect.height > 2;
-    }
-    async function revealTarget(target, mobile, card) {
-        // Account controls live at the bottom of the mobile sidebar. They are
-        // already fixed in view, so scrolling them would only move the page
-        // behind the drawer and make the guidance harder to follow.
-        if (mobile && target.matches('.shell-account, .shell-account-menu [role="menuitem"]')) return;
-        const rect = target.getBoundingClientRect();
-        const viewportHeight = window.innerHeight;
-        const isVisible = rect.bottom > 0 && rect.top < viewportHeight;
-        // A phone guide always brings the taught control into the clear space
-        // above the sheet. Being technically visible is not enough when the
-        // sheet can still cover the lower half of the page.
-        const needsReveal = mobile || !isVisible;
-        if (!needsReveal) return;
-        // Reveal a target once before placing the card. Waiting for smooth
-        // scrolling to settle prevents the mobile sheet and the page from
-        // fighting each other over several animation frames.
-        target.scrollIntoView({ behavior: scrollBehavior(), block: mobile ? 'start' : 'center', inline: 'nearest' });
-        await waitForScrollEnd();
-        if (mobile) {
-            const afterScroll = target.getBoundingClientRect();
-            const sheetHeight = card?.getBoundingClientRect().height || viewportHeight * .42;
-            const availableHeight = viewportHeight - sheetHeight - 28;
-            // Keep the taught control comfortably visible without forcing it
-            // against the fixed header. The previous 150px cap scrolled the
-            // page farther than necessary on a phone.
-            const desiredTop = Math.max(96, Math.min(235, availableHeight - afterScroll.height - 12));
-            const adjustment = afterScroll.top - desiredTop;
-            if (Math.abs(adjustment) > 8) {
-                window.scrollBy({ top: adjustment, behavior: scrollBehavior() });
-                await waitForScrollEnd();
-            }
-        }
-    }
-    function centerCard(card, target, reason) {
-        target?.classList.remove('ace-tutorial-target');
-        card.classList.add('is-centered');
-        card.removeAttribute('data-placement');
-        card.style.removeProperty('left');
-        card.style.removeProperty('top');
-        card.style.removeProperty('bottom');
-        if (reason && card.dataset.anchorFallback !== reason) console.warn(`[onboarding] ${reason}`);
-        if (reason) card.dataset.anchorFallback = reason;
-    }
-    async function positionStep(target, card, { reveal = false } = {}) {
-        if (!target || !overlay || !active) return;
-        const mobile = isMobile();
-        if (reveal) await revealTarget(target, mobile, card);
-        if (!overlay || !active) return;
-        card.classList.remove('is-centered');
-        card.classList.remove('ace-tutorial-mobile-top-card');
-        card.removeAttribute('data-placement');
-        const viewportWidth = window.innerWidth;
-        const viewportHeight = window.innerHeight;
-        let targetRect = target.getBoundingClientRect();
-        const cardRect = card.getBoundingClientRect();
-        const requiredHeight = cardRect.height + 48;
-        if (mobile && target.matches('.shell-account, .shell-account-menu [role="menuitem"]')) {
-            // Keep the bottom account panel and its pop-up menu out from
-            // behind the normal bottom-sheet tutorial card.
-            target.classList.add('ace-tutorial-target');
-            card.classList.add('ace-tutorial-mobile-top-card');
-            card.dataset.placement = 'above';
-            card.style.setProperty('--ace-tutorial-arrow-x', `${Math.max(28, Math.min(targetRect.left + targetRect.width / 2 - 12, viewportWidth - 40))}px`);
-            card.style.removeProperty('bottom');
-            card.style.removeProperty('left');
-            card.style.removeProperty('right');
-            card.style.removeProperty('top');
-            return;
-        }
-        if (targetRect.height > viewportHeight - requiredHeight) {
-            centerCard(card, target, 'target too large to anchor');
-            return;
-        }
-        delete card.dataset.anchorFallback;
-        target.classList.add('ace-tutorial-target');
-        if (mobile) {
-            const updatedSheetTop = card.getBoundingClientRect().top;
-            if (targetRect.bottom + 12 > updatedSheetTop) centerCard(card, target, 'target too large to anchor');
-            else {
-                // The bottom-sheet card points upward to the taught control.
-                card.dataset.placement = 'below';
-                card.style.setProperty('--ace-tutorial-arrow-x', `${Math.max(28, Math.min(targetRect.left + targetRect.width / 2 - 12, viewportWidth - 40))}px`);
-            }
-            return;
-        }
-        // The sidebar control sits on the page edge. A normal "above" card
-        // gets clamped away from it, leaving its arrow pointing at empty
-        // space. Keep this card to the control's right instead.
-        if (target.matches('.shell-collapse')) {
-            const gap = 26;
-            const margin = 12;
-            const left = Math.max(margin, Math.min(targetRect.right + gap, viewportWidth - cardRect.width - margin));
-            const top = Math.max(margin, Math.min(targetRect.top + (targetRect.height - cardRect.height) / 2, viewportHeight - cardRect.height - margin));
-            card.dataset.placement = 'right';
-            card.style.left = `${left}px`;
-            card.style.top = `${top}px`;
-            card.style.setProperty('--ace-tutorial-arrow-y', `${Math.max(20, Math.min(targetRect.top + targetRect.height / 2 - top, cardRect.height - 20))}px`);
-            card.style.removeProperty('bottom');
-            return;
-        }
-        // Leave room for the coachmark arrow and keep the taught control visible.
-        const gap = 22;
-        const margin = 12;
-        const width = cardRect.width;
-        const height = cardRect.height;
-        const candidates = [
-            { placement: 'above', top: targetRect.top - height - gap, left: targetRect.left + (targetRect.width - width) / 2 },
-            { placement: 'below', top: targetRect.bottom + gap, left: targetRect.left + (targetRect.width - width) / 2 },
-            { placement: 'right', top: targetRect.top + (targetRect.height - height) / 2, left: targetRect.right + gap },
-            { placement: 'left', top: targetRect.top + (targetRect.height - height) / 2, left: targetRect.left - width - gap }
-        ];
-        // A sidebar target is often close to the top-left edge.  Requiring a
-        // candidate to fit *before* clamping it made every candidate appear
-        // invalid, then chose "above" and covered the very link being taught.
-        // Clamp each candidate first and rank it by whether it overlaps the
-        // target. This keeps every admin and employee lesson actionable,
-        // including targets near any viewport edge.
-        const clamp = (value, minimum, maximum) => Math.max(minimum, Math.min(value, maximum));
-        const overlapsTarget = position => {
-            const right = position.left + width;
-            const bottom = position.top + height;
-            return Math.max(0, Math.min(right, targetRect.right) - Math.max(position.left, targetRect.left))
-                * Math.max(0, Math.min(bottom, targetRect.bottom) - Math.max(position.top, targetRect.top));
-        };
-        const candidate = candidates
-            .map((position, order) => ({
-                ...position,
-                order,
-                left: clamp(position.left, margin, viewportWidth - width - margin),
-                top: clamp(position.top, margin, viewportHeight - height - margin)
-            }))
-            .sort((first, second) => {
-                const overlapDifference = overlapsTarget(first) - overlapsTarget(second);
-                if (overlapDifference) return overlapDifference;
-                const firstShift = Math.abs(first.left - candidates[first.order].left) + Math.abs(first.top - candidates[first.order].top);
-                const secondShift = Math.abs(second.left - candidates[second.order].left) + Math.abs(second.top - candidates[second.order].top);
-                return firstShift - secondShift || first.order - second.order;
-            })[0];
-        const left = candidate.left;
-        const top = candidate.top;
-        card.dataset.placement = candidate.placement;
-        card.style.left = `${left}px`;
-        card.style.top = `${top}px`;
-        card.style.setProperty('--ace-tutorial-arrow-x', `${Math.max(20, Math.min(targetRect.left + targetRect.width / 2 - left, width - 20))}px`);
-        card.style.setProperty('--ace-tutorial-arrow-y', `${Math.max(20, Math.min(targetRect.top + targetRect.height / 2 - top, height - 20))}px`);
-        card.style.removeProperty('bottom');
-    }
-    function watchPlacement(target, card) {
-        clearPlacementListeners();
-        const update = () => {
-            if (placementFrame) return;
-            placementFrame = requestAnimationFrame(() => {
-                placementFrame = null;
-                positionStep(target, card);
-            });
-        };
-        window.addEventListener('resize', update);
-        // On mobile the card is a fixed bottom sheet. Repositioning it for
-        // every scroll event creates a scroll/reposition feedback loop.
-        if (!isMobile()) window.addEventListener('scroll', update, true);
-        placementCleanup = () => {
-            window.removeEventListener('resize', update);
-            window.removeEventListener('scroll', update, true);
-        };
-    }
-    function watchNavigationState(ui, stepIndex, step) {
-        if (typeof MutationObserver === 'undefined') return;
-        const observer = new MutationObserver(() => requestAnimationFrame(() => {
-            if (overlay === ui && active) showNavigationStep(stepIndex, step);
-        }));
-        observer.observe(document.body, { attributes: true, attributeFilter: ['class'] });
-        const previousCleanup = placementCleanup;
-        placementCleanup = () => {
-            previousCleanup?.();
-            observer.disconnect();
-        };
-    }
-    function confirmExit() {
-        const ui = overlay;
-        const card = ui?.querySelector('.ace-tutorial-card');
-        if (!ui || !card) return;
-        ui.dataset.exitConfirmation = 'true';
-        ui.setAttribute('aria-modal', 'true');
-        containFocus();
-        card.classList.add('ace-tutorial-exit-confirmation');
-        card.innerHTML = `<p class="ace-tutorial-progress">Tutorial paused</p><h2>Leave tutorial?</h2><p>You can restart it anytime from your account menu.</p><div class="ace-tutorial-actions ace-tutorial-confirm-actions"><button class="btn btn-secondary" type="button" data-tutorial-keep>Keep going</button><button class="btn btn-primary" type="button" data-tutorial-leave>Leave tutorial</button></div>`;
-        card.querySelector('[data-tutorial-keep]').addEventListener('click', () => showStep(currentStepIndex));
-        card.querySelector('[data-tutorial-leave]').addEventListener('click', () => finish('SKIPPED'));
-        card.querySelector('[data-tutorial-keep]').focus();
-    }
-    const navigationInstruction = step => {
-        if (!step.navigation) return 'Use the open sidebar to choose this page. The tutorial will continue automatically when you arrive.';
-        const { group, label } = step.navigation;
-        const sidebar = document.getElementById('appSidebar');
-        const groupElement = [...document.querySelectorAll('.shell-nav-group')].find(element => element.dataset.groupLabel === group);
-        const groupClosed = Boolean(groupElement?.querySelector('.shell-nav-group-items')?.hidden);
-        const parts = [];
-        if (!sidebar) parts.push('Open the sidebar');
-        else if (isMobile()) parts.push('In the open sidebar');
-        if (groupElement && groupClosed) parts.push(`open the ${group} section`);
-        else if (groupElement) parts.push(`use the already-open ${group} section`);
-        else if (group === 'Account') {
-            const accountMenu = document.querySelector('.shell-account-menu');
-            parts.push(accountMenu?.hidden === false ? 'use the already-open account menu at the bottom of the sidebar' : 'open your account menu at the bottom of the sidebar');
-        }
-        else parts.push(`find ${group} in the sidebar`);
-        parts.push(`select ${label}`);
-        return `${parts.join(', then ')}. The tutorial will continue automatically when you arrive.`;
+    dialog.querySelector('[data-learn="close"]').focus();
+  }
+  function progress() {
+    const ids = checklistIds(), done = ids.filter(id => state().checklist?.[id]).length;
+    return {
+      ids: ids,
+      done: done
     };
-    async function prepareNavigationTarget(step) {
-        // A navigation lesson must point to its destination, not merely tell a
-        // person how to reveal the menu. Open the relevant shell state first.
-        if (!isMobile() && isDesktopSidebarCollapsed()) {
-            document.querySelector('.shell-collapse')?.click();
-            await nextFrame();
-        }
-        if (isMobile() && !document.body.classList.contains('shell-mobile-open')) {
-            document.querySelector('.shell-mobile-toggle')?.click();
-            await nextFrame();
-        }
-        const groupElement = [...document.querySelectorAll('.shell-nav-group')].find(element => element.dataset.groupLabel === step.navigation?.group);
-        const groupToggle = groupElement?.querySelector('.shell-nav-group-toggle');
-        if (groupToggle && groupElement.querySelector('.shell-nav-group-items')?.hidden) {
-            groupToggle.click();
-            await nextFrame();
-        }
-        // Profile & settings lives in the account pop-up, not on the account
-        // button itself. Open that pop-up before choosing the tutorial target
-        // so the coachmark always points at the specific destination.
-        if (step.navigation?.group === 'Account') {
-            const accountButton = document.querySelector('.shell-account');
-            const accountMenu = document.querySelector('.shell-account-menu');
-            if (accountButton && accountMenu?.hidden !== false) {
-                accountButton.click();
-                await nextFrame();
-            }
-        }
-        return navigationTarget(step);
+  }
+  function checklistIds() {
+    const chosen = state().preferred?.length ? state().preferred : [ 'overview', 'preferences', catalog.find(t => ![ 'overview', 'preferences' ].includes(t.id))?.id ];
+    return [ ...new Set([ 'overview', 'preferences', ...chosen ]) ].filter(id => catalog.some(t => t.id === id));
+  }
+  function refreshChecklist() {
+    if (!store) return;
+    if (!launcher) {
+      launcher = document.createElement('button');
+      launcher.className = 'btn btn-outline learn-launcher';
+      launcher.type = 'button';
+      launcher.addEventListener('click', () => {
+        save({
+          minimized: !state().minimized,
+          dismissed: false
+        });
+        refreshChecklist();
+      });
+      document.body.append(launcher);
+      panel = document.createElement('aside');
+      panel.className = 'learn-checklist';
+      panel.setAttribute('aria-label', 'Getting started');
+      panel.addEventListener('click', handle);
+      document.body.append(panel);
     }
-    const navigationHref = step => {
-        // A lesson can teach an on-page control (for example Invite user)
-        // without needing a sidebar-navigation description. It still needs a
-        // route when the person reached it from another page.
-        if (!step.navigation) return new URL(step.page, window.location.href).href;
-        const { group, label } = step.navigation;
-        const normalizedLabel = label.toLowerCase();
-        if (group === 'Account') {
-            const accountLink = [...document.querySelectorAll('.shell-account-menu [role="menuitem"]')].find(element => {
-                const itemLabel = element.textContent.trim().toLowerCase();
-                return itemLabel === normalizedLabel || itemLabel.includes(normalizedLabel) || normalizedLabel.includes(itemLabel);
-            });
-            return accountLink?.href || '';
-        }
-        const groupElement = [...document.querySelectorAll('.shell-nav-group')].find(element => element.dataset.groupLabel === group);
-        const links = [...(groupElement?.querySelectorAll('.shell-link') || document.querySelectorAll('.shell-link'))];
-        const link = links.find(element => element.textContent.trim().toLowerCase() === normalizedLabel)
-            || links.find(element => element.textContent.trim().toLowerCase().includes(normalizedLabel));
-        return link?.href || '';
+    const {ids: ids, done: done} = progress();
+    launcher.textContent = 'Getting started · ' + done + '/' + ids.length;
+    launcher.hidden = !!state().dismissed;
+    launcher.setAttribute('aria-expanded', String(!state().minimized));
+    panel.hidden = !!state().minimized || !!state().dismissed || !!dialog?.open || window.ACEWalkthrough?.active;
+    panel.innerHTML = '<header><h2>Getting started</h2>' + button('−', 'minimize', 'ghost', 'aria-label="Minimize getting started"') + '</header><p>' + done + ' of ' + ids.length + ' learning tasks complete</p><progress value="' + done + '" max="' + ids.length + '" aria-label="Getting started progress"></progress><ul>' + ids.map(id => {
+      const t = catalog.find(t => t.id === id), completed = !!state().checklist?.[id];
+      return '<li>' + button((completed ? '✓ ' : '○ ') + esc(t.title), 'start:' + id, 'ghost', 'class="learn-task"') + '</li>';
+    }).join('') + '</ul><footer>' + button('All guides', 'center', 'ghost') + button('Dismiss', 'dismiss', 'ghost') + '</footer>' + syncMessage();
+  }
+  function recommended() {
+    return catalog.filter(t => goals.includes(t.id) || t.id === 'preferences').map(t => t.id);
+  }
+  function welcome(step = 0) {
+    welcomeStep = step;
+    if (step === 0) {
+      shell('Welcome aboard' + (account.FullName ? ', ' + account.FullName.split(' ')[0] : '') + '.', 'Welcome to ACE', '<p>Plan your day, record your work and find the hours that matter. Let’s set up a view that works for you.</p><p class="learn-muted">A few choices, then one short guide. Everything is optional.</p><progress value="1" max="4" aria-label="Setup step 1 of 4"></progress>', button('Skip for now', 'skip-welcome', 'ghost') + button('Make it yours', 'welcome:1', 'primary'));
+      return;
+    }
+    if (step === 1) {
+      const current = state().appearance;
+      appearance = Object.keys(appearance).length ? appearance : Object.keys(current || {}).length ? current : JSON.parse(localStorage.getItem('ace_appearance_preferences') || '{}');
+      shell('Make ACE comfortable.', 'Setup · 2 of 4', appearanceForm() + '<progress value="2" max="4" aria-label="Setup step 2 of 4"></progress>', button('Back', 'welcome:0') + button('Continue', 'appearance-next', 'primary'));
+      bindAppearance();
+      return;
+    }
+    if (step === 2) {
+      shell('What would you like to do first?', 'Setup · 3 of 4', '<p>Choose what matters to you. You can pick more than one, or continue without choosing.</p><div class="learn-choices">' + catalog.filter(t => t.id !== 'preferences').map(t => '<label><input type="checkbox" name="learn-goal" value="' + t.id + '" ' + (goals.includes(t.id) ? 'checked' : '') + '><span><strong>' + esc(t.title) + '</strong><small>' + esc(t.outcome) + '</small></span></label>').join('') + '</div><progress value="3" max="4" aria-label="Setup step 3 of 4"></progress>', button('Back', 'welcome:1') + button('Choose guides', 'goals-next', 'primary'));
+      return;
+    }
+    selection = state().preferred?.length ? [ ...state().preferred ] : recommended();
+    if (!selection.length) selection = [ 'overview' ];
+    shell('Your next useful step.', 'Setup · 4 of 4', '<p>Pick the short guides you want in your checklist. You can learn one now and return to the rest later.</p>' + button('Select all', 'select-all', 'ghost') + tutorialChoices(selection) + '<progress value="4" max="4" aria-label="Setup step 4 of 4"></progress>', button('Back', 'welcome:2') + button('Start learning', 'finish-welcome', 'primary') + button('Use ACE now', 'finish-later', 'ghost'));
+  }
+  function appearanceForm() {
+    const a = {
+      theme: 'system',
+      fontSize: 'medium',
+      compact: false,
+      ...appearance
     };
-    async function navigateToStep(stepIndex, step) {
-        const destination = navigationHref(step);
-        if (!destination) return false;
-        // This is active only while the tutorial is running.  Persisting
-        // before navigation prevents an older page's request from overwriting
-        // the newest step after the destination has loaded.
-        await queuePersist({ status: 'IN_PROGRESS', step: stepIndex });
-        window.location.assign(destination);
-        return true;
-    }
-    const navigationTarget = step => {
-        if (!step.navigation) return null;
-        const { group, label } = step.navigation;
-        // An icon-only desktop sidebar hides every destination label. Teach
-        // its expansion first instead of highlighting an unexplained icon.
-        if (isDesktopSidebarCollapsed()) return document.querySelector('.shell-collapse');
-        const groupElement = [...document.querySelectorAll('.shell-nav-group')].find(element => element.dataset.groupLabel === group);
-        if (groupElement?.querySelector('.shell-nav-group-items')?.hidden) return groupElement.querySelector('.shell-nav-group-toggle');
-        const normalizedLabel = label.toLowerCase();
-        // Resolve within the requested sidebar group and prefer an exact
-        // destination label. Without this, "Archived users", "Deleted time
-        // entries", and "Individual reports" can incorrectly match the
-        // earlier, shorter links "Users", "Time entries", and "Reports".
-        const links = [...(groupElement?.querySelectorAll('.shell-link') || document.querySelectorAll('.shell-link'))];
-        const link = links.find(element => element.textContent.trim().toLowerCase() === normalizedLabel)
-            || links.find(element => element.textContent.trim().toLowerCase().includes(normalizedLabel));
-        if (group === 'Account') {
-            const accountMenu = document.querySelector('.shell-account-menu');
-            // The profile link exists in the DOM even when its menu is
-            // hidden. Highlight the visible account control first; after the
-            // user opens it, point to the actual Profile & settings item.
-            if (accountMenu?.hidden !== false) return document.querySelector('.shell-account');
-            const accountLink = [...document.querySelectorAll('.shell-account-menu [role="menuitem"]')].find(element => {
-                const itemLabel = element.textContent.trim().toLowerCase();
-                return itemLabel === normalizedLabel || itemLabel.includes(normalizedLabel) || normalizedLabel.includes(itemLabel);
-            });
-            return accountLink || document.querySelector('.shell-account');
-        }
-        if (link) return link;
-        return isMobile() ? document.querySelector('.shell-mobile-toggle') : null;
+    return '<div class="learn-theme-choices">' + [ 'light', 'dark', 'system' ].map(t => '<label class="learn-theme-preview is-' + t + '"><input type="radio" name="learn-theme" value="' + t + '" ' + (a.theme === t ? 'checked' : '') + '><span><i aria-hidden="true"></i>' + {
+      light: 'Light',
+      dark: 'Dark',
+      system: 'Follow system'
+    }[t] + '</span></label>').join('') + '</div><label class="learn-field">Text size<select id="learnFontSize" class="form-select">' + [ 'small', 'medium', 'large' ].map(t => '<option ' + (a.fontSize === t ? 'selected' : '') + ' value="' + t + '">' + t[0].toUpperCase() + t.slice(1) + '</option>').join('') + '</select></label><label class="learn-density"><input type="checkbox" id="learnCompact" ' + (a.compact ? 'checked' : '') + '> Compact spacing</label><p class="learn-muted">These are your actual ACE display settings. Changes apply and save immediately.</p>';
+  }
+  function bindAppearance() {
+    const change = () => {
+      appearance = {
+        theme: dialog.querySelector('[name="learn-theme"]:checked').value,
+        fontSize: dialog.querySelector('#learnFontSize').value,
+        compact: dialog.querySelector('#learnCompact').checked
+      };
+      applyAppearance(appearance);
+      save({
+        appearance: appearance
+      });
     };
-    async function pauseForNavigation(stepIndex) {
-        void queuePersist({ status: 'IN_PROGRESS', step: stepIndex });
-        close();
-        // On phones, expose the sidebar after the guide closes so the next
-        // action is exactly the navigation instruction the user was given.
-        // Then recreate the navigation guide so it can highlight the exact
-        // destination instead of leaving the current Dashboard active state
-        // looking like the tutorial target.
-        if (isMobile()) {
-            document.querySelector('.shell-mobile-toggle')?.click();
-            await nextFrame();
-            return showNavigationStep(stepIndex, roleConfig.steps[stepIndex]);
-        }
+    dialog.querySelectorAll('input,select').forEach(e => e.addEventListener('change', change));
+  }
+  function tutorialChoices(selected) {
+    return '<div class="learn-choices">' + catalog.map(t => '<label><input type="checkbox" name="learn-guide" value="' + t.id + '" ' + (selected.includes(t.id) ? 'checked' : '') + '><span><strong>' + esc(t.title) + '</strong><small>' + esc(t.outcome) + ' · About ' + t.minutes + ' min</small></span></label>').join('') + '</div>';
+  }
+  function openLearning() {
+    const focused = document.activeElement;
+    const returnTo = focused?.closest('.shell-topbar-account-menu') ? document.querySelector('.shell-topbar-user-button') : focused?.closest('.shell-account-menu') ? document.querySelector('.shell-account') : focused;
+    if (!store) {
+      initialize(true);
+      return;
     }
-    function hideMobileGuide(target) {
-        const card = overlay?.querySelector('.ace-tutorial-card');
-        if (!overlay || !card || !isMobile()) return;
-        card.hidden = true;
-        overlay.classList.add('ace-tutorial-mobile-minimized');
-        let restore = overlay.querySelector('[data-tutorial-restore]');
-        if (!restore) {
-            restore = document.createElement('button');
-            restore.className = 'btn btn-secondary ace-tutorial-restore';
-            restore.type = 'button';
-            restore.dataset.tutorialRestore = '';
-            restore.textContent = 'Show guide';
-            overlay.append(restore);
-            restore.addEventListener('click', async () => {
-                card.hidden = false;
-                overlay.classList.remove('ace-tutorial-mobile-minimized');
-                // The restore action only exists while the guide is hidden.
-                // Leaving it on screen created a duplicate "Show guide" bar
-                // underneath an already-visible tutorial card.
-                restore.remove();
-                await positionStep(target, card, { reveal: true });
-                card.querySelector('[data-tutorial-next], [data-tutorial-navigate], [data-tutorial-back]:not([disabled]), [data-tutorial-skip]')?.focus();
-            });
-        }
-        restore.focus();
+    window.ACEWalkthrough.stop();
+    document.querySelectorAll('.shell-account-menu,.shell-topbar-account-menu').forEach(e => e.hidden = true);
+    document.querySelectorAll('[aria-controls="shellAccountMenu"],[aria-controls="shellTopbarAccountMenu"]').forEach(e => e.setAttribute('aria-expanded', 'false'));
+    const {ids: ids, done: done} = progress();
+    shell('Learn at your pace.', 'Learning Center', '<p>Short guides for your ' + {
+      ADMIN: 'administrator',
+      USER: 'employee',
+      CLIENT: 'client'
+    }[account.Role] + ' workspace. ' + done + ' of ' + ids.length + ' checklist tasks complete.</p><div class="learn-center-actions">' + button('Personalize ACE', 'preferences') + button('Edit learning goals', 'welcome:2') + button('Show checklist', 'show-checklist') + '</div>' + [ ...new Set(catalog.map(t => t.category)) ].map(category => '<section><h3>' + esc(category) + '</h3><div class="learn-library">' + catalog.filter(t => t.category === category).map(t => {
+      const p = state().tutorials?.[t.id];
+      return '<article><div><h4>' + esc(t.title) + '</h4><p>' + esc(t.outcome) + '</p><small>' + (p?.status === 'completed' ? '✓ Completed' : p?.status === 'in_progress' ? 'In progress' : 'About ' + t.minutes + ' minute') + '</small></div>' + button(p?.status === 'completed' ? 'Replay' : p?.status === 'in_progress' ? 'Resume' : 'Start', 'start:' + t.id, p?.status === 'in_progress' ? 'primary' : 'outline') + '</article>';
+    }).join('') + '</div></section>').join('') + syncMessage(), button('Close', 'close'));
+    if (returnTo?.isConnected) lastFocus = returnTo;
+    refreshChecklist();
+  }
+  function preferences() {
+    appearance = {
+      ...JSON.parse(localStorage.getItem('ace_appearance_preferences') || '{}'),
+      ...state().appearance
+    };
+    shell('Your workspace, your way.', 'Appearance', appearanceForm() + syncMessage(), button('Save preferences', 'save-preferences', 'primary'));
+    bindAppearance();
+  }
+  function currentPage() {
+    return location.pathname.split('/').filter(Boolean).pop()?.replace(/\.html$/, '') || '';
+  }
+  async function start(id) {
+    if (starting) return;
+    const t = catalog.find(t => t.id === id);
+    if (!t) return;
+    if (id === 'preferences') {
+      preferences();
+      return;
     }
-    async function showNavigationStep(stepIndex, step) {
-        const target = await prepareNavigationTarget(step);
-        const mobileSidebarOpen = isMobile() && document.body.classList.contains('shell-mobile-open');
-        const navigationActions = isMobile() && !mobileSidebarOpen
-                ? `<button class="btn btn-text" type="button" data-tutorial-skip>Skip</button>${mobileHideAction()}<span><button class="btn btn-secondary" type="button" data-tutorial-back ${stepIndex === 0 ? 'disabled' : ''}>Back</button><button class="btn btn-primary" type="button" data-tutorial-navigate>Open sidebar</button></span>`
-                : `<button class="btn btn-text" type="button" data-tutorial-skip>Skip</button>${mobileHideAction()}<button class="btn btn-secondary" type="button" data-tutorial-back ${stepIndex === 0 ? 'disabled' : ''}>Back</button>`;
-        const ui = makeOverlay(`<div class="ace-tutorial-card${target ? '' : ' is-centered'} ace-tutorial-navigation"><p class="ace-tutorial-progress">Step ${stepIndex + 1} of ${roleConfig.steps.length}</p><h2>Go to ${escape(step.navigation?.label || step.title)}</h2><p>${escape(navigationInstruction(step))}</p><div class="ace-tutorial-actions">${navigationActions}</div></div>`, `Navigate to ${step.navigation?.label || step.title}, step ${stepIndex + 1} of ${roleConfig.steps.length}`, { navigation: Boolean(target) });
-        ui.querySelector('[data-tutorial-skip]').addEventListener('click', () => finish('SKIPPED'));
-        ui.querySelector('[data-tutorial-back]').addEventListener('click', () => go(stepIndex - 1));
-        ui.querySelector('[data-tutorial-navigate]')?.addEventListener('click', () => pauseForNavigation(stepIndex));
-        if (target) {
-            target.classList.add('ace-tutorial-target');
-            const card = ui.querySelector('.ace-tutorial-card');
-            await positionStep(target, card, { reveal: true });
-            if (overlay === ui && active) watchPlacement(target, card);
-            ui.querySelector('[data-tutorial-hide]')?.addEventListener('click', () => hideMobileGuide(target));
-            // The user can collapse the sidebar at any time. Re-evaluate the
-            // current instruction after the real toggle changes state, rather
-            // than leaving a coachmark aimed at a now-hidden destination.
-            const refreshNavigation = () => requestAnimationFrame(() => {
-                if (overlay === ui && active) showNavigationStep(stepIndex, step);
-            });
-            const accountToggle = document.querySelector('.shell-account');
-            const sidebarToggle = document.querySelector('.shell-collapse');
-            if (target === accountToggle) accountToggle?.addEventListener('click', refreshNavigation, { once: true });
-            window.addEventListener('ace:sidebar-state-change', refreshNavigation, { once: true });
-            if (target.matches('.shell-nav-group-toggle') && target !== sidebarToggle) target.addEventListener('click', refreshNavigation, { once: true });
-            // A page link normally unloads this script immediately.  If that
-            // happens while an older step is still being saved, the older
-            // request can win and make the next page resume the tour from a
-            // previous destination.  Save this navigation point first, then
-            // follow the same link only after the queue has settled.
-            if (target instanceof HTMLAnchorElement && target.href) {
-                target.addEventListener('click', event => {
-                    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-                    event.preventDefault();
-                    void (async () => {
-                        await queuePersist({ status: 'IN_PROGRESS', step: stepIndex });
-                        window.location.assign(target.href);
-                    })();
-                }, { capture: true });
+    starting = true;
+    closeDialog();
+    const p = state().tutorials?.[id], index = p?.status === 'in_progress' ? Math.min(p.step, t.steps.length - 1) : 0;
+    const saved = save({
+      tutorials: {
+        [id]: {
+          status: 'in_progress',
+          step: index
+        }
+      }
+    });
+    if (currentPage() !== t.page.replace('.html', '')) {
+      await Promise.race([ saved, new Promise(resolve => setTimeout(resolve, 1200)) ]);
+      location.assign('/' + t.page + '?learn=' + encodeURIComponent(id));
+      return;
+    }
+    starting = false;
+    panel.hidden = true;
+    window.ACEWalkthrough.start(t, index, {
+      progress: step => save({
+        tutorials: {
+          [id]: {
+            status: 'in_progress',
+            step: step
+          }
+        }
+      }),
+      pause() {
+        refreshChecklist();
+      },
+      skip() {
+        save({
+          tutorials: {
+            [id]: {
+              status: 'skipped',
+              step: index
             }
-            watchNavigationState(ui, stepIndex, step);
-        }
-        (ui.querySelector('[data-tutorial-navigate]') || ui.querySelector('[data-tutorial-back]:not([disabled])') || ui.querySelector('[data-tutorial-skip]'))?.focus();
-    }
-    async function showStep(stepIndex) {
-        const step = roleConfig.steps[stepIndex];
-        if (!step) return finish('COMPLETED');
-        currentStepIndex = stepIndex;
-        if (pageName() !== step.page) {
-            if (await navigateToStep(stepIndex, step)) return;
-            void queuePersist({ status: 'IN_PROGRESS', step: stepIndex });
-            await showNavigationStep(stepIndex, step);
-            return;
-        }
-        let target = await waitForTarget(step.target);
-        if (step.alternateTargets && !targetIsVisible(target)) {
-            target = step.alternateTargets.map(selector => coachmarkTarget(document.querySelector(selector))).find(targetIsVisible) || null;
-        }
-        if (step.optional && !targetIsVisible(target)) {
-            void queuePersist({ status: 'IN_PROGRESS', step: stepIndex + 1 });
-            return showStep(stepIndex + 1);
-        }
-        if (!active && overlay) return;
-        const targetText = target ? '' : '<p class="ace-tutorial-missing">This item is unavailable on this screen. You can continue the tour.</p>';
-        const ui = makeOverlay(`<div class="ace-tutorial-card${target ? '' : ' is-centered'}"><p class="ace-tutorial-progress">Step ${stepIndex + 1} of ${roleConfig.steps.length}</p><h2>${escape(step.title)}</h2><p>${escape(step.body)}</p>${targetText}<div class="ace-tutorial-actions"><button class="btn btn-text" type="button" data-tutorial-skip>Skip</button>${mobileHideAction()}<span><button class="btn btn-secondary" type="button" data-tutorial-back ${stepIndex === 0 ? 'disabled' : ''}>Back</button><button class="btn btn-primary" type="button" data-tutorial-next>${stepIndex === roleConfig.steps.length - 1 ? 'Finish' : 'Next'}</button></span></div></div>`, `${step.title}, step ${stepIndex + 1} of ${roleConfig.steps.length}`);
-        if (target) target.classList.add('ace-tutorial-target');
-        ui.querySelector('.ace-tutorial-live').textContent = `Step ${stepIndex + 1} of ${roleConfig.steps.length}: ${step.title}`;
-        ui.querySelector('[data-tutorial-skip]').addEventListener('click', () => finish('SKIPPED'));
-        ui.querySelector('[data-tutorial-back]').addEventListener('click', () => go(stepIndex - 1));
-        ui.querySelector('[data-tutorial-next]').addEventListener('click', () => go(stepIndex + 1));
-        if (target) {
-            const card = ui.querySelector('.ace-tutorial-card');
-            await positionStep(target, card, { reveal: true });
-            if (overlay === ui && active) watchPlacement(target, card);
-            ui.querySelector('[data-tutorial-hide]')?.addEventListener('click', () => hideMobileGuide(target));
-        }
-        ui.querySelector('[data-tutorial-next]').focus();
-    }
-    async function go(stepIndex) {
-        const step = roleConfig.steps[stepIndex];
-        if (step && pageName() !== step.page && await navigateToStep(stepIndex, step)) return;
-        void queuePersist({ status: 'IN_PROGRESS', step: stepIndex });
-        await showStep(stepIndex);
-    }
-    async function finish(status) { void queuePersist({ status, step: status === 'COMPLETED' ? roleConfig.steps.length : 0 }); close(); }
-    async function start({ fromBeginning = false } = {}) {
-        const matching = roleConfig.steps.findIndex(step => step.page === pageName());
-        const index = fromBeginning ? 0 : (matching >= 0 && !roleConfig.steps[0].forcePage ? matching : 0);
-        void queuePersist({ status: 'IN_PROGRESS', step: index });
-        await showStep(index);
-    }
-    async function initialize() {
-        profile = window.AppState?.currentUser;
-        roleConfig = window.ACETutorialConfig?.[profile?.Role];
-        if (!profile || profile.Status !== 'ACTIVE' || !roleConfig) return;
-        const local = fallback();
-        if (local) await queuePersist(local);
-        const state = tutorialState();
-        if (state.version !== roleConfig.version) {
-            // A content update must never override an administrator's choice
-            // to skip or complete the tour. Quietly record the newer version
-            // so later deployments do not ask again. People who have an
-            // unfinished tour can continue it, while genuinely new accounts
-            // still receive the welcome prompt.
-            if (['SKIPPED', 'COMPLETED'].includes(state.status)) {
-                await queuePersist({ status: state.status, step: state.step });
-                return;
+          }
+        });
+        refreshChecklist();
+      },
+      complete() {
+        save({
+          tutorials: {
+            [id]: {
+              status: 'completed',
+              step: t.steps.length
             }
-            if (state.status === 'IN_PROGRESS') {
-                await queuePersist({ status: 'IN_PROGRESS', step: Math.min(state.step, roleConfig.steps.length - 1) });
-                return showStep(Math.min(state.step, roleConfig.steps.length - 1));
-            }
-            await queuePersist({ status: 'NOT_STARTED', step: 0 });
-            welcome();
-            return;
-        }
-        const mode = launchMode(profile, roleConfig, state);
-        if (mode === 'WELCOME') return welcome();
-        if (mode === 'RESUME') return showStep(Math.min(state.step, roleConfig.steps.length - 1));
+          },
+          checklist: {
+            [id]: true
+          }
+        });
+        shell('One more thing you know.', 'Guide complete', '<p>You’ve explored ' + esc(t.title.toLowerCase()) + '. Your checklist has been updated.</p>' + syncMessage(), button('Back to guides', 'center') + button('Continue working', 'close', 'primary'));
+        refreshChecklist();
+      }
+    });
+  }
+  async function handle(event) {
+    const action = event.target.closest('[data-learn]')?.dataset.learn;
+    if (!action) return;
+    if (action === 'close') {
+      if (store && state().welcome === 'new') save({
+        welcome: 'skipped',
+        minimized: true
+      });
+      closeDialog();
+      refreshChecklist();
+      return;
     }
-    function restart() { if (!profile || profile.Status !== 'ACTIVE') return; close(); start({ fromBeginning: true }); }
-    window.addEventListener(readyEvent, initialize);
-    window.addEventListener('ace:route-ready', initialize);
-    return { restart, initialize, launchMode };
+    if (action === 'center') {
+      openLearning();
+      return;
+    }
+    if (action === 'retry') {
+      await store.retry();
+      openLearning();
+      return;
+    }
+    if (action === 'preferences') {
+      preferences();
+      return;
+    }
+    if (action.startsWith('welcome:')) {
+      welcome(+action.split(':')[1]);
+      return;
+    }
+    if (action === 'skip-welcome') {
+      save({
+        welcome: 'skipped',
+        minimized: true
+      });
+      closeDialog();
+      refreshChecklist();
+      return;
+    }
+    if (action === 'appearance-next') {
+      if (!Object.keys(appearance).length) appearance = {
+        theme: 'system',
+        fontSize: 'medium',
+        compact: false
+      };
+      applyAppearance(appearance);
+      save({
+        appearance: appearance,
+        checklist: {
+          preferences: true
+        },
+        tutorials: {
+          preferences: {
+            status: 'completed',
+            step: 0
+          }
+        }
+      });
+      welcome(2);
+      return;
+    }
+    if (action === 'save-preferences') {
+      save({
+        appearance: appearance,
+        checklist: {
+          preferences: true
+        },
+        tutorials: {
+          preferences: {
+            status: 'completed',
+            step: 0
+          }
+        }
+      });
+      openLearning();
+      return;
+    }
+    if (action === 'goals-next') {
+      goals = [ ...dialog.querySelectorAll('[name="learn-goal"]:checked') ].map(e => e.value);
+      save({
+        goals: goals
+      });
+      welcome(3);
+      return;
+    }
+    if (action === 'select-all') {
+      dialog.querySelectorAll('[name="learn-guide"]').forEach(e => e.checked = true);
+      return;
+    }
+    if (action === 'finish-welcome' || action === 'finish-later') {
+      selection = [ ...dialog.querySelectorAll('[name="learn-guide"]:checked') ].map(e => e.value);
+      save({
+        welcome: 'complete',
+        preferred: selection,
+        minimized: action === 'finish-welcome',
+        dismissed: false
+      });
+      closeDialog();
+      refreshChecklist();
+      if (action === 'finish-welcome' && selection.length) start(selection.find(id => id !== 'preferences') || selection[0]);
+      return;
+    }
+    if (action.startsWith('start:')) {
+      start(action.split(':')[1]);
+      return;
+    }
+    if (action === 'minimize' || action === 'dismiss') {
+      save(action === 'dismiss' ? {
+        dismissed: true,
+        minimized: true
+      } : {
+        minimized: true
+      });
+      refreshChecklist();
+      return;
+    }
+    if (action === 'show-checklist') {
+      save({
+        dismissed: false,
+        minimized: false
+      });
+      closeDialog();
+      refreshChecklist();
+    }
+  }
+  function contextualHelp() {
+    if (document.querySelector('.learn-context-trigger')) return;
+    const target = document.querySelector(account.Role === 'ADMIN' ? '.dashboard-header-stats .stat-card:last-child .stat-info' : account.Role === 'USER' ? '#employeeWeekSummary' : '#clientFilterNotice');
+    if (!target) return;
+    document.getElementById('learnContextTip')?.remove();
+    const trigger = document.createElement('button');
+    trigger.type = 'button';
+    trigger.className = 'btn btn-ghost learn-context-trigger';
+    trigger.textContent = 'ⓘ';
+    trigger.setAttribute('aria-label', account.Role === 'CLIENT' ? 'About attendance time zones' : 'About completed hours');
+    const tip = document.createElement('div');
+    tip.className = 'learn-context-tip';
+    tip.popover = 'auto';
+    tip.id = 'learnContextTip';
+    tip.setAttribute('role', 'tooltip');
+    tip.textContent = account.Role === 'CLIENT' ? 'Date filters use Philippine time. Display time changes how timestamps appear, not the records included.' : 'Completed time includes finished shifts. A shift that is still running is included after clock-out.';
+    trigger.setAttribute('popovertarget', tip.id);
+    trigger.setAttribute('aria-describedby', tip.id);
+    trigger.addEventListener('click', () => {
+      requestAnimationFrame(() => {
+        const r = trigger.getBoundingClientRect();
+        tip.style.left = Math.max(12, Math.min(innerWidth - tip.offsetWidth - 12, r.left)) + 'px';
+        tip.style.top = Math.max(12, Math.min(innerHeight - tip.offsetHeight - 12, r.bottom + 8)) + 'px';
+      });
+    });
+    target.append(trigger);
+    document.body.append(tip);
+  }
+  async function initialize(open = false) {
+    const user = window.AppState?.currentUser;
+    if (!user || user.Status !== 'ACTIVE' || ![ 'ADMIN', 'USER', 'CLIENT' ].includes(user.Role)) return;
+    const key = user.UserId + ':' + user.Role;
+    if (identity === key && store) {
+      contextualHelp();
+      if (open) openLearning();
+      return;
+    }
+    if (initializing) return;
+    initializing = true;
+    try {
+      window.ACEWalkthrough?.stop();
+      if (identity && identity !== key) {
+        dialog?.close();
+        dialog?.remove();
+        dialog = null;
+        panel?.remove();
+        panel = null;
+        launcher?.remove();
+        launcher = null;
+        store = null;
+        identity = '';
+        document.querySelectorAll('.learn-context-trigger,.learn-context-tip').forEach(e => e.remove());
+      }
+      account = user;
+      const candidate = window.ACELearningStore.create(user, () => {
+        if (store) {
+          refreshChecklist();
+          if (dialog?.open) {
+            const note = dialog.querySelector('.learn-sync');
+            if (note) note.outerHTML = syncMessage();
+          }
+        }
+      });
+      await candidate.load();
+      if (window.AppState.currentUser.UserId !== user.UserId || window.AppState.currentUser.Role !== user.Role) return;
+      store = candidate;
+      identity = key;
+      catalog = window.ACELearningCatalog.forAccount(user.Role, store.permissions);
+      goals = state().goals || [];
+      contextualHelp();
+      applyAppearance(state().appearance);
+      refreshChecklist();
+      const id = new URLSearchParams(location.search).get('learn');
+      if (id && catalog.some(t => t.id === id)) {
+        const url = new URL(location.href);
+        url.searchParams.delete('learn');
+        history.replaceState(null, '', url);
+        start(id);
+      } else if (open) openLearning(); else if (state().welcome === 'new' && !document.querySelector('dialog[open],.modal.show,.modal.active')) welcome(0);
+    } catch {
+      if (open) {
+        shell('Learning is temporarily unavailable.', 'Learning Center', '<p>Your work is available as usual. Please try opening the Learning Center again when the connection returns.</p>', button('Close', 'close'));
+      }
+    } finally {
+      initializing = false;
+    }
+  }
+  window.addEventListener('ace:app-ready', () => initialize());
+  window.addEventListener('ace:route-ready', () => initialize());
+  window.addEventListener('online', () => store?.retry());
+  window.addEventListener('ace:appearance-saved', () => {
+    if (!store) return;
+    const a = JSON.parse(localStorage.getItem('ace_appearance_preferences') || '{}');
+    save({
+      appearance: a,
+      tutorials: {preferences: {status: 'completed', step: 0}},
+      checklist: {
+        preferences: true
+      }
+    });
+  });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => initialize()); else setTimeout(() => initialize(), 0);
+  return {
+    initialize: initialize,
+    openLearning: openLearning
+  };
 })();

@@ -557,6 +557,7 @@
         try {
             const preferences = JSON.parse(localStorage.getItem('ace_appearance_preferences') || '{}');
             localStorage.setItem('ace_appearance_preferences', JSON.stringify({ ...preferences, theme: appearance }));
+            window.dispatchEvent(new CustomEvent('ace:appearance-saved'));
         } catch { /* The selected theme still works for this session. */ }
     });
     $('clientSignOut').addEventListener('click', async () => {

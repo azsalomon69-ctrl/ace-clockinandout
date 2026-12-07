@@ -4,9 +4,8 @@ import vm from 'node:vm';
 // Execute the production route registrations and cache, not a copy of their logic.
 // Only verified identity, Supabase storage, and the Express response are doubles.
 export function tutorialBackend({ role = 'USER', cache = true, status = 'NOT_STARTED', step = 0, version, tutorialError, queuedClockEnabled = false } = {}) {
-  const config = { window: {} };
-  vm.runInNewContext(readFileSync(new URL('../../../frontend/js/onboarding-config.js', import.meta.url), 'utf8'), config);
-  version ??= config.window.ACETutorialConfig[role].version;
+  // Legacy endpoint fixtures deliberately retain the retired content versions.
+  version ??= role === 'ADMIN' ? 19 : 13;
   const source = readFileSync(new URL('../../server/index.js', import.meta.url), 'utf8');
   const tables = { profiles: [{ id: 'fixture-user', role, status: 'ACTIVE', tutorial_status: status, tutorial_step: step, tutorial_version: version }], profile_tutorial_progress: [] };
   // Seed the storage fixture in the post-migration shape. This is fixture data,

@@ -1,3 +1,4 @@
+import { registerOnboardingRoutes } from './onboarding.js';
 import { resolveAuditLabels, auditNameSearch } from './audit-labels.js';
 import { auditRequestDetails, auditRecordDetails, recoverLegacyAuditInsert } from './audit-details.js';
 import { enrichPlannedAttendance } from './planned-attendance.js';
@@ -760,6 +761,7 @@ app.patch('/v1/me', authenticate, activeOnly, async (req, res, next) => { try {
   res.json({ profile });
 } catch (error) { next(error); } });
 
+// Legacy progress endpoint retained for older cached clients; the old UI is retired.
 app.patch('/v1/me/tutorial', authenticate, activeOnly, async (req, res, next) => { try {
   const statuses = ['NOT_STARTED', 'IN_PROGRESS', 'COMPLETED', 'SKIPPED'];
   const status = req.body.status;
@@ -827,6 +829,7 @@ app.post('/v1/auth/session-end', authenticate, async (req, res, next) => { try {
   res.status(204).end();
 } catch (error) { next(error); } });
 
+registerOnboardingRoutes(app,{db,authenticate,activeOnly});
 registerClientRoutes(app, { db, authenticate, adminOnly, fail, audit });
 
 app.get('/v1/departments', authenticate, activeOnly, async (req, res, next) => { try { const paging = pageParams(req); const load = () => { let request = db.from('departments').select('*', paging.paged ? { count: 'exact' } : undefined).order('name'); if (req.query.q) request = request.or(`name.ilike.%${String(req.query.q).replace(/[,()]/g, ' ')}%,description.ilike.%${String(req.query.q).replace(/[,()]/g, ' ')}%`); return pagedResult(request, paging); }; res.json(!paging.paged && !req.query.q ? await cached(referenceDataCache, 'departments', referenceDataTtlMs, load) : await load()); } catch (error) { next(error); } });

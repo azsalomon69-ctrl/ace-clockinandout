@@ -1331,7 +1331,7 @@ function installPageFadeNavigation() {
     const mountRouteModule = async (doc,base) => {
       for(const node of doc.querySelectorAll('script[src]')){
        const name=sourceName(node),shared=globalName(node),src=new URL(node.getAttribute('src'),base).href;
-       if(shared){const ready=shared==='core'||shared==='select'&&window.initializeSelectControls||shared==='calendar'&&window.ACECalendar||shared==='onboarding-config'&&window.ACETutorialConfig||shared==='onboarding'&&window.ACETutorial;if(!ready)await loadScript(src);continue;}
+       if(shared){const ready=shared==='core'||shared==='select'&&window.initializeSelectControls||shared==='calendar'&&window.ACECalendar||shared==='onboarding-config'&&window.ACELearningCatalog||shared==='onboarding'&&window.ACEOnboarding;if(!ready)await loadScript(src);continue;}
        const mountName=routeModules[name];if(!mountName)throw Error('Unsupported route module');
        if(!window[mountName])await loadScript(src);await window[mountName]?.();
       }
@@ -1541,7 +1541,7 @@ function initializeAppShell() {
     const sidebar = document.createElement('aside');
     sidebar.className = 'app-sidebar';
     sidebar.id = 'appSidebar';
-    sidebar.innerHTML = `<div class="shell-brand"><a href="${isClient?'/client-dashboard':isAdmin ? 'admin-dashboard.html' : 'user-dashboard.html'}" aria-label="ACE Outsource Solutions"><span class="ace-logo-mark" aria-hidden="true"></span></a><button class="shell-collapse" type="button" aria-label="Collapse sidebar">${icon('chevron')}</button></div><nav class="shell-nav" aria-label="${isClient?'Client':isAdmin ? 'Administrator' : 'Employee'} navigation">${links}</nav><div class="shell-account-wrap"><button class="shell-account" type="button" aria-label="Open account menu" aria-expanded="false" aria-controls="shellAccountMenu"><span class="shell-avatar">${user.ProfilePictureUrl ? `<img src="${escapeHtml(user.ProfilePictureUrl)}" alt="">` : escapeHtml(initials)}</span><span class="shell-user"><strong>${escapeHtml(user.FullName)}</strong><span>${isClient?'Client':isAdmin ? 'Administrator' : 'Employee'}</span></span>${suppliedIconMarkup('chevrons-up-down', 'shell-icon shell-account-menu-icon')}</button><div class="shell-account-menu" id="shellAccountMenu" role="menu" hidden><a href="${isClient?'/client-dashboard?account=1':'settings.html'}" role="menuitem">${suppliedIconMarkup('settings', 'shell-icon')}<span>Profile &amp; settings</span></a><button type="button" role="menuitem" data-restart-tutorial>${suppliedIconMarkup('info', 'shell-icon')}<span>Restart tutorial</span></button><button type="button" role="menuitem" data-account-logout>${suppliedIconMarkup('log-out', 'shell-icon')}<span>Sign out</span></button></div></div>`;
+    sidebar.innerHTML = `<div class="shell-brand"><a href="${isClient?'/client-dashboard':isAdmin ? 'admin-dashboard.html' : 'user-dashboard.html'}" aria-label="ACE Outsource Solutions"><span class="ace-logo-mark" aria-hidden="true"></span></a><button class="shell-collapse" type="button" aria-label="Collapse sidebar">${icon('chevron')}</button></div><nav class="shell-nav" aria-label="${isClient?'Client':isAdmin ? 'Administrator' : 'Employee'} navigation">${links}</nav><div class="shell-account-wrap"><button class="shell-account" type="button" aria-label="Open account menu" aria-expanded="false" aria-controls="shellAccountMenu"><span class="shell-avatar">${user.ProfilePictureUrl ? `<img src="${escapeHtml(user.ProfilePictureUrl)}" alt="">` : escapeHtml(initials)}</span><span class="shell-user"><strong>${escapeHtml(user.FullName)}</strong><span>${isClient?'Client':isAdmin ? 'Administrator' : 'Employee'}</span></span>${suppliedIconMarkup('chevrons-up-down', 'shell-icon shell-account-menu-icon')}</button><div class="shell-account-menu" id="shellAccountMenu" role="menu" hidden><a href="${isClient?'/client-dashboard?account=1':'settings.html'}" role="menuitem">${suppliedIconMarkup('settings', 'shell-icon')}<span>Profile &amp; settings</span></a><button type="button" role="menuitem" data-open-learning>${suppliedIconMarkup('info', 'shell-icon')}<span>Learning Center</span></button><button type="button" role="menuitem" data-account-logout>${suppliedIconMarkup('log-out', 'shell-icon')}<span>Sign out</span></button></div></div>`;
     const sidebarUpdates = document.createElement('section');
     sidebarUpdates.className = 'shell-sidebar-updates';
     sidebarUpdates.setAttribute('aria-label', isAdmin ? 'Time-entry alerts' : 'Recent notifications');
@@ -1553,7 +1553,7 @@ function initializeAppShell() {
     mobileToggle.innerHTML = suppliedIconMarkup('menu', 'shell-icon');
     const topbar = document.createElement('header');
     topbar.className = 'shell-topbar';
-    topbar.innerHTML = `<div class="shell-topbar-search-wrap"><label class="shell-topbar-search" for="shellGlobalSearch" title="Search workspace (Ctrl+K)">${suppliedIconMarkup('search', 'shell-icon')}<input id="shellGlobalSearch" type="search" role="combobox" aria-label="Search the workspace. Press Control K to focus." aria-keyshortcuts="Control+K Meta+K" aria-autocomplete="list" aria-expanded="false" aria-controls="shellGlobalResults" autocomplete="off" placeholder="${isAdmin ? 'Search workspace, people, projects…' : 'Search workspace, projects, help…'}"></label><div class="shell-global-results" id="shellGlobalResults" role="listbox" hidden></div></div><div class="shell-topbar-actions"><button class="shell-topbar-icon-button shell-theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch to dark mode"></button><div class="shell-topbar-notification-wrap"><button class="shell-topbar-icon-button" type="button" aria-label="Open notifications" aria-expanded="false" aria-controls="shellNotificationMenu">${suppliedIconMarkup('bell', 'shell-icon')}<b class="shell-topbar-badge" hidden>0</b></button><div class="shell-topbar-menu shell-notification-menu" id="shellNotificationMenu" role="menu" hidden></div></div><div class="shell-topbar-account-wrap"><button class="shell-topbar-user-button" type="button" aria-label="Open account menu" aria-expanded="false" aria-controls="shellTopbarAccountMenu"><span class="shell-avatar">${user.ProfilePictureUrl ? `<img src="${escapeHtml(user.ProfilePictureUrl)}" alt="">` : escapeHtml(initials)}</span><span class="shell-topbar-user-name">${escapeHtml(user.FullName)}</span>${suppliedIconMarkup('chevron-down', 'shell-icon')}</button><div class="shell-topbar-menu shell-topbar-account-menu" id="shellTopbarAccountMenu" role="menu" hidden><a href="${isClient?'/client-dashboard?account=1':'settings.html'}" role="menuitem">${suppliedIconMarkup('settings', 'shell-icon')}<span>Profile &amp; settings</span></a><button type="button" role="menuitem" data-restart-tutorial>${suppliedIconMarkup('info', 'shell-icon')}<span>Restart tutorial</span></button><button type="button" role="menuitem" data-topbar-logout>${suppliedIconMarkup('log-out', 'shell-icon')}<span>Sign out</span></button></div></div></div>`;
+    topbar.innerHTML = `<div class="shell-topbar-search-wrap"><label class="shell-topbar-search" for="shellGlobalSearch" title="Search workspace (Ctrl+K)">${suppliedIconMarkup('search', 'shell-icon')}<input id="shellGlobalSearch" type="search" role="combobox" aria-label="Search the workspace. Press Control K to focus." aria-keyshortcuts="Control+K Meta+K" aria-autocomplete="list" aria-expanded="false" aria-controls="shellGlobalResults" autocomplete="off" placeholder="${isAdmin ? 'Search workspace, people, projects…' : 'Search workspace, projects, help…'}"></label><div class="shell-global-results" id="shellGlobalResults" role="listbox" hidden></div></div><div class="shell-topbar-actions"><button class="shell-topbar-icon-button shell-theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch to dark mode"></button><div class="shell-topbar-notification-wrap"><button class="shell-topbar-icon-button" type="button" aria-label="Open notifications" aria-expanded="false" aria-controls="shellNotificationMenu">${suppliedIconMarkup('bell', 'shell-icon')}<b class="shell-topbar-badge" hidden>0</b></button><div class="shell-topbar-menu shell-notification-menu" id="shellNotificationMenu" role="menu" hidden></div></div><div class="shell-topbar-account-wrap"><button class="shell-topbar-user-button" type="button" aria-label="Open account menu" aria-expanded="false" aria-controls="shellTopbarAccountMenu"><span class="shell-avatar">${user.ProfilePictureUrl ? `<img src="${escapeHtml(user.ProfilePictureUrl)}" alt="">` : escapeHtml(initials)}</span><span class="shell-topbar-user-name">${escapeHtml(user.FullName)}</span>${suppliedIconMarkup('chevron-down', 'shell-icon')}</button><div class="shell-topbar-menu shell-topbar-account-menu" id="shellTopbarAccountMenu" role="menu" hidden><a href="${isClient?'/client-dashboard?account=1':'settings.html'}" role="menuitem">${suppliedIconMarkup('settings', 'shell-icon')}<span>Profile &amp; settings</span></a><button type="button" role="menuitem" data-open-learning>${suppliedIconMarkup('info', 'shell-icon')}<span>Learning Center</span></button><button type="button" role="menuitem" data-topbar-logout>${suppliedIconMarkup('log-out', 'shell-icon')}<span>Sign out</span></button></div></div></div>`;
     document.body.prepend(overlay); document.body.prepend(sidebar); document.body.prepend(topbar); document.body.prepend(mobileToggle);
 
     let employeeBottomNav = null;
@@ -1736,7 +1736,7 @@ function initializeAppShell() {
     accountButton.addEventListener('click', () => setAccountMenu(accountMenu.hidden));
     sidebar.querySelector('[data-account-logout]').addEventListener('click', handleLogout);
     topbar.querySelector('[data-topbar-logout]').addEventListener('click', handleLogout);
-    [...document.querySelectorAll('[data-restart-tutorial]')].forEach(button => button.addEventListener('click', () => window.ACETutorial?.restart()));
+    [...document.querySelectorAll('[data-open-learning]')].forEach(button => button.addEventListener('click', () => window.ACEOnboarding?.openLearning()));
 
     const topbarAccountButton = topbar.querySelector('.shell-topbar-user-button');
     const topbarAccountMenu = topbar.querySelector('.shell-topbar-account-menu');
@@ -1761,6 +1761,7 @@ function initializeAppShell() {
         const nextTheme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
         const appearance = JSON.parse(localStorage.getItem('ace_appearance_preferences') || '{}');
         localStorage.setItem('ace_appearance_preferences', JSON.stringify({ ...appearance, theme: nextTheme }));
+        window.dispatchEvent(new CustomEvent('ace:appearance-saved'));
         applyTheme(nextTheme);
         renderThemeToggle();
     });
@@ -1810,7 +1811,7 @@ function initializeAppShell() {
     });
     const openWorkspaceHelp = isClient?()=>location.assign('/client-dashboard?account=1'):mountWorkspaceHelp(AppState.currentUser?.Role === 'ADMIN');
 
-    if(isClient){topbar.querySelector('.shell-topbar-search-wrap').hidden=true;document.querySelectorAll('[data-restart-tutorial]').forEach(button=>button.remove());}
+    if(isClient){topbar.querySelector('.shell-topbar-search-wrap').hidden=true;}
     const searchInput = topbar.querySelector('#shellGlobalSearch');
     const searchResults = topbar.querySelector('.shell-global-results');
     const workspaceSearchItems = isClient ? [['Today’s attendance','Workspace','/client-dashboard','attendance hours'],['History','Workspace','/client-history','past attendance'],['Employees','Workspace','/client-employees','people team'],['Schedules','Work','/shift-planning/','planning schedule']] : isAdmin ? [
@@ -2040,7 +2041,7 @@ function initializeAppShell() {
                 ];
                 findSearchSuggestions(rawQuery, topics).forEach(suggestion => results.unshift({ label: `Try “${suggestion.label}”`, detail: 'Did you mean this workspace topic?', action: 'search', query: suggestion.query, icon: 'search', suggestion: true }));
             }
-            if (!helpMatches.length) results.push({ label: `Search Need help for “${rawQuery}”`, detail: 'Search all Help answers instead of restarting the tutorial', action: 'help', icon: 'info' });
+            if (!helpMatches.length) results.push({ label: `Search Need help for “${rawQuery}”`, detail: 'Search all Help answers instead of opening the Learning Center', action: 'help', icon: 'info' });
         }
         visibleSearchResults = results.slice(0, 8);
         if (!visibleSearchResults.length) { closeSearchResults(); searchResults.innerHTML = ''; return; }
@@ -2155,8 +2156,8 @@ function workspaceHelpEntries(isAdmin) {
         ['Where is the audit history?', 'Open Administration → Audit log. It records important administrative actions so you can review what changed and when.'],
         ['Where can I review exports?', 'Open Insights → Reports to reopen or download saved reports. Open Administration → Audit log and search for export activity when you need the administrator, time, format, and selected date range.'],
         ['How do I update my own account or appearance?', 'Open Administration → Settings, then use Profile, Security, or Appearance. You can also select Settings from the Account section of the sidebar.'],
-        ['How do I restart the tutorial?', 'Open your account menu and choose Restart tutorial. It starts from the dashboard and adapts to whether the sidebar is open or closed.'],
-        ['How do I get help without restarting the tutorial?', 'Type what you want to do in ACE Help—for example, “add a new employee” or “download a report.” I can explain the steps. If an answer does not cover your issue, describe what happens or send the question to the administrator.']
+        ['How do I open the Learning Center?', 'Open your account menu and choose Learning Center. Choose one short guide, resume where you left off, or change your learning goals.'],
+        ['How do I get help without opening the Learning Center?', 'Type what you want to do in ACE Help—for example, “add a new employee” or “download a report.” I can explain the steps. If an answer does not cover your issue, describe what happens or send the question to the administrator.']
     ] : [
         ['How do I use the sidebar?', 'Use the arrow on the sidebar edge to collapse or expand it. On a phone, use the menu button in the top bar. The Work section contains My time entries and Remarks.'],
         ['How do I clock in?', 'Open Dashboard → Clock in. If projects are assigned to you, choose one and confirm. If you have no assigned projects, No project is available. You do not need to enter a note at clock-in. If the button is unavailable, check whether you already have a running session.'],
@@ -2184,8 +2185,8 @@ function workspaceHelpEntries(isAdmin) {
         ['Why is a project missing?', 'Only projects assigned to you appear in your project list and Clock in form. Ask an administrator to assign the project to your account.'],
         ['How do I get access or fix an inactive account?', 'Contact your administrator or HR representative. They can send an invitation or review your user record.'],
         ['How do I sign out?', 'Open your account menu and choose Sign out. Always clock out of your work session first if you have finished for the day.'],
-        ['How do I restart the tutorial?', 'Open your account menu and choose Restart tutorial. It starts from the dashboard and guides you through the main employee workflow.'],
-        ['Do I need to restart the tutorial?', 'You can ask Rick for step-by-step help with one task at a time. Restart the tutorial from your account menu when you want the full walkthrough again.'],
+        ['How do I open the Learning Center?', 'Open your account menu and choose Learning Center. Choose a short guide to your shifts, recorded time or feedback.'],
+        ['Do I need to open the Learning Center?', 'You can ask Rick for step-by-step help with one task at a time. Open the Learning Center from your account menu to choose or replay a short guide.'],
         ['I forgot to clock out', 'Tell an administrator when you actually finished work so they can correct the time entry. If your session is still active, let them know that too.']
     ];
     if (isAdmin) {
@@ -2357,12 +2358,12 @@ function workspaceHelpEntries(isAdmin) {
         "change theme",
         "settings"
     ],
-    "How do I restart the tutorial?": [
+    "How do I open the Learning Center?": [
         "restart tutorial",
         "start walkthrough",
         "show tutorial again"
     ],
-    "How do I get help without restarting the tutorial?": [
+    "How do I get help without opening the Learning Center?": [
         "help",
         "what can you do",
         "how to use this app"
@@ -2515,7 +2516,7 @@ function workspaceHelpEntries(isAdmin) {
         "log out",
         "logout"
     ],
-    "Do I need to restart the tutorial?": [
+    "Do I need to open the Learning Center?": [
         "help",
         "what can you do",
         "how to use this app"
@@ -4572,6 +4573,7 @@ function handleAppearanceUpdate(e) {
     const fontSize = document.getElementById('fontSize')?.value || 'medium';
     const compact = Boolean(document.getElementById('compactMode')?.checked);
     localStorage.setItem('ace_appearance_preferences', JSON.stringify({ theme, fontSize, compact }));
+    window.dispatchEvent(new CustomEvent('ace:appearance-saved'));
     document.documentElement.dataset.fontSize = fontSize;
     applyTheme(theme);
     document.body.classList.toggle('compact-mode', compact);
@@ -6244,7 +6246,7 @@ window.ACEMountPlanningShell = profile => {
   if(clock&&!clock.dataset.planningClockBound){clock.dataset.planningClockBound='true';clock.addEventListener('click',event=>{if(document.body.dataset.workspacePage!=='planning')return;event.preventDefault();event.stopImmediatePropagation();location.assign('/user-dashboard');},true);}
   window.ACEAuth.request('/v1/admin-remarks').then(rows=>{AppState.adminRemarks=rows.map(adminRemarkRecord);window.ACERenderNotifications?.();}).catch(()=>{});
  }
- document.body.classList.remove('app-shell-pending');window.ACERestoreClientShellAccess?.();return mounted;
+ document.body.classList.remove('app-shell-pending');window.ACERestoreClientShellAccess?.();window.ACEOnboarding?.initialize();return mounted;
 };
 
 window.ACEUpdateShiftUnread=count=>{if(AppState.currentUser?.Role!=='USER')return;AppState.currentUser.UnreadShiftUpdates=Math.max(0,Number(count)||0);try{localStorage.setItem('ace_current_user',JSON.stringify(AppState.currentUser));}catch{}window.ACERenderNotifications?.();};
@@ -6269,7 +6271,7 @@ window.ACEMountClientShell=profile=>window.ACEMountPlanningShell(profile);
 // Remember presentation only. Fresh project checks and server-side permissions remain authoritative.
 function renderClientPlanningNav(canPlan){
  document.querySelectorAll('.app-sidebar .shell-link[href^="shift-planning/"]').forEach(link=>{const group=link.closest('.shell-nav-group');if(group)group.hidden=!canPlan;});
- document.querySelectorAll('[data-restart-tutorial]').forEach(button=>button.hidden=true);
+
 }
 window.ACERestoreClientShellAccess=()=>{
  if(AppState.currentUser?.Role!=='CLIENT')return;

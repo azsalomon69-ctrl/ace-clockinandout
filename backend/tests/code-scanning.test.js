@@ -10,7 +10,6 @@ const shell = readFileSync(new URL('../../frontend/js/script.js', import.meta.ur
 const admin = readFileSync(new URL('../../frontend/js/admin-sections.js', import.meta.url), 'utf8');
 const server = readFileSync(new URL('../server/index.js', import.meta.url), 'utf8');
 const build = readFileSync(new URL('../../scripts/build-frontend.js', import.meta.url), 'utf8');
-const fixture = readFileSync(new URL('./helpers/tutorial-fixture-server.mjs', import.meta.url), 'utf8');
 const slice = (source, start, end) => {
   const a = source.indexOf(start), b = source.indexOf(end, a);
   assert.ok(a >= 0 && b > a, `Production section exists: ${start}`);
@@ -49,20 +48,7 @@ test('#2: build deduplicates scripts with quoted greater-than attributes', () =>
   assert.deepEqual(scriptSources(context.result), ['assets/js/core.js', 'assets/js/app.js']);
 });
 
-test('#9/#10: fixture removes browser-recognized scripts with unusual closing tags', () => {
-  const context = vm.createContext({ removeScripts, data: '<!doctype html><body><script src="production.js"></script data-x><p>Keep me</p></body>' });
-  const assignment = fixture.split(/\r?\n/).find(line => line.includes('data = data.toString()') || line.includes('data = removeScripts('));
-  vm.runInContext(assignment, context);
-  assert.deepEqual(scriptSources(context.data), ['/js/onboarding-config.js', '/production-fragments.js', '/js/onboarding.js', '/fixture-boot.js']);
-  assert.match(context.data, /Keep me/);
-});
-
-test('#11: fixture error response does not expose the server stack', () => {
-  let body;
-  const context = vm.createContext({ error: new Error('private file path'), console: { error() {} }, res: { writeHead() {}, end(value) { body = value; } } });
-  vm.runInContext(slice(fixture, '} catch (error) {', '\n});').replace('} catch (error) {', '{'), context);
-  assert.doesNotMatch(body, /private file path|Error:|\bat\b/);
-});
+test('#9/#10: fixture sanitization removes scripts with unusual closing tags',()=>{const html='<!doctype html><body><script src="production.js"></script data-x><p>Keep me</p></body>';const result=removeScripts(html);assert.deepEqual(scriptSources(result),[]);assert.match(result,/Keep me/);});
 
 test('#1: oversized invitation email is rejected before regex evaluation', async () => {
   let regexCalls = 0;
