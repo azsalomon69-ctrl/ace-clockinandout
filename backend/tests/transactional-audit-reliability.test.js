@@ -84,3 +84,14 @@ test('time-entry exports create a saved report and audit evidence before the bro
   assert.match(exportRoute, /await query\(db\.from\('audit_logs'\)\.insert/);
   assert.doesNotMatch(exportRoute, /await audit\(/);
 });
+
+ test('invitations atomically restore Auth, activate profiles, accept roles and audit before email',()=>{
+  const migration=readFileSync(new URL('../../supabase/migrations/0026_backend_reliability.sql',import.meta.url),'utf8');
+  const handler=route("app.post('/v1/invitations'", "app.delete('/v1/invitations/:id'");
+  assert.match(handler,/db\.rpc\('ace_invite_with_audit'/);
+  assert.doesNotMatch(handler,/db\.from\('profiles'\)\.update|await audit\(/);
+  assert.ok(handler.indexOf("db.rpc('ace_invite_with_audit'")<handler.indexOf('sendInvitationEmail'));
+  assert.match(migration,/update auth\.users set banned_until=null[\s\S]*update public\.profiles set status='ACTIVE',role=p_role[\s\S]*status='ACCEPTED'[\s\S]*insert into public\.audit_logs/i);
+  assert.match(migration,/pg_advisory_xact_lock/);
+  assert.match(migration,/revoke all on function[\s\S]*ace_invite_with_audit[\s\S]*from public,anon,authenticated/i);
+ });

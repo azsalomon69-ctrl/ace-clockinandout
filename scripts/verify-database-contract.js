@@ -42,4 +42,7 @@ await requireRpc('change_user_role_with_audit', { p_target_user_id: absentId, p_
 await requireRpc('archive_time_entry_with_audit', { p_entry_id: absentId, p_actor_user_id: absentId, p_operation: 'DELETE', p_request_id: absentId });
 await requireRpc('permanently_remove_archived_login', { p_target_user_id: absentId, p_actor_user_id: absentId, p_request_id: absentId });
 
+// Invalid email is rejected before locks, writes or email delivery.
+await requireRpc('ace_invite_with_audit', { p_actor_user_id: absentId, p_email: null, p_role: 'USER', p_department_id: null, p_head_admin_email: null, p_request_id: absentId });
+
 console.log('Database contract checks passed.');

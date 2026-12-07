@@ -27,9 +27,10 @@ const routeCases = [
   { name: 'restore', method: 'patch', path: '/v1/users/:id/restore', body: {}, status: 'DENIED' }
 ];
 
-function harness(route, { actor = profile('actor'), target = profile('target', { status: route.status || 'ACTIVE' }), profiles, failCount = false } = {}) {
+function harness(route, { actor = profile('actor'), target = profile('target', { status: route.status || 'ACTIVE' }), profiles, failCount = false, inviteError = null, mailFails = false } = {}) {
   const state = {
     profiles: structuredClone(profiles || [actor, ...(target && target.id !== actor.id ? [target] : [])]),
+    authUsers: target ? [{ id: target.id, banned_until: target.status === 'DENIED' ? '2999-01-01T00:00:00Z' : null }] : [],
     invitations: [{ id: 'invitation', email: target?.email || 'new@example.com', status: 'PENDING', expires_at: route.duplicate ? '2999-01-01T00:00:00Z' : '2000-01-01T00:00:00Z' }]
   };
   const effects = [];
@@ -51,6 +52,26 @@ function harness(route, { actor = profile('actor'), target = profile('target', {
     },
     auth: { admin: { async updateUserById(id, changes) { effects.push({ kind: 'auth', id, changes }); return { error: null }; } } },
     async rpc(name, args) {
+      if (name === 'ace_invite_with_audit') {
+        if (inviteError) return { data: null, error: inviteError };
+        const target = state.profiles.find(row => row.email.toLowerCase() === args.p_email && !row.permanently_deleted_at);
+        let invite = state.invitations.find(row => row.email === args.p_email && row.status === 'PENDING' && row.expires_at > new Date().toISOString());
+        if (invite && !target) return {error:{code:'P0001',message:'INVITATION_EXISTS'}};
+        if (!invite) {
+          state.invitations.filter(row => row.email === args.p_email && row.status === 'PENDING').forEach(row => {row.status = 'EXPIRED';});
+          invite = {id:'created-invitation', email:args.p_email, status:'PENDING', role:args.p_role, department_id:args.p_department_id};
+          state.invitations.push(invite);
+          effects.push({kind:'insert',table:'invitations'});
+        }
+        if (target) {
+          state.authUsers.find(row => row.id === target.id).banned_until = null;
+          Object.assign(target,{status:'ACTIVE',role:args.p_role,department_id:args.p_department_id});
+          Object.assign(invite,{status:'ACCEPTED',role:args.p_role,department_id:args.p_department_id,accepted_at:new Date().toISOString()});
+          effects.push({kind:'update',table:'profiles'});
+        }
+        effects.push({kind:'audit',action:'PREAUTHORIZE_GOOGLE_ACCOUNT'});
+        return {data:{...invite},error:null};
+      }
       if (name === 'change_user_role_with_audit') {
         const targetProfile = state.profiles.find(row => row.id === args.p_target_user_id);
         if (!targetProfile) return { data: null, error: { code: 'P0001', message: 'PROFILE_NOT_FOUND' } };
@@ -118,7 +139,7 @@ function harness(route, { actor = profile('actor'), target = profile('target', {
     emailPattern: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
     isAllowedCompanyEmail: () => true,
     audit: async (...args) => { effects.push({ kind: 'audit', action: args[1] }); },
-    sendInvitationEmail: async () => { effects.push({ kind: 'email' }); return true; },
+    sendInvitationEmail: async () => { effects.push({ kind: 'email' }); if(mailFails)throw Error('Mail unavailable'); return true; },
     invitationMailIssue: () => null
   });
   const start = source.indexOf(`app.${route.method}('${route.path}',`);
@@ -297,4 +318,36 @@ test('adding a new Client invitation automatically sends onboarding without crea
  assert.equal(h.res.statusCode,201);assert.equal(h.res.body.role,'CLIENT');
  assert.equal(h.res.body.email_sent,true);assert.equal(h.effects.filter(effect=>effect.kind==='email').length,1);
  assert.ok(!h.effects.some(effect=>effect.table==='time_entries'));
+});
+
+for (const name of ['new invitation', 'pending invitation']) {
+  for (const role of ['USER','CLIENT','ADMIN']) test(name + ': archived account can sign in again as ' + role, async () => {
+    const route = {...routeCases.find(item => item.name === name), body:{role}};
+    const target = profile('target',{role:'USER',status:'DENIED'});
+    const h = harness(route,{target});
+    await h.run();
+    assert.ok([200,201].includes(h.res.statusCode));
+    assert.equal(h.state.authUsers[0].banned_until,null);
+    assert.equal(h.state.profiles[1].status,'ACTIVE');
+    assert.equal(h.state.profiles[1].role,role);
+    assert.equal(h.res.body.role,role);
+    assert.equal(h.res.body.status,'ACCEPTED');
+    assert.equal(h.effects.filter(x=>x.kind==='audit').length,1);
+    assert.equal(h.effects.filter(x=>x.kind==='email').length,1);
+  });
+}
+for (const [message,status] of [['AUTH_ACCOUNT_NOT_FOUND',502],['HEAD_ADMIN_PROTECTED',403],['LAST_ACTIVE_ADMIN',403],['ACTIVE_ADMIN_REQUIRED',403],['INVITATION_EXISTS',409]]) {
+  test('invitation transaction fails closed: '+message,async()=>{
+    const h=harness(routeCases[0],{target:profile('target',{role:'USER',status:'DENIED'}),inviteError:{code:'P0001',message}});
+    await h.run();assert.equal(h.res.statusCode,status);assert.deepEqual(h.state,h.initial);assert.deepEqual(h.effects,[]);
+  });
+}
+test('missing invitation database function fails safely without partial writes',async()=>{
+  const h=harness(routeCases[0],{inviteError:{code:'PGRST202',message:'Missing function'}});
+  await h.run();assert.equal(h.res.statusCode,503);assert.deepEqual(h.state,h.initial);assert.deepEqual(h.effects,[]);
+});
+test('email failure does not undo restored account access',async()=>{
+  const h=harness(routeCases[0],{target:profile('target',{role:'USER',status:'DENIED'}),mailFails:true});
+  await h.run();assert.equal(h.res.statusCode,201);assert.equal(h.res.body.email_sent,false);
+  assert.equal(h.state.authUsers[0].banned_until,null);assert.equal(h.state.profiles[1].status,'ACTIVE');
 });

@@ -951,34 +951,29 @@ app.post('/v1/invitations', sensitiveActionLimiter, authenticate, adminOnly, asy
   const duplicate = await query(db.from('invitations').select('id').eq('email', email).eq('status', 'PENDING').gt('expires_at', now).maybeSingle());
   const existingProfile = await query(db.from('profiles').select('id,email,role,status').eq('email', email).is('permanently_deleted_at', null).maybeSingle());
   if (existingProfile && !await guardProfileLifecycle(req, res, existingProfile, { status: 'ACTIVE', role }, { operation: 'invitation' })) return;
-  if (duplicate) {
-    if (!existingProfile) return fail(res, 409, 'This email already has an active invitation.');
-    await query(db.from('profiles').update({ status: 'ACTIVE', role, department_id: departmentId }).eq('id', existingProfile.id).select().single());
-    const invitation = await query(db.from('invitations').update({ status: 'ACCEPTED', accepted_at: new Date().toISOString() }).eq('id', duplicate.id).select().single());
-    await audit(req, 'PREAUTHORIZE_GOOGLE_ACCOUNT', 'INVITATION', invitation.id, `Activated existing Google profile ${email} as ${role}`);
-    let emailSent = false;
-    let emailIssue = null;
-    try { emailSent = await sendInvitationEmail({ email, role, invitedBy: req.profile.full_name || req.profile.email }); }
-    catch (mailError) { console.error('Invitation email delivery failed:', mailError.message); emailIssue = invitationMailIssue(mailError); }
-    return res.json({ ...invitation, email_sent: emailSent, email_issue: emailSent ? null : (emailIssue || invitationMailIssue()) });
+  if (duplicate && !existingProfile) return fail(res, 409, 'This email already has an active invitation.');
+  // Restore Auth access, activate the profile, accept the invitation and audit
+  // together. A failed transaction must not leave an ACTIVE but banned account.
+  const { data: invitation, error } = await db.rpc('ace_invite_with_audit', {
+    p_actor_user_id: req.profile.id, p_email: email, p_role: role,
+    p_department_id: departmentId, p_head_admin_email: headAdminEmail, p_request_id: req.requestId
+  });
+  if (error) {
+    if (error.code === 'P0001') {
+      if (error.message === 'INVITATION_EXISTS') return fail(res, 409, 'This email already has an active invitation.');
+      if (error.message === 'HEAD_ADMIN_PROTECTED') return fail(res, 403, 'Only the head administrator can change this administrator account.');
+      if (error.message === 'LAST_ACTIVE_ADMIN') return fail(res, 403, 'At least one active administrator must remain.');
+      if (error.message === 'ACTIVE_ADMIN_REQUIRED') return fail(res, 403, 'Administrator access required.');
+      if (error.message === 'AUTH_ACCOUNT_NOT_FOUND') return fail(res, 502, 'The account could not be invited because sign-in could not be enabled. No access changes were saved.');
+    }
+    if (['PGRST202', '42883'].includes(error.code)) return fail(res, 503, 'Account invitations are temporarily unavailable. Please contact your administrator.');
+    throw error;
   }
-  // Expired invitations are historical records, not an active reservation of
-  // the email. Clear their PENDING state before making a replacement.
-  await query(db.from('invitations').update({ status: 'EXPIRED' }).eq('email', email).eq('status', 'PENDING').lte('expires_at', now).select('id'));
-  let invitation = await query(db.from('invitations').insert({ invited_by_user_id: req.profile.id, email, role, department_id: departmentId }).select().single());
-  // A person may have selected Google before the admin invited them. In that
-  // case the auth trigger has already made a PENDING profile, so activate that
-  // exact existing profile instead of waiting for a second account creation.
-  if (existingProfile) {
-    await query(db.from('profiles').update({ status: 'ACTIVE', role, department_id: departmentId }).eq('id', existingProfile.id).select().single());
-    invitation = await query(db.from('invitations').update({ status: 'ACCEPTED', accepted_at: new Date().toISOString() }).eq('id', invitation.id).select().single());
-  }
-  await audit(req, 'PREAUTHORIZE_GOOGLE_ACCOUNT', 'INVITATION', invitation.id, `Pre-authorized ${email} as ${role}`);
   let emailSent = false;
   let emailIssue = null;
   try { emailSent = await sendInvitationEmail({ email, role, invitedBy: req.profile.full_name || req.profile.email }); }
   catch (mailError) { console.error('Invitation email delivery failed:', mailError.message); emailIssue = invitationMailIssue(mailError); }
-  res.status(201).json({ ...invitation, email_sent: emailSent, email_issue: emailSent ? null : (emailIssue || invitationMailIssue()) });
+  res.status(duplicate ? 200 : 201).json({ ...invitation, email_sent: emailSent, email_issue: emailSent ? null : (emailIssue || invitationMailIssue()) });
 } catch (error) { next(error); } });
 
 app.delete('/v1/invitations/:id', sensitiveActionLimiter, authenticate, adminOnly, async (req, res, next) => { try {
