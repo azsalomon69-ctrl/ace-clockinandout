@@ -246,7 +246,11 @@ test('marketing supports its scoped blue theme and sign-in retains readable syst
   const styles = readFileSync(new URL('../../frontend/css/public.css', import.meta.url), 'utf8').replaceAll(':where(:not([data-ace-standard], [data-ace-standard] *))', ' ');
   const home = readFileSync(new URL('../../frontend/index.html', import.meta.url), 'utf8');
   const login = readFileSync(new URL('../../frontend/login.html', import.meta.url), 'utf8');
-  assert.match(home, /class="marketing-theme"/);
+  assert.match(home, /class="marketing-theme marketing-dark-only" data-theme="dark"/);
+  assert.doesNotMatch(home, /id="marketingTheme"|Your team’s working day, connected|Illustrative data/);
+  const boot = readFileSync(new URL('../../frontend/js/landing-boot.js', import.meta.url), 'utf8');
+  assert.match(boot, /dataset.theme='dark'/);
+  assert.doesNotMatch(boot, /localStorage.setItem/);
   assert.match(home, /css\/landing\.css/);
   const landing = readFileSync(new URL('../../frontend/css/landing.css', import.meta.url), 'utf8');
   assert.match(landing, /html\.marketing-theme\[data-theme="dark"\]/);

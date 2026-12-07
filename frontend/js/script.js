@@ -1072,6 +1072,7 @@ function applyStoredAppearance() {
 }
 
 function applyTheme(theme) {
+  if(document.documentElement.classList.contains('marketing-dark-only')){ document.documentElement.dataset.theme='dark'; return; }
     const root = document.documentElement;
     const preference = root.classList.contains('public-light-theme') ? 'light'
         : root.classList.contains('public-system-theme') ? 'system' : theme;

@@ -3,11 +3,7 @@
 (() => {
  const root=document.documentElement, body=document.body;
  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
- const theme=document.getElementById('marketingTheme');
- const syncTheme=()=>{const dark=root.dataset.theme==='dark';theme.setAttribute('aria-label',dark?'Switch to light theme':'Switch to dark theme');theme.querySelector('img').src='/assets/icons/'+(dark?'sun':'moon')+'.svg';};
- syncTheme();
- new MutationObserver(syncTheme).observe(root,{attributes:true,attributeFilter:['data-theme']});
- theme.addEventListener('click',()=>{const next=root.dataset.theme==='dark'?'light':'dark';try{const p=JSON.parse(localStorage.getItem('ace_appearance_preferences')||'{}');localStorage.setItem('ace_appearance_preferences',JSON.stringify({...p,theme:next}));}catch{}if(typeof window.applyTheme==='function')window.applyTheme(next);else root.dataset.theme=next;syncTheme();});
+ root.dataset.theme='dark';
  const toggle=document.getElementById('marketingMenuToggle'), nav=document.getElementById('marketingNavigation');body.dataset.navReady='true';nav.dataset.open='false';
  const closeMenu=(restore=false)=>{nav.dataset.open='false';toggle.setAttribute('aria-expanded','false');if(restore)toggle.focus();};
  toggle.addEventListener('click',()=>{const open=nav.dataset.open!=='true';nav.dataset.open=String(open);toggle.setAttribute('aria-expanded',String(open));});

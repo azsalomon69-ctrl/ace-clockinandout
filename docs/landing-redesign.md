@@ -23,7 +23,7 @@ Sources:
 
 ## Content and behavior
 
-The user selected organization-managed access information and role-based benefits instead of pricing or testimonials. No prices, endorsements, customer counts or performance claims were invented. The hero workspace is explicitly illustrative. Product previews retain the existing public sample screenshots, with desktop/mobile sources and lazy loading.
+The user selected organization-managed access information and role-based benefits instead of pricing or testimonials. No prices, endorsements, customer counts or performance claims were invented. The hero and four product previews use captures of the actual current application with anonymous sample records. Each preview has a desktop and mobile source; product-tab images load lazily. No separate mock workspace is presented as the product.
 
 The page has a hero, feature cards, product previews, workflow, role benefits, access section, FAQ, final sign-in CTA and footer. All sign-in CTAs retain /login. The existing help modal, guest/session restoration, authentication scripts and backend integrations remain. Existing tour hash targets are preserved; the new preview tabs support arrows, Home and End.
 
@@ -31,7 +31,7 @@ The previous full-page wait for the 3D public tour was removed. Marketing conten
 
 ## Logo
 
-The user supplied a split light/dark monochrome mark. Shared visible branding uses theme-aware CSS display crops of that exact image, with multiply/screen compositing for the matching background. Source pixels are unmodified. The compact favicon is a vector adaptation with system-theme-aware fills. Logos are used in landing, sign-in, shared role sidebars, client headers, 404 and loading screens. Old preview screenshots remain historical product images, rather than having their pixels altered.
+The user supplied a split light/dark monochrome mark. Shared visible branding uses theme-aware CSS display crops of that exact image, with multiply/screen compositing for the matching background. Source pixels are unmodified. The compact favicon is a vector adaptation with system-theme-aware fills. Logos are used in landing, sign-in, shared role sidebars, client headers, 404 and loading screens. The landing previews have been recaptured from the application with the current monochrome mark and neutral workspace styling.
 
 ## Accessibility and performance
 
@@ -39,7 +39,9 @@ The user supplied a split light/dark monochrome mark. Shared visible branding us
 - Mobile navigation has expanded state, Escape dismissal and focus restoration.
 - Preview tabs use tab/tabpanel semantics and keyboard activation.
 - Native FAQ disclosure; visible focus rings; skip link.
-- Blue theme is landing-scoped; authenticated workspaces retain the neutral theme.
+- The landing page is dark-only, including first paint and saved light-preference visits. It has no theme switch and does not overwrite workspace appearance preferences. Blue accents remain landing-scoped.
+- Mobile header stays on one row, hero actions stack, and preview pictures use phone-sized captures.
+- A static blurred gradient halo adds depth without continuous animation.
 - Effects run once; reduced-motion changes cancel active reveal effects.
 - Product images reserve dimensions and load lazily; no public 3D scene or animation framework is requested on the default page.
 - Default loader avoids downloading game assets until the user asks to play.
