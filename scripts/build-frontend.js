@@ -1,5 +1,6 @@
 // Akio <3: Project source maintained by Akio Zaki Salomon.
 import { createHash } from 'node:crypto';
+import { apiOrigin, renderSecurityHeaders, renderHeaderRules } from './frontend-security.mjs';
 import { cp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -30,7 +31,7 @@ const apiUrl = String(process.env.ACE_API_URL || process.env.ACE_API_URL_FALLBAC
 if (!apiUrl) throw new Error('Missing ACE_API_URL and ACE_API_URL_FALLBACK. Set one before building the frontend.');
 try {
   const parsed = new URL(apiUrl);
-  if (!['http:', 'https:'].includes(parsed.protocol)) throw new Error('unsupported protocol');
+  apiOrigin(apiUrl);
 } catch {
   throw new Error('ACE_API_URL or ACE_API_URL_FALLBACK must be a valid HTTP(S) URL.');
 }
@@ -191,8 +192,10 @@ for (const addon of ['loaders/GLTFLoader.js', 'utils/BufferGeometryUtils.js', 'e
 }
 const assetMap = new Map([...(await buildScripts()), ...(await buildStyles())]);
 await buildPages(assetMap);
-await cp(path.join(frontend, '_headers'), path.join(dist, '_headers'));
+const securityHeaders = renderSecurityHeaders(await readFile(path.join(frontend, '_headers'), 'utf8'), apiUrl);
+await writeFile(path.join(dist, '_headers'), securityHeaders);
+await writeFile(path.join(dist, 'render-headers.json'), JSON.stringify(renderHeaderRules(securityHeaders), null, 2) + '\n');
 const browserFiles = await discoverJavaScript(frontend, 'frontend/');
 auditJavaScript(browserFiles, bundledSources);
 if (privateMappings) await privateMappings.writeDocument(auditJavaScript(await discoverJavaScript(root), bundledSources), bindingAudit);
-console.log(`Built ${dist} with ${assetMap.size} minified, hashed frontend assets and Cloudflare headers.`);
+console.log(`Built ${dist} with ${assetMap.size} minified, hashed frontend assets and environment-specific security header rules.`);

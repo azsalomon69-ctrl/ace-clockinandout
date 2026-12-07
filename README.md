@@ -548,7 +548,7 @@ Limits and follow-up:
 - Profile cache delays revocation, and broad catches turn dependency failures into auth failures. Fix semantics rather than relying on hidden UI buttons.
 - Bearer Authorization rather than ambient authentication cookies is used for the API; no new CSRF mechanism is justified solely by generic checklist wording.
 - Tracked environment files are examples; real `.env*` files are ignored. Secret values were not printed. This audit is not a complete historical secret scan.
-- Static headers contain a fixed API hostname while build permits arbitrary `ACE_API_URL`. Actual frontend hosting headers/clean-route rules are **Not confirmed from the current codebase**; a different deployment target needs matching CSP and rewrites. The build copies `_headers` unchanged.
+- Static headers contain a fixed API hostname while build permits arbitrary `ACE_API_URL`. Actual frontend hosting headers/clean-route rules are **Not confirmed from the current codebase**; a different deployment target needs matching CSP and rewrites. The build now generates environment-specific `_headers` and `render-headers.json`; Render dashboard header rules still require separate application and response verification.
 - The database contract verifier checks availability as service_role, not effective anon/authenticated denial. A successful health check likewise proves DB connectivity, not complete release safety.
 
 ##### L. Testing Gaps

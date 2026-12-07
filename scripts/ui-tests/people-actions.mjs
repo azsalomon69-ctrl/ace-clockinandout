@@ -17,13 +17,14 @@ if (process.env.FRONTEND_BUILD === '1') {
     const code = fs.readFileSync(path.join('dist/assets/js', name), 'utf8');
     return code.includes('window.ACE_API_URL=') || code.includes('createClient') && code.includes('supabase');
   }).map(name => '/assets/js/' + name));
-  await context.route('http://preview.test/**', async route => {
+  const securityHeaders=Object.fromEntries(JSON.parse(fs.readFileSync('dist/render-headers.json','utf8')).map(r=>[r.name,r.value]));
+  await context.route('https://preview.test/**', async route => {
     const url = new URL(route.request().url());
     const file = path.join(process.cwd(), 'dist', url.pathname);
     if (!fs.existsSync(file) || !fs.statSync(file).isFile()) return route.fallback();
     let body = fs.readFileSync(file);
     if (file.endsWith('.html')) body = body.toString().replace(/<script[^>]+src="([^"]+)"[^>]*><\/script>/g, (tag, src) => omitted.has(new URL(src, 'http://preview.test').pathname) ? '' : tag);
-    return route.fulfill({body,contentType:file.endsWith('.html')?'text/html':file.endsWith('.js')?'text/javascript':file.endsWith('.css')?'text/css':file.endsWith('.woff2')?'font/woff2':file.endsWith('.png')?'image/png':'image/svg+xml'});
+    return route.fulfill({body,headers:securityHeaders,contentType:file.endsWith('.html')?'text/html':file.endsWith('.js')?'text/javascript':file.endsWith('.css')?'text/css':file.endsWith('.woff2')?'font/woff2':file.endsWith('.png')?'image/png':'image/svg+xml'});
   });
 }
 try {
@@ -31,7 +32,7 @@ try {
   await page.setViewportSize({width:Number(process.env.VIEWPORT_WIDTH)||1440,height:900});
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
-  await page.goto('http://preview.test/departments.html', {waitUntil:'domcontentloaded'});
+  await page.goto((process.env.FRONTEND_BUILD === '1'?'https':'http')+'://preview.test/departments.html', {waitUntil:'domcontentloaded'});
   await page.locator('#peopleSearch').focus();
   await page.waitForFunction(() => AppState.isAuthenticated);
   await page.waitForTimeout(500);
