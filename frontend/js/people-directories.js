@@ -25,7 +25,7 @@
    list.querySelectorAll('[data-person-id]').forEach(button=>button.addEventListener('click',()=>{if(state.busy)return;state.selected=button.dataset.personId;drawList();drawPanel();if(matchMedia('(max-width:900px)').matches)panel.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});}));
    $('peopleEmptyAction')?.addEventListener('click',event=>{if(filtered){state.q=state.role='';state.page=1;search.value='';void load();}else if(department)openDepartment(null,event.currentTarget);else window.ACEDashboardNavigate?.('/users')||location.assign('/users');});
   }
-  function openDepartment(row,trigger){if(state.busy)return;window.ACEOpenDepartmentEditor?.(row,{trigger,onSaved:async(saved)=>{if(!row&&saved?.id){state.selected=saved.id;state.q=saved.name;state.page=1;search.value=state.q;}await load();}});}
+  function openDepartment(row,trigger){if(state.busy)return;if(typeof window.ACEOpenDepartmentEditor!=='function'){message('The department editor could not be loaded. Refresh this page and try again.');return;}window.ACEOpenDepartmentEditor(row,{trigger,onSaved:async(saved)=>{if(!row&&saved?.id){state.selected=saved.id;state.q=saved.name;state.page=1;search.value=state.q;}await load();}});}
   async function members(row){
    const token=++memberVersion;const box=$('peopleDepartmentMembers');if(!box)return;
    try{const params=new URLSearchParams({departmentId:row.id,page:1,pageSize:5});const response=await window.ACEAuth.request('/v1/users?'+params);if(!current()||token!==memberVersion||state.selected!==row.id)return;const users=response.items||response;const total=response.total??users.length;
@@ -71,6 +71,11 @@
   $('sectionAction')?.addEventListener('click',event=>openDepartment(null,event.currentTarget));
   window.ACEMountRelatedPageTabs?.();await load();
  };
- window.addEventListener('ace:live-data',event=>{if(!event.detail?.background&&!document.body.dataset.adminView&&!document.querySelector('.modal.active'))void window.mountPeopleDirectories();});
+ // Bind controls when authentication finishes, even if a search already has focus.
+ // The shared refresher skips focused fields; first mount must not.
+ const mountUninitializedDirectory=()=>{const root=document.getElementById('peopleDirectoryWorkspace');if(root&&!root._peopleDirectory)void window.mountPeopleDirectories();};
+ window.addEventListener('ace:verified-profile-ready',mountUninitializedDirectory);
+ window.addEventListener('ace:route-ready',mountUninitializedDirectory);
+ window.addEventListener('ace:live-data',event=>{mountUninitializedDirectory();if(!event.detail?.background&&!document.body.dataset.adminView&&!document.querySelector('.modal.active'))void window.mountPeopleDirectories();});
  document.addEventListener('DOMContentLoaded',()=>void window.mountPeopleDirectories());
 })();
