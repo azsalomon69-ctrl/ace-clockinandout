@@ -10259,7 +10259,7 @@ html[data-theme="dark"] .shell-mobile-toggle {
   background: #262626!important;
   border-color: #525252!important}
 html[data-theme="dark"] .shell-mobile-toggle .shell-icon:where(:not(.client-portal, .client-portal *)){
-  filter: brightness(0) saturate(100%) invert(91%) sepia(27%) saturate(394%) hue-rotate(140deg) brightness(102%) contrast(95%)!important
+  filter: brightness(0) invert(.9)!important
 }
 
 @media (max-width: 1180px) {
@@ -12187,7 +12187,7 @@ html[data-theme="dark"] .ace-autocomplete-menu:where(:not(.client-portal, .clien
     width: 20px;
   }.employee-bottom-nav-item .shell-icon:where(:not([data-ace-standard], [data-ace-standard] *)){
     height: 20px;
-    filter: brightness(0) saturate(100%) invert(26%) sepia(15%) saturate(1030%) hue-rotate(171deg) brightness(90%)}
+    filter: brightness(0)}
   .employee-bottom-nav-item span {
     overflow: hidden;
     max-width: 100%;
@@ -13853,6 +13853,7 @@ html[data-theme="dark"] .shell-avatar:where(:not(.client-portal, .client-portal 
   content: none
 }
 .shell-nav-group-chevron {
+  filter: var(--ui-icon-filter);
   display: block;
   width: 16px;
   height: 16px;
@@ -14271,7 +14272,7 @@ html[data-theme="dark"] .shell-nav-group-toggle:hover:where(:not([data-ace-stand
 html[data-theme="dark"] .shell-link .shell-icon:where(:not([data-ace-standard], [data-ace-standard] *)),html[data-theme="dark"] .shell-nav-group-toggle .shell-icon:where(:not([data-ace-standard], [data-ace-standard] *)){
   opacity: .96
 }html[data-theme="dark"] .shell-link .shell-icon:where(:not(.client-portal, .client-portal *)):where(:not([data-ace-standard], [data-ace-standard] *)),html[data-theme="dark"] .shell-nav-group-toggle .shell-icon:where(:not(.client-portal, .client-portal *)):where(:not([data-ace-standard], [data-ace-standard] *)){
-  filter: brightness(0) saturate(100%) invert(83%) sepia(20%) saturate(657%) hue-rotate(140deg) brightness(94%) contrast(91%)!important}
+  filter: brightness(0) invert(.9)!important}
 html[data-theme="dark"] .shell-link:hover .shell-icon:where(:not([data-ace-standard], [data-ace-standard] *)),html[data-theme="dark"] .shell-link.active .shell-icon:where(:not([data-ace-standard], [data-ace-standard] *)),html[data-theme="dark"] .shell-nav-group-toggle:hover .shell-icon:where(:not([data-ace-standard], [data-ace-standard] *)),html[data-theme="dark"] .shell-nav-group-toggle[aria-expanded="true"] .shell-icon:where(:not([data-ace-standard], [data-ace-standard] *)){
   opacity: 1
 }html[data-theme="dark"] .shell-link:hover .shell-icon:where(:not(.client-portal, .client-portal *)):where(:not([data-ace-standard], [data-ace-standard] *)),html[data-theme="dark"] .shell-link.active .shell-icon:where(:not(.client-portal, .client-portal *)):where(:not([data-ace-standard], [data-ace-standard] *)),html[data-theme="dark"] .shell-nav-group-toggle:hover .shell-icon:where(:not(.client-portal, .client-portal *)):where(:not([data-ace-standard], [data-ace-standard] *)),html[data-theme="dark"] .shell-nav-group-toggle[aria-expanded="true"] .shell-icon:where(:not(.client-portal, .client-portal *)):where(:not([data-ace-standard], [data-ace-standard] *)){
@@ -14285,7 +14286,7 @@ html[data-theme="dark"] .faq-question:where(:not([data-ace-standard], [data-ace-
   background: var(--ace-surface)!important
 }
 html[data-theme="dark"] .faq-question:where(:not([data-ace-standard], [data-ace-standard] *))::after{
-  filter: brightness(0) saturate(100%) invert(80%) sepia(25%) saturate(652%) hue-rotate(141deg) brightness(95%) contrast(91%)
+  filter: brightness(0) invert(.9)
 }
 html[data-theme="dark"] .faq-question:hover:where(:not([data-ace-standard], [data-ace-standard] *)),html[data-theme="dark"] .faq-question.active:where(:not([data-ace-standard], [data-ace-standard] *)){
   color: #fafafa!important;
@@ -14359,7 +14360,7 @@ html[data-theme="dark"] .review-alert-icon {
   border: 1px solid #737373
 }
 html[data-theme="dark"] .review-alert-icon .ui-icon:where(:not([data-ace-standard], [data-ace-standard] *)){
-  filter: brightness(0) saturate(100%) invert(82%) sepia(27%) saturate(795%) hue-rotate(141deg) brightness(96%) contrast(90%)!important;
+  filter: brightness(0) invert(.9)!important;
   opacity: 1
 }
 html[data-theme="dark"] .review-alert-card--warning .review-alert-icon {
@@ -15131,7 +15132,7 @@ html[data-theme="dark"] .shell-account:where(:not(.client-portal, .client-portal
 html[data-theme="dark"] .shell-user :is(strong,span):where(:not(.client-portal, .client-portal *)){ color: inherit!important}
 
 
-html[data-theme="dark"] .btn-primary .ui-icon:where(:not([data-ace-standard], [data-ace-standard] *)){ filter: brightness(0) saturate(100%) invert(11%) sepia(10%) saturate(1212%) hue-rotate(146deg) brightness(92%) contrast(90%)!important}
+html[data-theme="dark"] .btn-primary .ui-icon:where(:not([data-ace-standard], [data-ace-standard] *)){ filter: brightness(0)!important}
 
 /* Public pages deliberately keep their light sign-in card and photographic
    hero. Scope their contrast separately so shell-only dark rules cannot turn
@@ -18233,8 +18234,8 @@ html[data-theme="dark"] .workspace-page-tabs.scheduling-area-tabs a[aria-current
 .admin-dashboard .hours-bar-chart>.analytics-empty{flex:1;min-width:0;min-height:0;margin:0;padding:18px;box-sizing:border-box}
 .admin-dashboard .hours-bar-chart>.analytics-empty>div{min-width:0;overflow-wrap:anywhere}
 /* Shared action-button states. Components keep their layout and compact sizes. */
-:root{--ace-primary-button-bg:var(--primary);--ace-primary-button-hover:var(--foreground);--ace-primary-button-text:var(--primary-foreground);--ace-button-neutral-text:var(--foreground);--ace-button-neutral-bg:var(--secondary);--ace-button-neutral-hover:var(--accent);--ace-button-danger-text:#a6243c;--ace-button-danger-bg:#fff5f6;--ace-button-danger-hover:#ffe8ec;--ace-button-danger-border:#dfacb6;--ace-button-primary-icon:brightness(0) invert(1);--ace-button-neutral-icon:brightness(0) saturate(100%) invert(23%) sepia(20%) saturate(1600%) hue-rotate(148deg);--ace-button-danger-icon:brightness(0) saturate(100%) invert(25%) sepia(42%) saturate(3000%) hue-rotate(320deg)}
-html[data-theme="dark"]{--ace-primary-button-bg:var(--primary);--ace-primary-button-hover:var(--foreground);--ace-primary-button-text:var(--primary-foreground);--ace-button-neutral-text:var(--foreground);--ace-button-neutral-bg:var(--secondary);--ace-button-neutral-hover:var(--accent);--ace-button-danger-text:#ffb7c2;--ace-button-danger-bg:#352329;--ace-button-danger-hover:#472b33;--ace-button-danger-border:#75414d;--ace-button-primary-icon:brightness(0) saturate(100%) invert(10%) sepia(18%) saturate(1300%) hue-rotate(148deg);--ace-button-neutral-icon:brightness(0) invert(.9);--ace-button-danger-icon:brightness(0) saturate(100%) invert(82%) sepia(23%) saturate(760%) hue-rotate(303deg)}
+:root{--ace-primary-button-bg:var(--primary);--ace-primary-button-hover:var(--foreground);--ace-primary-button-text:var(--primary-foreground);--ace-button-neutral-text:var(--foreground);--ace-button-neutral-bg:var(--secondary);--ace-button-neutral-hover:var(--accent);--ace-button-danger-text:#a6243c;--ace-button-danger-bg:#fff5f6;--ace-button-danger-hover:#ffe8ec;--ace-button-danger-border:#dfacb6;--ace-button-primary-icon:brightness(0) invert(1);--ace-button-neutral-icon:brightness(0);--ace-button-danger-icon:brightness(0) saturate(100%) invert(25%) sepia(42%) saturate(3000%) hue-rotate(320deg)}
+html[data-theme="dark"]{--ace-primary-button-bg:var(--primary);--ace-primary-button-hover:var(--foreground);--ace-primary-button-text:var(--primary-foreground);--ace-button-neutral-text:var(--foreground);--ace-button-neutral-bg:var(--secondary);--ace-button-neutral-hover:var(--accent);--ace-button-danger-text:#ffb7c2;--ace-button-danger-bg:#352329;--ace-button-danger-hover:#472b33;--ace-button-danger-border:#75414d;--ace-button-primary-icon:brightness(0);--ace-button-neutral-icon:brightness(0) invert(.9);--ace-button-danger-icon:brightness(0) saturate(100%) invert(82%) sepia(23%) saturate(760%) hue-rotate(303deg)}
 :root body .btn{max-width:100%;white-space:normal;box-sizing:border-box}
 
 

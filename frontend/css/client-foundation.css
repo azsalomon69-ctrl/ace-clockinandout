@@ -54,7 +54,7 @@ html[data-theme="dark"] .client-portal {
 .client-portal :where(input[type="checkbox"]){accent-color:var(--ace-accent)}
 .client-portal :where(img[src*="assets/icons/"]):where(:not([data-ace-standard], [data-ace-standard] *)){filter:var(--ace-icon-filter)}
 .client-portal :where(.btn-primary img[src*="assets/icons/"]):where(:not([data-ace-standard], [data-ace-standard] *)){filter:brightness(0) invert(1)}
-html[data-theme="dark"] .client-portal :where(.btn-primary img[src*="assets/icons/"]):where(:not([data-ace-standard], [data-ace-standard] *)){filter:brightness(0) saturate(100%) invert(12%) sepia(20%) saturate(1300%) hue-rotate(145deg)}
+html[data-theme="dark"] .client-portal :where(.btn-primary img[src*="assets/icons/"]):where(:not([data-ace-standard], [data-ace-standard] *)){filter:brightness(0)}
 .client-portal :where(.app-sidebar,.shell-brand,.shell-nav,.shell-topbar,.shell-account-wrap){background:var(--ace-workspace-surround);color:var(--ace-text-primary);border-color:transparent}
 .client-portal :where(.shell-link,.shell-topbar-user-button,.shell-account):where(:not([data-ace-standard], [data-ace-standard] *)){color:var(--ace-text-primary);background:transparent}
 .client-portal :where(.shell-link:hover,.shell-account:hover,.shell-topbar-user-button:hover):where(:not([data-ace-standard], [data-ace-standard] *)){background:var(--ace-nav-hover)}
