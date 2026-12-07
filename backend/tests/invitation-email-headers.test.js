@@ -14,7 +14,8 @@ test('invitation email headers are newline-safe and RFC 2047 encode non-ASCII te
   assert.equal(emailHeader('You’re invited'), '=?UTF-8?B?WW914oCZcmUgaW52aXRlZA==?=');
 });
 
-test('the visible invitation subject is plain ASCII for every administrator', () => {
-  assert.match(source, /subject: `ACE Clock In Out invitation - \$\{roleName\}`/);
-  assert.match(source, /`Subject: \$\{emailHeader\(subject\)\}`/);
+test('visible invitation subjects stay ASCII and transport still encodes headers', async () => {
+ const {buildInvitationEmail}=await import('../server/invitation-email.js');
+ for(const role of ['ADMIN','USER','CLIENT'])assert.match(buildInvitationEmail({email:'person@example.test',role,applicationUrl:'https://workspace.example.test'}).subject,/^[\x20-\x7e]+$/);
+ assert.match(source, /`Subject: \$\{emailHeader\(subject\)\}`/);
 });
