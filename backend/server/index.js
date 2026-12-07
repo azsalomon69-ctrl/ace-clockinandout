@@ -1,3 +1,4 @@
+import { registerInvitationResendRoutes } from './invitation-resend.js';
 import { buildInvitationEmail as renderInvitationEmail } from './invitation-email.js';
 import { registerOnboardingRoutes } from './onboarding.js';
 import { resolveAuditLabels, auditNameSearch } from './audit-labels.js';
@@ -939,6 +940,8 @@ app.delete('/v1/users/:id/permanent', authenticate, adminOnly, async (req, res, 
   }));
   res.status(204).end();
 } catch (error) { next(error); } });
+
+registerInvitationResendRoutes(app, { db, authenticate, adminOnly, query, fail, sendInvitationEmail, invitationMailIssue });
 
 app.post('/v1/invitations', sensitiveActionLimiter, authenticate, adminOnly, async (req, res, next) => { try {
   const email = typeof req.body.email === 'string' ? req.body.email.trim().toLowerCase() : '';

@@ -117,7 +117,7 @@ async function applyLiveData(key, view, pageState = null, filters = {}) {
   } else if (key === 'invitations') {
     const params = new URLSearchParams(); if (pageState) { params.set('page', pageState.page); params.set('pageSize', pageState.size); } if (filters.q) params.set('q', filters.q);
     const response = await liveRequest('/v1/invitations' + (params.size ? '?' + params : '')); const items = response.items || response; view.total = response.total ?? items.length;
-    view.records = items.map(item => ({ id: item.id, cells: [item.email, item.profiles?.full_name || item.profiles?.email || 'Administrator', date(item.invited_at), date(item.expires_at), item.status[0] + item.status.slice(1).toLowerCase(), 'View'] }));
+    view.records = items.map(item => ({ id: item.id, invitationStatus:item.status, expiresAt:item.expires_at, cells: [item.email, item.profiles?.full_name || item.profiles?.email || 'Administrator', date(item.invited_at), date(item.expires_at), item.status[0] + item.status.slice(1).toLowerCase(), 'View'] }));
     view.stats = [[items.filter(item => item.status === 'PENDING').length, 'Pending'], [items.filter(item => item.status === 'ACCEPTED').length, 'Accepted'], [items.filter(item => item.status === 'PENDING' && new Date(item.expires_at).toDateString() === new Date().toDateString()).length, 'Expires today']];
   } else if (key === 'departments' || key === 'projects') {
     const params = new URLSearchParams(); if (pageState) { params.set('page', pageState.page); params.set('pageSize', pageState.size); } if (filters.q) params.set('q', filters.q);
@@ -324,13 +324,23 @@ function modal(view, primary, record, options = {}) {
   node.querySelector('.modal-title').textContent = manage ? 'Manage account' : primary ? view.action : label + ' ' + view.title.toLowerCase();
   const summary = record ? '<div class="detail-summary"><strong>' + esc(record.cells[0]) + '</strong><p>' + record.cells.slice(1, -1).map(esc).join(' · ') + '</p></div>' : '';
   if (!fields.length) {
-    node.querySelector('.modal-body').innerHTML = summary + (remove ? '<p class="modal-description">Archiving immediately blocks access while preserving time records and audit history.</p><div class="form-actions"><button class="btn btn-danger admin-remove-user" type="button">' + icon('folder') + 'Archive user</button><button class="btn btn-outline admin-modal-cancel" type="button">' + icon('x') + 'Cancel</button></div>' : cancelInvitation ? '<p class="modal-description">Cancelling removes this pending authorization. You can invite this email again whenever you need to.</p><div class="form-actions"><button class="btn btn-danger admin-cancel-invitation" type="button">' + icon('x') + 'Cancel invitation</button><button class="btn btn-outline admin-modal-cancel" type="button">' + icon('check') + 'Done</button></div>' : '<div class="form-actions"><button class="btn btn-primary admin-modal-cancel" type="button">' + icon('check') + 'Done</button></div>');
+    node.querySelector('.modal-body').innerHTML = summary + (remove ? '<p class="modal-description">Archiving immediately blocks access while preserving time records and audit history.</p><div class="form-actions"><button class="btn btn-danger admin-remove-user" type="button">' + icon('folder') + 'Archive user</button><button class="btn btn-outline admin-modal-cancel" type="button">' + icon('x') + 'Cancel</button></div>' : cancelInvitation ? '<p class="modal-description">Resend the current welcome email without changing account access or extending this invitation.</p><p id="invitationResendStatus" role="status" aria-live="polite"></p><div class="form-actions">'+(['PENDING','ACCEPTED'].includes(record.invitationStatus)&&!(record.invitationStatus==='PENDING'&&Date.parse(record.expiresAt)<=Date.now())?'<button class="btn btn-primary admin-resend-invitation" type="button">'+icon('mail')+'Resend email</button>':'<p>This invitation has expired. Create a new invitation to grant access.</p>')+(record.invitationStatus==='PENDING'?'<button class="btn btn-danger admin-cancel-invitation" type="button">'+icon('x')+'Cancel invitation</button>':'')+'<button class="btn btn-outline admin-modal-cancel" type="button">' + icon('check') + 'Done</button></div>' : '<div class="form-actions"><button class="btn btn-primary admin-modal-cancel" type="button">' + icon('check') + 'Done</button></div>');
     node.querySelector('.admin-modal-cancel').addEventListener('click', () => closeModal('adminActionModal'));
     node.querySelector('.admin-remove-user')?.addEventListener('click', async () => {
       try {
         await liveRequest('/v1/users/' + record.id + '/remove', { method: 'PATCH' });
         closeModal('adminActionModal'); showToast('User access removed.', 'success'); window.setTimeout(() => window.location.reload(), 350);
       } catch (error) { showToast(error.message || 'Could not archive user.', 'error'); }
+    });
+    node.querySelector('.admin-resend-invitation')?.addEventListener('click', async event => {
+      const button=event.currentTarget,status=node.querySelector('#invitationResendStatus'),cancel=node.querySelector('.admin-cancel-invitation');
+      if(button.disabled)return;
+      button.disabled=true;button.setAttribute('aria-busy','true');button.textContent='Sending…';if(cancel)cancel.disabled=true;status.textContent='Sending invitation email…';
+      try {
+        const result=await liveRequest('/v1/invitations/'+encodeURIComponent(record.id)+'/resend',{method:'POST'});
+        if(status.isConnected){status.textContent=result.email_sent?'Invitation email sent to '+result.email+'. Check the inbox or spam folder.':(result.email_issue||'The email could not be sent.')+' Account access was not changed.';showToast(status.textContent,result.email_sent?'success':'warning');}
+      } catch(error) {if(status.isConnected){status.textContent=error.message||'Could not resend this email. Please try again.';showToast(status.textContent,'error');}}
+      finally {button.removeAttribute('aria-busy');button.textContent='Wait one minute to resend';if(cancel)cancel.disabled=false;window.setTimeout(()=>{if(button.isConnected){button.disabled=false;button.textContent='Resend email';}},60000);}
     });
     node.querySelector('.admin-cancel-invitation')?.addEventListener('click', async () => {
       const cancelButton = node.querySelector('.admin-cancel-invitation');
