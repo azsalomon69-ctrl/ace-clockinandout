@@ -123,6 +123,15 @@ try {
   });
   await p.evaluate(() => ACEOnboarding.openLearning());
   assert.equal(await p.locator('.learn-dialog').evaluate(e => getComputedStyle(e).animationName), 'none');
+  await p.keyboard.press('Escape');
+  await p.goto('http://preview.test/admin-dashboard.html?role=ADMIN&setup=welcome');
+  await p.getByRole('button',{name:'Make it yours',exact:true}).waitFor();
+  assert.equal(new URL(p.url()).searchParams.has('setup'),false);
+  await p.getByRole('button',{name:'Skip for now',exact:true}).click();
+  await p.evaluate(()=>ACEOnboarding.openLearning());
+  await p.getByRole('button',{name:'Welcome & setup',exact:true}).click();
+  await p.getByRole('button',{name:'Make it yours',exact:true}).waitFor();
+  checks.push('existing users can explicitly reopen welcome from a link or Learning Center');
   assert.deepEqual(errors, []);
   fs.writeFileSync(out + '/behavior-checks.json', JSON.stringify({
     checks: checks,

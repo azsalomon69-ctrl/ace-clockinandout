@@ -7,10 +7,14 @@ export const TUTORIALS = {
   CLIENT: [ 'overview', 'history', 'employees', 'preferences', 'planning' ]
 };
 
-export function initialLearning(profile, stored = {}, appearance = {}) {
+export function initialLearning(profile, stored = {}, appearance = {}, invitation = null) {
   const legacyFinished = [ 'COMPLETED', 'SKIPPED', 'IN_PROGRESS' ].includes(profile.tutorial_status);
   const createdAt = Date.parse(profile.created_at);
   const existing = !Number.isFinite(createdAt) || createdAt < Date.parse(LEARNING_RELEASE) || legacyFinished || Number(profile.tutorial_version) > 1;
+  const invitedAt = Date.parse(invitation?.invited_at);
+  const decidedAt = Date.parse(stored.welcomeDecidedAt);
+  const newInvitation = invitation && invitation.id !== stored.invitationId && Number.isFinite(invitedAt) && invitedAt >= Date.parse(LEARNING_RELEASE);
+  const showInvitedWelcome = newInvitation && (!['complete','skipped'].includes(stored.welcome) || Number.isFinite(decidedAt) && invitedAt > decidedAt);
   return {
     version: 1,
     welcome: existing ? 'deferred' : 'new',
@@ -21,6 +25,8 @@ export function initialLearning(profile, stored = {}, appearance = {}) {
     minimized: true,
     dismissed: false,
     ...stored,
+    ...(invitation ? {invitationId: invitation.id} : {}),
+    ...(showInvitedWelcome ? {welcome: 'new'} : {}),
     appearance: appearance
   };
 }
@@ -90,6 +96,12 @@ export function registerOnboardingRoutes(app, {db: db, authenticate: authenticat
       return profile;
     }
   };
+  const invitationFor = async profile => {
+    try {
+      const {data,error} = await db.from('invitations').select('id,invited_at,accepted_at').eq('email',String(profile.email||'').trim().toLowerCase()).eq('role',profile.role).eq('status','ACCEPTED').gte('invited_at',LEARNING_RELEASE).order('accepted_at',{ascending:false}).limit(1).maybeSingle();
+      return error ? null : data;
+    } catch { return null; }
+  };
   const permissions = async profile => {
     if (profile.role === 'ADMIN') return {
       planning: true
@@ -111,7 +123,7 @@ export function registerOnboardingRoutes(app, {db: db, authenticate: authenticat
     try {
       const user = await read(req.profile.id), meta = user.app_metadata?.ace_learning || {};
       res.json({
-        state: initialLearning(await legacyProfile(req.profile), meta.roles?.[req.profile.role], meta.appearance),
+        state: initialLearning(await legacyProfile(req.profile), meta.roles?.[req.profile.role], meta.appearance, await invitationFor(req.profile)),
         permissions: await permissions(req.profile)
       });
     } catch (e) {
@@ -129,7 +141,7 @@ export function registerOnboardingRoutes(app, {db: db, authenticate: authenticat
     }
     const id = req.profile.id, previous = queues.get(id) || Promise.resolve();
     const work = previous.catch(() => {}).then(async () => {
-      const user = await read(id), meta = user.app_metadata?.ace_learning || {}, role = req.profile.role, old = initialLearning(await legacyProfile(req.profile), meta.roles?.[role], meta.appearance), {appearance: appearance, ...fields} = patch;
+      const user = await read(id), meta = user.app_metadata?.ace_learning || {}, role = req.profile.role, old = initialLearning(await legacyProfile(req.profile), meta.roles?.[role], meta.appearance, await invitationFor(req.profile)), {appearance: appearance, ...fields} = patch;
       const state = {
         ...old,
         ...fields,
@@ -143,6 +155,7 @@ export function registerOnboardingRoutes(app, {db: db, authenticate: authenticat
         }
       };
       delete state.appearance;
+      if (['complete','skipped'].includes(patch.welcome)) state.welcomeDecidedAt = new Date().toISOString();
       const next = {
         roles: {
           ...meta.roles,

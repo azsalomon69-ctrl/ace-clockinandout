@@ -74,3 +74,5 @@ test('valid users and authorized administrators still pass their guards', async 
     assert.equal((await call(guard)).status, 200);
   }
 });
+
+test('clients can read and save their own onboarding but cannot access other profile writes',async()=>{const call=fixture({profile:async()=>({data:{id:'client',role:'CLIENT',status:'ACTIVE'}})});for(const method of ['GET','PATCH'])assert.equal((await call('authenticate',{method,path:'/v1/me/onboarding'})).status,200);assert.equal((await call('authenticate',{method:'PATCH',path:'/v1/me'})).status,403);assert.equal((await call('authenticate',{method:'GET',path:'/v1/users'})).status,403);});

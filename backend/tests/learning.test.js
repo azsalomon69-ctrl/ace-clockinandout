@@ -75,7 +75,7 @@ test('learning input validates every field and never accepts permission or ident
   }, 'USER').goals, [ 'history' ]);
 });
 
-function backend({planning: planning = false} = {}) {
+function backend({planning: planning = false, invitation = null} = {}) {
   const handlers = {}, users = new Map([ [ 'a', {
     app_metadata: {
       role: 'protected',
@@ -119,8 +119,9 @@ function backend({planning: planning = false} = {}) {
         }
       }
     },
-    from() {
+    from(table) {
       return {
+        gte(){return this;}, order(){return this;}, limit(){return this;}, async maybeSingle(){return {data:table === 'invitations' ? invitation : null};},
         select() {
           return this;
         },
@@ -332,3 +333,7 @@ test('planning lessons use the same project permission RPC as the real planner',
   });
   assert.equal((await b.request('GET')).permissions.planning, true);
 });
+
+test('accepted invitations welcome pre-existing accounts without replaying a handled invitation',()=>{const p={created_at:'2026-11-01',tutorial_status:'COMPLETED',tutorial_version:13};const invite={id:'new-invite',invited_at:'2026-12-07T12:00:00Z'};assert.equal(initialLearning(p,{}, {},invite).welcome,'new');assert.equal(initialLearning(p,{welcome:'deferred'}, {},invite).welcome,'new');assert.equal(initialLearning(p,{welcome:'complete',invitationId:invite.id,welcomeDecidedAt:'2026-12-07T13:00:00Z'}, {},invite).welcome,'complete');assert.equal(initialLearning(p,{welcome:'skipped',invitationId:invite.id}, {},invite).welcome,'skipped');assert.equal(initialLearning(p,{welcome:'complete',invitationId:'older',welcomeDecidedAt:'2026-12-07T10:00:00Z'}, {},invite).welcome,'new');assert.equal(initialLearning(p,{welcome:'complete',invitationId:'older',welcomeDecidedAt:'2026-12-07T13:00:00Z'}, {},invite).welcome,'complete');});
+
+test('invited old employee welcomes once and records the handled invitation on completion',async()=>{const b=backend({invitation:{id:'invitation-1',invited_at:'2026-12-07T12:00:00Z',accepted_at:'2026-12-07T12:01:00Z'}});b.set({id:'b',email:'employee@example.test',role:'USER',created_at:'2026-11-01',tutorial_status:'COMPLETED',tutorial_version:13});assert.equal((await b.request('GET')).state.welcome,'new');await b.request('PATCH',{welcome:'complete'});const result=await b.request('GET');assert.equal(result.state.welcome,'complete');assert.equal(result.state.invitationId,'invitation-1');assert.ok(result.state.welcomeDecidedAt);});

@@ -23,7 +23,7 @@ Protected Supabase auth app_metadata.ace_learning stores one record per authenti
 
 Writes merge tutorial/checklist entries and serialize per account within the API process. Browser storage contains only pending writes under an account-and-role-specific key. The UI distinguishes saving, saved and not-synced states and provides retry. A fresh device reads backend state. Existing local appearance is retained until an account preference is available or the user chooses a setting.
 
-Existing accounts before the release boundary (2026-12-07 UTC), accounts without a trustworthy creation date, and previously started/skipped/completed legacy users are not forced into welcome. Legacy role progress is checked without changing it. New accounts receive optional welcome. Closing or skipping welcome is saved. A content release does not reset completed learning.
+Existing accounts before the release boundary (2026-12-07 UTC), accounts without a trustworthy creation date, and previously started/skipped/completed legacy users are not forced into welcome. Legacy role progress is checked without changing it. New accounts and existing accounts with a new accepted invitation receive optional welcome. Invitation IDs and decision timestamps prevent the same invitation from replaying setup; a later invitation can start a new welcome. Explicit completion/skip decisions remain respected. Closing or skipping welcome is saved. A content release does not reset completed learning.
 
 Planning guides use the same client_projects permission RPC as the real planner. Missing/revoked features cannot grant access through a guide. All application permissions remain authoritative.
 
@@ -53,4 +53,4 @@ Coverage includes all three roles, phone/desktop welcome-to-completion, 320px/83
 
 ## Site acceptance check
 
-For an existing account, open the account menu and choose Learning Center. Try a short guide, perform the highlighted action, close it, refresh, and resume it. Open Personalize ACE to change theme or spacing. Show or dismiss Getting started, then reopen it from the center. A newly created active account receives the optional welcome flow. Check the same account in another browser to verify server-saved preferences and progress.
+For an existing account, open the account menu and choose Learning Center. Try a short guide, perform the highlighted action, close it, refresh, and resume it. Use Welcome & setup to replay the introduction, or Personalize ACE to change theme or spacing. A signed-in user can also open their dashboard with ?setup=welcome. Show or dismiss Getting started, then reopen it from the center. A newly created active account receives the optional welcome flow. Check the same account in another browser to verify server-saved preferences and progress.

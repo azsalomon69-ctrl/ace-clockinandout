@@ -185,7 +185,7 @@ window.ACEOnboarding = (() => {
       ADMIN: 'administrator',
       USER: 'employee',
       CLIENT: 'client'
-    }[account.Role] + ' workspace. ' + done + ' of ' + ids.length + ' checklist tasks complete.</p><div class="learn-center-actions">' + button('Personalize ACE', 'preferences') + button('Edit learning goals', 'welcome:2') + button('Show checklist', 'show-checklist') + '</div>' + [ ...new Set(catalog.map(t => t.category)) ].map(category => '<section><h3>' + esc(category) + '</h3><div class="learn-library">' + catalog.filter(t => t.category === category).map(t => {
+    }[account.Role] + ' workspace. ' + done + ' of ' + ids.length + ' checklist tasks complete.</p><div class="learn-center-actions">' + button('Personalize ACE', 'preferences') + button('Welcome & setup', 'welcome:0') + button('Show checklist', 'show-checklist') + '</div>' + [ ...new Set(catalog.map(t => t.category)) ].map(category => '<section><h3>' + esc(category) + '</h3><div class="learn-library">' + catalog.filter(t => t.category === category).map(t => {
       const p = state().tutorials?.[t.id];
       return '<article><div><h4>' + esc(t.title) + '</h4><p>' + esc(t.outcome) + '</p><small>' + (p?.status === 'completed' ? '✓ Completed' : p?.status === 'in_progress' ? 'In progress' : 'About ' + t.minutes + ' minute') + '</small></div>' + button(p?.status === 'completed' ? 'Replay' : p?.status === 'in_progress' ? 'Resume' : 'Start', 'start:' + t.id, p?.status === 'in_progress' ? 'primary' : 'outline') + '</article>';
     }).join('') + '</div></section>').join('') + syncMessage(), button('Close', 'close'));
@@ -424,6 +424,7 @@ window.ACEOnboarding = (() => {
   async function initialize(open = false) {
     const user = window.AppState?.currentUser;
     if (!user || user.Status !== 'ACTIVE' || ![ 'ADMIN', 'USER', 'CLIENT' ].includes(user.Role)) return;
+    const requestedSetup = new URLSearchParams(location.search).get('setup') === 'welcome';
     const key = user.UserId + ':' + user.Role;
     if (identity === key && store) {
       contextualHelp();
@@ -466,14 +467,16 @@ window.ACEOnboarding = (() => {
       applyAppearance(state().appearance);
       refreshChecklist();
       const id = new URLSearchParams(location.search).get('learn');
-      if (id && catalog.some(t => t.id === id)) {
+      if (requestedSetup) {
+        const url = new URL(location.href);url.searchParams.delete('setup');history.replaceState(null,'',url);welcome(0);
+      } else if (id && catalog.some(t => t.id === id)) {
         const url = new URL(location.href);
         url.searchParams.delete('learn');
         history.replaceState(null, '', url);
         start(id);
       } else if (open) openLearning(); else if (state().welcome === 'new' && !document.querySelector('dialog[open],.modal.show,.modal.active')) welcome(0);
     } catch {
-      if (open) {
+      if (open || requestedSetup) {
         shell('Learning is temporarily unavailable.', 'Learning Center', '<p>Your work is available as usual. Please try opening the Learning Center again when the connection returns.</p>', button('Close', 'close'));
       }
     } finally {
