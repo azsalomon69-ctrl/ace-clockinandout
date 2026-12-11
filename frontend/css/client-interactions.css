@@ -36,9 +36,9 @@
  .client-page #clientFilters>label:has(#clientPeriod)>.ace-select{width:100%}
  .client-page #clientFilters .client-filter-actions{order:5}
  body.client-page #clientFilters .client-filter-actions>.btn:where(:not([data-ace-standard], [data-ace-standard] *)),body.client-page .client-heading-actions>#clientRefresh:where(:not([data-ace-standard], [data-ace-standard] *)){height:44px}
- body.client-page :is(.client-export-toggle,.entry-activity-trigger,.client-employee-link,.client-date-presets button,#clientProjectLabel,#clientAllProjects,#clientProjectsDone){box-sizing:border-box}body.client-page :is(.client-export-toggle,.entry-activity-trigger,.client-employee-link,.client-date-presets button,#clientProjectLabel,#clientAllProjects,#clientProjectsDone):where(:not([data-ace-standard], [data-ace-standard] *)){min-height:44px}
- body.client-page #clientWorkspace>.client-stats button.client-kpi:where(:not([data-ace-standard], [data-ace-standard] *)){min-height:44px}
- body.client-page .client-project-options label:has(input[type="checkbox"]){min-height:44px}
+ body.client-page :is(.client-export-toggle,.entry-activity-trigger,.client-employee-link,.client-date-presets button,#clientProjectLabel,#clientAllProjects,#clientProjectsDone){box-sizing:border-box}body.client-page :is(.client-export-toggle,.entry-activity-trigger,.client-employee-link,.client-date-presets button,#clientProjectLabel,#clientAllProjects,#clientProjectsDone):where(:not([data-ace-standard], [data-ace-standard] *)),
+body.client-page #clientWorkspace>.client-stats button.client-kpi:where(:not([data-ace-standard], [data-ace-standard] *)),
+body.client-page .client-project-options label:has(input[type="checkbox"]){min-height:44px}
  body.client-page .client-project-options{max-height:min(65dvh,440px);overflow:auto}
  body.client-portal .planning-cell-add:where(:not([data-ace-standard], [data-ace-standard] *)){height:44px;min-height:44px}
  body.client-portal .planning-template button:where(:not([data-ace-standard], [data-ace-standard] *)){min-height:44px}

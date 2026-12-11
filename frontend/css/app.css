@@ -1856,10 +1856,8 @@ html[data-theme="dark"] .time-leaderboard-avatar {
     font-size:12px
   }
   .admin-dashboard .time-leaderboard-row > span:last-child,
-  .admin-dashboard .time-leaderboard-row strong {
-    font-size:12px
-  }
-  .admin-dashboard .time-leaderboard-row strong small {
+  .admin-dashboard .time-leaderboard-row strong,
+.admin-dashboard .time-leaderboard-row strong small {
     font-size:12px
   }
 }
@@ -2380,10 +2378,6 @@ html[data-theme="dark"] body[data-user-role="admin"] .shell-nav-group--collapsib
     width: 100%;
     max-width: none
   }
-}
-@media (max-width: 900px) {
-}
-@media (max-width: 900px) {
 }
 html {
   background: var(--ace-sky-2);
@@ -8782,8 +8776,6 @@ html[data-theme="dark"] .system-theme .theme-preview-content {
     filter: brightness(0) invert(1)!important
   }
 }
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-}
 @media (prefers-reduced-motion: no-preference) {
   :root {
     --ace-motion-out: cubic-bezier(.16, 1, .3, 1);
@@ -11769,8 +11761,6 @@ html[data-theme="dark"] .mobile-clock-action-modal .mobile-clock-action:hover:wh
     border-left-color: var(--ace-border)
   }
 }
-@media (max-width: 900px) {
-}
 #scheduleForm {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -13172,8 +13162,6 @@ html[data-theme="dark"] .shell-avatar:where(:not(.client-portal, .client-portal 
 }.has-app-shell .shell-brand a > img:where(:not([data-ace-standard], [data-ace-standard] *)){
   width: 64px;
   height: 64px}
-@media (max-width: 600px) {
-}
 .login-value-points {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -13202,8 +13190,6 @@ html[data-theme="dark"] .shell-avatar:where(:not(.client-portal, .client-portal 
   color: #e5e5e5;
   font-size:12px;
   line-height: 1.4
-}
-@media (max-width: 900px) {
 }
 
 /* Dark-theme contrast guardrails.  These rules intentionally live after the
@@ -14022,8 +14008,6 @@ html[data-theme="dark"] .project-bar-fill { background: linear-gradient(90deg, #
   .admin-dashboard .dashboard-content { gap: 14px; }
   .admin-dashboard .dashboard-command-center { margin: 0; }
   .deleted-entries-modal .modal-content { width: 100%; max-height: 90dvh; margin: 0; border-radius: 18px 18px 0 0; }
-}
-@media (max-width: 900px) {
 }
 
 /* A desktop preference must never turn the mobile drawer into an icon rail.
@@ -16486,8 +16470,8 @@ html[data-theme="dark"] .admin-dashboard .project-allocation-card .project-alloc
   body [data-cursor="copy"] { cursor: var(--cursor-copy) 12 12, copy; }
   body [data-cursor="alias"] { cursor: var(--cursor-alias) 12 12, alias; }
   body [data-cursor="context-menu"] { cursor: var(--cursor-context-menu) 12 12, context-menu; }
-  body :is([aria-busy="true"], [data-cursor="progress"], [data-cursor="wait"]) { cursor: var(--cursor-progress) 2 2, progress; }
-  body [aria-busy="true"] * { cursor: var(--cursor-progress) 2 2, progress; }
+  body :is([aria-busy="true"], [data-cursor="progress"], [data-cursor="wait"]),
+body [aria-busy="true"] * { cursor: var(--cursor-progress) 2 2, progress; }
 }
 
 :root[data-cursor-frame="1"] { --cursor-progress: var(--cursor-progress-1); }
