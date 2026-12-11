@@ -80,7 +80,7 @@ test('dark navigation is flat and action colors come from the shared button pale
   const styles = readFileSync(new URL('../../frontend/css/app.css', import.meta.url), 'utf8').replace(/:where\(:not\(\.client-portal, \.client-portal \*\)\)(?=\s*\{)/g, ' ').replaceAll(':where(:not([data-ace-standard], [data-ace-standard] *))', ' ');
   assert.match(styles, /html\[data-theme="dark"\] :is\(\.app-sidebar,\.shell-brand,\.shell-account-wrap\) \{[\s\S]*?background-image: none!important;/, 'Dark sidebar surfaces must not use gradients');
   assert.match(styles, /html\[data-theme="dark"\] :is\(\.shell-link \.shell-icon,\.shell-nav-group-toggle \.shell-icon,[\s\S]*?filter: brightness\(0\) invert\(1\)!important;/, 'Dark sidebar navigation icons should be white');
-  const buttons = readFileSync(new URL('../../frontend/css/buttons.css', import.meta.url), 'utf8');
+  const buttons = readFileSync(new URL('../../frontend/css/components.css', import.meta.url), 'utf8');
   assert.match(buttons, /html\[data-theme="dark"\]\s*\{[^}]*--ace-action-primary:oklch\(0.922 0 0\)/, 'Dark action colors should use the approved shared palette');
 });
 
@@ -105,7 +105,7 @@ test('marketing supports its scoped blue theme and sign-in retains readable syst
 
 test('action buttons retain visible icons after dynamic page content is added', () => {
   const styles = readFileSync(new URL('../../frontend/css/app.css', import.meta.url), 'utf8');
-  const buttons = readFileSync(new URL('../../frontend/css/buttons.css', import.meta.url), 'utf8');
+  const buttons = readFileSync(new URL('../../frontend/css/components.css', import.meta.url), 'utf8');
   assert.match(shellSource, /const addActionButtonIcon = button =>/, 'Button icon insertion should be reusable for later page content');
   assert.match(shellSource, /window\.aceActionButtonIconObserver = new MutationObserver/, 'Dynamically rendered action buttons should receive icons');
   assert.match(shellSource, /document\.querySelectorAll\(selector\)\.forEach\(addActionButtonIcon\)/, 'Existing action buttons should receive icons on first render');
@@ -123,7 +123,7 @@ test('Every application page loads neutral theme tokens before component styles'
   for (const file of readdirSync(root).filter(name => name.endsWith('.html'))) {
     const html = readFileSync(new URL(file, root), 'utf8');
     if (!/href="\/?css\/app\.css/.test(html)) continue;
-    const theme = html.indexOf('/css/theme.css');
+    const theme = html.indexOf('/css/foundation.css');
     assert.ok(theme >= 0 && theme < html.search(/href="\/?css\/app\.css/), file + ' must load the shared theme before component CSS');
   }
   for (const font of ['Geist-Sans-Variable.woff2', 'Geist-Mono-Variable.woff2']) {
@@ -134,7 +134,7 @@ test('Every application page loads neutral theme tokens before component styles'
 
 
 test('Theme palette aliases do not overwrite sidebar layout dimensions', () => {
-  const styles = readFileSync(new URL('../../frontend/css/app.css', import.meta.url), 'utf8');
+  const styles = readFileSync(new URL('../../frontend/css/foundation.css', import.meta.url), 'utf8') + readFileSync(new URL('../../frontend/css/app.css', import.meta.url), 'utf8');
   const dimensions = [...styles.matchAll(/--ace-sidebar(?:-small)?:\s*([^;}]+)/g)];
   assert.ok(dimensions.length >= 2);
   for (const match of dimensions) assert.match(match[1].trim(), /^\d+(?:\.\d+)?(?:px|rem)$/, 'Sidebar dimensions must remain lengths, never color tokens');

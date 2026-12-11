@@ -17144,7 +17144,6 @@ html[data-theme="dark"]{--ace-primary-button-bg:var(--primary);--ace-primary-but
 :root body .btn.btn-google img:where(:not([data-ace-standard], [data-ace-standard] *)){filter:none!important}
 .user-dashboard .employee-status-panel .clock-actions{--ace-button-danger-text:#fff;--ace-button-danger-bg:#b52740;--ace-button-danger-hover:#962036;--ace-button-danger-border:#b52740;--ace-button-danger-icon:brightness(0) invert(1)}
 .project-more-button>.ui-icon,.modal-close>.ui-icon{flex-shrink:0}.project-more-button>.ui-icon:where(:not([data-ace-standard], [data-ace-standard] *)),.modal-close>.ui-icon:where(:not([data-ace-standard], [data-ace-standard] *)){width:18px;height:18px}
-@media(prefers-reduced-motion:reduce){}
 
 .client-calendar-nav .ui-icon:where(:not([data-ace-standard], [data-ace-standard] *)){width:16px;height:16px}.client-calendar-nav .ui-icon:where(:not(.client-portal, .client-portal *)):where(:not([data-ace-standard], [data-ace-standard] *)){filter:var(--ace-button-neutral-icon)}
 

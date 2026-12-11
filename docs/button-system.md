@@ -6,7 +6,7 @@ Reference inspected December 5, 2026: shadcn/ui Base Button and Nova styling, up
 - Component: https://github.com/shadcn-ui/ui/blob/f171c8ffcd10316e1133fc176d5c67cbe862c03c/apps/v4/registry/bases/base/ui/button.tsx
 - Styling: https://github.com/shadcn-ui/ui/blob/f171c8ffcd10316e1133fc176d5c67cbe862c03c/apps/v4/registry/styles/style-nova.css (Button section)
 
-The official component uses Base UI ButtonPrimitive, class-variance-authority and cn. ACE is a native HTML/CSS/JavaScript application and does not install those React dependencies. buttons.css translates the source rules; button-controls.js maps existing action classes to the documented data-slot, variant and size vocabulary. Existing DOM nodes, form semantics, handlers and links remain intact. Authored data-variant and data-size attributes accept exactly the documented six variants and eight sizes; automatic legacy classification does not overwrite them. The documented rounded-full class and data-icon inline-start/inline-end placement are supported. Native button groups use data-slot="button-group".
+The official component uses Base UI ButtonPrimitive, class-variance-authority and cn. ACE is a native HTML/CSS/JavaScript application and does not install those React dependencies. components.css translates the source rules; button-controls.js maps existing action classes to the documented data-slot, variant and size vocabulary. Existing DOM nodes, form semantics, handlers and links remain intact. Authored data-variant and data-size attributes accept exactly the documented six variants and eight sizes; automatic legacy classification does not overwrite them. The documented rounded-full class and data-icon inline-start/inline-end placement are supported. Native button groups use data-slot="button-group".
 
 Variants: default, secondary, outline, destructive, ghost, link. Nova sizes: default/icon 32px, sm/icon-sm 28px, lg/icon-lg 36px, xs/icon-xs 24px. Medium typography 14px, small 12.8px, icons 16px (small 14px), 8px radius. Shared focus ring, invalid, expanded, disabled and pressed states follow Nova. Destructive uses tinted red, not an invented extra variant.
 
@@ -21,7 +21,7 @@ Intentional ACE adaptations:
 
 Legacy CSS ownership: ordinary action presentation is centralized; replaced ordinary rules were removed and mixed/specialized rules were guarded so compound controls retain their own geometry. This repair restores 324 previously deleted specialized declarations through guarded rules (current migration: 646 removed, 2066 guarded versus 970 removed, 1732 guarded before repair). No business logic, API, routes or permissions change.
 
-Neutral theme source: https://github.com/shadcn-ui/ui/blob/main/apps/v4/registry/themes.ts (neutral entry). All button theme values are scoped to --ace-action-*; shared page theme tokens now live in theme.css (see ui-theme.md).
+Neutral theme source: https://github.com/shadcn-ui/ui/blob/main/apps/v4/registry/themes.ts (neutral entry). All button theme values are scoped to --ace-action-*; shared page theme tokens now live in foundation.css (see ui-theme.md).
 
 Buttons use weight 500 from the locally hosted Geist Sans variable font, from the official vercel/geist-font repository. Font license: frontend/assets/fonts/geist/OFL.txt. Extra small 12px, small 12.8px, default/large 14px; large changes height rather than enlarging text.
 
