@@ -736,7 +736,7 @@ html[data-theme="dark"] .public-page {
   background: #f8fbfc;
   box-shadow: 0 18px 35px #253e5744, 0 2px 5px #253e5729;
 }
-.public-screenshot-window picture { display: block; }
+.public-screenshot-window picture,
 .public-screenshot img { display: block; }.public-screenshot img:where(:not([data-ace-standard], [data-ace-standard] *)){ width: 100%; height: auto}
 .public-preview-features {
   grid-area: features;

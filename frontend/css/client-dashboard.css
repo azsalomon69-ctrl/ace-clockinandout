@@ -10,12 +10,12 @@
 .client-page .client-brand{font-size:17px;font-weight:600}
 .client-page .client-brand small{font-size:12px;letter-spacing:0}
 .client-page .client-content{max-width:1160px;padding:32px 24px 56px}
-.client-page .client-heading{align-items:center;gap:24px}
+.client-page .client-heading{gap:24px}
 .client-title-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.client-page .client-heading h1{margin:0;font-size:30px;line-height:1.2;letter-spacing:-.8px;font-weight:600}
+.client-page .client-heading h1{font-size:30px;line-height:1.2;letter-spacing:-.8px}
 .client-page .client-heading p{margin:10px 0 0;font-size:14px;line-height:1.6}
 .client-readonly{display:inline-block;border:1px solid var(--ace-border);border-radius:5px;padding:4px 7px;font-size:12px;font-weight:600;letter-spacing:.2px}
-.client-page .client-status{min-height:20px;margin:12px 0 22px;font-size:12px}
+.client-page .client-status{min-height:20px;margin:12px 0 22px}
 .client-state{position:relative;overflow:hidden;border:1px solid var(--ace-border);border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.04)}
 .client-state::before{content:"";display:block;width:80px;height:3px;margin:0 auto}
 .client-state-main{max-width:590px;padding:52px 32px 40px;margin:0 auto;text-align:center}
@@ -36,7 +36,7 @@
 .client-result-empty p{max-width:390px;margin:0 auto;font-size:14px;line-height:1.8;color:var(--ace-text-secondary)}
 .client-result-empty>.btn{margin-top:20px}
 .client-result-loading{padding:28px 24px}.client-result-loading div{height:15px;border-radius:4px;background:var(--ace-surface-raised);margin:14px 0}.client-result-loading div:nth-child(2){width:85%}.client-result-loading div:nth-child(3){width:70%}
-.client-page .client-tabs{margin-top:8px}.client-page .client-table-head{padding:20px 22px}.client-page .client-table-head small{line-height:1.6}.client-page .client-stats strong{font-weight:600}
+.client-page .client-tabs{margin-top:8px}.client-page .client-table-head{padding:20px 22px}.client-page .client-table-head small{line-height:1.6}
 @keyframes client-state-pulse{50%{opacity:.45}}
 @media(prefers-reduced-motion:reduce){.client-state[aria-busy="true"] .client-state-icon{animation:none}}
 @media(max-width:600px){
@@ -49,7 +49,8 @@
 .client-account-avatar{display:flex;align-items:center;justify-content:center;width:34px;height:34px;flex-shrink:0;border-radius:50%;font-size:12px;font-weight:600;letter-spacing:.2px}
 .client-account-label{display:grid;gap:3px;min-width:0}.client-account-label strong{font-size:12px;font-weight:600;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.client-account-label small{font-size:12px}
 .client-account-menu{position:fixed;inset:auto;margin:0;padding:6px;border:1px solid var(--ace-border);border-radius:12px;box-shadow:0 12px 36px rgba(0,0,0,.16);max-width:calc(100vw - 32px);max-height:calc(100vh - 100px);overflow:auto}
-.client-menu-identity{display:grid;gap:6px;padding:14px 12px 16px;margin-bottom:5px;border-bottom:1px solid var(--ace-border);overflow-wrap:anywhere}.client-menu-identity strong{font-size:14px;font-weight:600}.client-menu-identity span{font-size:12px;color:var(--ace-text-secondary)}.client-menu-identity small{font-size:12px;color:var(--ace-text-secondary)}
+.client-menu-identity{display:grid;gap:6px;padding:14px 12px 16px;margin-bottom:5px;border-bottom:1px solid var(--ace-border);overflow-wrap:anywhere}.client-menu-identity strong{font-size:14px;font-weight:600}.client-menu-identity span,
+.client-menu-identity small{font-size:12px;color:var(--ace-text-secondary)}
 .client-account-menu>button{display:flex;align-items:center;width:100%;text-align:left}.client-account-menu>button:where(:not([data-ace-standard], [data-ace-standard] *)){gap:12px;padding:12px;border:0;border-radius:7px;cursor:pointer;font-size:13px}.client-account-menu>button>span{display:grid}.client-account-menu>button>span:where(:not([data-ace-standard], [data-ace-standard] *)){gap:5px}.client-account-menu>button small:where(:not([data-ace-standard], [data-ace-standard] *)){font-size:12px}.client-account-menu>button.client-signout{margin-top:5px}.client-account-menu>button.client-signout:where(:not([data-ace-standard], [data-ace-standard] *)){border-top:1px solid var(--ace-border);border-radius:0;padding-top:14px}
 .client-dialog-label{margin:0 0 7px;font-size:12px;letter-spacing:1px;color:var(--ace-text-secondary);font-weight:600}.client-page .client-account-dialog{padding:24px}.client-account-dialog h2{margin:0;font-size:21px}.client-account-fields{margin:20px 0}.client-account-fields>div{padding:14px 0;border-bottom:1px solid var(--ace-border);display:grid;gap:7px}.client-account-fields dt{font-size:12px}.client-account-fields dd{font-size:14px;line-height:1.6;margin:0;overflow-wrap:anywhere}.client-appearance{padding:4px 0 0}.client-appearance label{font-size:14px;font-weight:600}.client-appearance p{font-size:12px;color:var(--ace-text-secondary);line-height:1.6;margin:7px 0 12px}.client-appearance select{width:100%}.client-account-note,.client-help-copy{font-size:13px;line-height:1.8}.client-account-note{margin:20px 0 0}.client-help-copy{margin:16px 0 6px}
 @media(max-width:600px){.client-account-trigger:where(:not([data-ace-standard], [data-ace-standard] *)){gap:7px;padding:5px;min-height:42px}.client-account-label{display:none}.client-account-menu{border-radius:11px}.client-page .client-account-dialog{padding:20px}.client-page .client-heading h1{font-size:25px}.client-title-row{gap:8px}}
@@ -87,13 +88,13 @@ body.client-page{display:block;min-height:100vh}
 .client-page .client-stats{gap:12px;margin:18px 0}
 .client-page .client-stats .client-kpi:where(:not([data-ace-standard], [data-ace-standard] *)){padding:12px 16px;border-radius:10px}
 .client-page .client-stats span{font-size:12px;line-height:1.4}
-.client-page .client-stats strong{font-size:21px;line-height:1.2;margin-top:6px}
+.client-page .client-stats strong{margin-top:6px}
 @media(max-width:600px){.client-page .client-stats{gap:8px;margin:14px 0}.client-page .client-stats .client-kpi:where(:not([data-ace-standard], [data-ace-standard] *)){padding:10px 12px}.client-page .client-stats strong{font-size:20px;margin-top:4px}}
 
 /* Attendance workspace: compact metrics, a unified toolbar and scannable records. */
 .client-page .client-content{padding-top:26px;max-width:1240px}
 .client-page .client-header{max-width:1240px;padding-top:16px;padding-bottom:16px}
-.client-page .client-heading h1{font-size:28px;font-weight:600;letter-spacing:-.9px}
+.client-page .client-heading h1{font-weight:600;letter-spacing:-.9px}
 .client-page .client-heading p{font-size:13px;margin-top:7px}
 .client-page .client-readonly{font-size:12px;border-radius:4px}
 .client-page #clientRefresh:where(:not([data-ace-standard], [data-ace-standard] *)){min-height:34px;padding:6px 11px;font-size:12px;box-shadow:var(--ace-shadow-xs)}
@@ -242,7 +243,7 @@ html[data-theme="dark"] .access-workspace img:not(.access-avatar>img):where(:not
 @media(max-width:1150px){.users-directory-workspace{grid-template-columns:285px minmax(0,1fr)}.users-account-panel .access-client-identity{align-items:start}.users-account-details{grid-template-columns:1fr;gap:16px}}
 @media(max-width:760px){.users-directory-workspace{grid-template-columns:1fr}.users-directory-workspace .access-client-list{max-height:265px}.users-account-panel{position:static;scroll-margin-top:18px}.users-directory-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.users-directory-filters>label{min-width:0}.users-directory-filters>.btn{width:auto;justify-content:center}.users-directory-filters>#usersRefresh{margin-left:0}.users-account-actions{padding:14px 18px}.users-account-actions>.btn{flex:1;justify-content:center}.users-account-section{padding:18px}.users-account-details{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.users-account-details>div:first-child{grid-column:1/-1}.users-directory-heading .btn{align-self:flex-start}.users-directory-page-size>.ace-select{width:80px}}
 
-.client-page #clientWorkspace>.client-stats button.client-kpi{text-align:left}.client-page #clientWorkspace>.client-stats button.client-kpi:where(:not([data-ace-standard], [data-ace-standard] *)){font-family:inherit;cursor:pointer;outline-offset:4px}.client-page #clientWorkspace>.client-stats button.client-kpi[aria-pressed="true"]:where(:not([data-ace-standard], [data-ace-standard] *)){outline:2px solid var(--ace-accent);border-radius:5px}.client-page #clientWorkspace>.client-stats button.client-kpi:disabled:where(:not([data-ace-standard], [data-ace-standard] *)){opacity:1;cursor:default}.client-page #clientWorkspace>.client-stats button.client-kpi:focus-visible:where(:not([data-ace-standard], [data-ace-standard] *)){outline:2px solid var(--ace-accent);border-radius:5px}.client-quick-filter-status{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0;font-size:12px}.client-quick-filter-status button:where(:not([data-ace-standard], [data-ace-standard] *)){border:1px solid var(--ace-border);border-radius:5px;padding:5px 9px;font:inherit;cursor:pointer}.client-quick-filter-status[hidden],.client-page #clientWorkspace>.client-stats .client-kpi[hidden]{display:none!important}
+.client-page #clientWorkspace>.client-stats button.client-kpi{text-align:left}.client-page #clientWorkspace>.client-stats button.client-kpi:where(:not([data-ace-standard], [data-ace-standard] *)){font-family:inherit;cursor:pointer;outline-offset:4px}.client-page #clientWorkspace>.client-stats button.client-kpi[aria-pressed="true"]:where(:not([data-ace-standard], [data-ace-standard] *)){outline:2px solid var(--ace-accent);border-radius:5px}.client-page #clientWorkspace>.client-stats button.client-kpi:disabled:where(:not([data-ace-standard], [data-ace-standard] *)){opacity:1;cursor:default}.client-page #clientWorkspace>.client-stats button.client-kpi:focus-visible:where(:not([data-ace-standard], [data-ace-standard] *)){border-radius:5px}.client-quick-filter-status{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0;font-size:12px}.client-quick-filter-status button:where(:not([data-ace-standard], [data-ace-standard] *)){border:1px solid var(--ace-border);border-radius:5px;padding:5px 9px;font:inherit;cursor:pointer}.client-quick-filter-status[hidden],.client-page #clientWorkspace>.client-stats .client-kpi[hidden]{display:none!important}
 
 /* Compact controls should read as filters before someone hovers them. */
 .client-count-hint{margin:14px 0 7px;font-size:12px;font-weight:600;color:var(--ace-text-secondary)}.client-count-hint[hidden]{display:none}
@@ -252,7 +253,8 @@ html[data-theme="dark"] .access-workspace img:not(.access-avatar>img):where(:not
 .client-page #clientWorkspace>.client-stats button.client-kpi[aria-pressed="true"]:where(:not([data-ace-standard], [data-ace-standard] *)){outline:0}
 .client-page #clientWorkspace>.client-stats button.client-kpi:focus-visible:where(:not([data-ace-standard], [data-ace-standard] *)){outline:2px solid var(--ace-accent);outline-offset:2px}
 .client-page #clientWorkspace>.client-stats button.client-kpi:not(:disabled) strong{text-align:center}.client-page #clientWorkspace>.client-stats button.client-kpi:not(:disabled) strong:where(:not([data-ace-standard], [data-ace-standard] *)){min-width:1.5em;font-size:14px;padding:3px 5px;border-radius:4px;line-height:1.2}
-.client-kpi-affordance{display:flex;align-items:center;justify-content:center;margin-left:2px;flex:0 0 13px;opacity:.8}.client-kpi-check{display:none}.client-kpi[aria-pressed="true"] .client-kpi-arrow{display:none}.client-kpi[aria-pressed="true"] .client-kpi-check{display:block}.client-kpi:disabled .client-kpi-affordance{display:none}
+.client-kpi-affordance{display:flex;align-items:center;justify-content:center;margin-left:2px;flex:0 0 13px;opacity:.8}.client-kpi-check,
+.client-kpi[aria-pressed="true"] .client-kpi-arrow{display:none}.client-kpi[aria-pressed="true"] .client-kpi-check{display:block}.client-kpi:disabled .client-kpi-affordance{display:none}
 
 @media(max-width:600px){.client-page #clientWorkspace>.client-stats{gap:8px}.client-page #clientWorkspace>.client-stats button.client-kpi:not(:disabled):where(:not([data-ace-standard], [data-ace-standard] *)){padding:6px;gap:5px;min-height:42px}.client-page #clientWorkspace>.client-stats button.client-kpi:not(:disabled) strong:where(:not([data-ace-standard], [data-ace-standard] *)){font-size:13px}.client-kpi-affordance{margin-left:auto}.client-count-hint{margin-top:12px}}
 
@@ -350,7 +352,7 @@ body.client-page.has-app-shell>.client-content.main-content{max-width:none;width
 @media(prefers-reduced-motion:reduce){.client-page.has-app-shell>.main-content,.client-page #clientRows>tr{animation:none!important}}
 
 /* Each document paints its own content from the first frame. */
-body[data-client-view="employees"] :is(#clientResults,#clientAttendanceStats,#clientCountHint,#clientFilters>label){display:none!important}
+body[data-client-view="employees"] :is(#clientResults,#clientAttendanceStats,#clientCountHint,#clientFilters>label),
 body[data-client-view="today"] [data-history]{display:none!important}
 
 /* Compact, explicit controls: pending filters never pretend to be applied. */
