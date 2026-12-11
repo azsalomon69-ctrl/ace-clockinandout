@@ -4,12 +4,17 @@ import { createHash } from 'node:crypto';
 import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import CleanCSS from 'clean-css';
+import { readCssSource } from './css-source.mjs';
 
 // A source-maintenance operation, not an extra production build step.
 // Dry run by default. Writes are allowed only if the normal production
 // optimizer emits exactly the same stylesheet before and after cleanup.
 const stylesheet = new URL('../frontend/css/app.css', import.meta.url);
-const original = await readFile(stylesheet, 'utf8');
+const manifest = await readFile(stylesheet, 'utf8');
+if (process.argv.includes('--write') && /^@import /m.test(manifest)) {
+  throw new Error('app.css is an ordered import manifest. Edit its section files instead of overwriting the manifest.');
+}
+const original = readCssSource(stylesheet);
 const productionOptions = { level: 2, sourceMap: false };
 const sourceOptions = {
   level: {

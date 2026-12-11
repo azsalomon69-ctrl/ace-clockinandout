@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { parse } from 'acorn';
 import { classicBindingPolicy, reserveClassicGlobals, topLevelNames } from './classic-browser-bindings.mjs';
 import CleanCSS from 'clean-css';
+import { readCssSource } from './css-source.mjs';
 import { minify as minifyHtml } from 'html-minifier-terser';
 import { minify as minifyJs } from 'terser';
 import { deduplicateAssetScripts } from './html-transforms.mjs';
@@ -123,8 +124,8 @@ async function buildStyles() {
   const output = new Map();
   const destination = path.join(dist, 'assets', 'css');
   await mkdir(destination, { recursive: true });
-  for (const file of (await filesIn(path.join(frontend, 'css'))).filter(file => file.endsWith('.css'))) {
-    const source = await readFile(path.join(frontend, 'css', file), 'utf8');
+  for (const file of (await filesIn(path.join(frontend, 'css'))).filter(file => file.endsWith('.css') && !/^app-\d{2}-/.test(file))) {
+    const source = readCssSource(path.join(frontend, 'css', file));
     const result = new CleanCSS({ level: 2, sourceMap: false }).minify(source);
     if (result.errors.length) throw new Error(`Could not minify css/${file}: ${result.errors.join('; ')}`);
     // Source styles live in /css while emitted styles live in /assets/css.

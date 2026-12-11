@@ -25,6 +25,9 @@ The client project menu now owns an opaque popover surface and foreground, with 
 - `foundation.css`: shared theme tokens, Geist fonts and stable design aliases.
 - `components.css`: existing standardized button controls and their states.
 - `responsive.css`: existing admin responsive rules; other feature breakpoints remain with their owners.
-- Layout and remaining shared/page styles stay in `app.css`, in their original cascade order. Separate `layout.css` and `pages.css` were not forced into the load chain.
+- `app.css` is an ordered import manifest for nine `app-01-*.css` through `app-09-*.css` sections. The sections cover base/legacy rules, shell/dashboards, settings/details/loading, reports/accessibility/themes, account/management pages, dashboard controls, navigation refinements, palette/clock states and final workspace refinements.
+- Section numbers preserve the original cascade; do not regroup or alphabetize rules across sections. Relative asset URLs stay unchanged because all sections remain in the same CSS directory.
+- Development uses native CSS imports. `scripts/css-source.mjs` expands the manifest for production and source assertions; the build emits one hashed application stylesheet and does not emit separate section assets.
+- The consolidation utility can inspect the expanded stylesheet in dry-run mode, but refuses to overwrite the manifest with flattened CSS. Edit the section files directly.
 - Feature owners remain `attendance-admin.css`, `shift-planning.css`, `holidays.css`, `client-*.css`, `public.css`, `landing.css` and `onboarding.css`.
 - HTML link positions are preserved. In-app navigation accumulates stylesheets, so moving rules between owners requires checks across page switches, not only direct loads.

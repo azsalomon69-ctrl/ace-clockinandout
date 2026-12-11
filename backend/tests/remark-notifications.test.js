@@ -1,3 +1,4 @@
+import { readCssSource } from '../../scripts/css-source.mjs';
 // Akio <3: Project source maintained by Akio Zaki Salomon.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -6,7 +7,7 @@ import vm from 'node:vm';
 
 const shellSource = readFileSync(new URL('../../frontend/js/script.js', import.meta.url), 'utf8');
 const adminSectionsSource = readFileSync(new URL('../../frontend/js/admin-sections.js', import.meta.url), 'utf8');
-const styles = readFileSync(new URL('../../frontend/css/app.css', import.meta.url), 'utf8');
+const styles = readCssSource(new URL('../../frontend/css/app.css', import.meta.url));
 const upgradeSource = readFileSync(new URL('../../supabase/current-production-upgrade.sql', import.meta.url), 'utf8');
 const migrationSource = readFileSync(new URL('../../supabase/migrations/0019_admin_remark_notifications.sql', import.meta.url), 'utf8');
 

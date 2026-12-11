@@ -1,3 +1,4 @@
+import { readCssSource } from '../../scripts/css-source.mjs';
 // Akio <3: Project source maintained by Akio Zaki Salomon.
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -6,7 +7,7 @@ import test from 'node:test';
 const shellSource = readFileSync(new URL('../../frontend/js/script.js', import.meta.url), 'utf8');
 
 test('the bell notification button owns its menu handler and the theme toggle stays desktop-only', () => {
-  const styles = readFileSync(new URL('../../frontend/css/app.css', import.meta.url), 'utf8');
+  const styles = readCssSource(new URL('../../frontend/css/app.css', import.meta.url));
   assert.match(shellSource, /suppliedIconMarkup\('bell', 'shell-icon'\)/, 'Notifications should use a bell icon');
   assert.match(shellSource, /topbar\.querySelector\('\.shell-topbar-notification-wrap \.shell-topbar-icon-button'\)/, 'Notification behavior must bind to the envelope button inside its own wrapper');
   assert.doesNotMatch(shellSource, /const notificationButton = topbar\.querySelector\('\.shell-topbar-icon-button'\)/, 'Notification behavior must not bind to the first top-bar icon');
@@ -32,7 +33,7 @@ test('every application page references the same shell-script version', () => {
 });
 
 test('schedule notices stay factual and time-entry alerts retain dark-theme treatment', () => {
-  const styles = readFileSync(new URL('../../frontend/css/app.css', import.meta.url), 'utf8');
+  const styles = readCssSource(new URL('../../frontend/css/app.css', import.meta.url));
   assert.match(shellSource, /notice\.classList\.remove\('is-late'\)/, 'The dashboard should clear stale late-warning styling');
   assert.doesNotMatch(shellSource, /You are late for/, 'The current clock must not declare an employee late');
   assert.match(styles, /html\[data-theme="dark"\] \.admin-dashboard #reviewAlertsSection/, 'The time-entry alert banner needs its own dark-theme surface');
@@ -41,12 +42,12 @@ test('schedule notices stay factual and time-entry alerts retain dark-theme trea
 });
 
 test('a collapsed desktop rail does not hide mobile admin dropdowns', () => {
-  const styles = readFileSync(new URL('../../frontend/css/app.css', import.meta.url), 'utf8');
+  const styles = readCssSource(new URL('../../frontend/css/app.css', import.meta.url));
   assert.match(styles, /@media \(max-width: 1180px\) \{[\s\S]*?\.shell-collapsed \.shell-nav-label \{ display: block; \}[\s\S]*?\.shell-collapsed \.shell-nav-group-toggle \{ display: flex; \}/, 'A saved desktop collapse preference must not hide mobile admin dropdown triggers');
 });
 
 test('dashboard analytics render activity columns and scaled project bars', () => {
-  const styles = readFileSync(new URL('../../frontend/css/app.css', import.meta.url), 'utf8');
+  const styles = readCssSource(new URL('../../frontend/css/app.css', import.meta.url));
   assert.match(shellSource, /<rect class="activity-column/);
   assert.match(shellSource, /<path class="activity-gridline"/);
   assert.match(shellSource, /class="project-bar-chart"/, 'Project allocation should render as a chart container');
@@ -58,7 +59,7 @@ test('dashboard analytics render activity columns and scaled project bars', () =
 
 test('admin dashboard keeps its compact operations hierarchy across screen sizes', () => {
   const dashboard = readFileSync(new URL('../../frontend/admin-dashboard.html', import.meta.url), 'utf8');
-  const styles = readFileSync(new URL('../../frontend/css/app.css', import.meta.url), 'utf8');
+  const styles = readCssSource(new URL('../../frontend/css/app.css', import.meta.url));
   assert.match(dashboard, /<section class="dashboard-command-center" id="adminDashboardHeader" aria-labelledby="operationsTitle">[\s\S]*?<time [^>]*id="currentDate"[^>]*aria-live="polite"/);
   assert.match(dashboard, /class="dashboard-overview"[^>]*aria-label="Current workspace status"/);
   assert.match(styles, /\.admin-dashboard \.dashboard-command-center \{[^}]*grid-template-columns: minmax\(180px,1fr\) auto/);
@@ -67,7 +68,7 @@ test('admin dashboard keeps its compact operations hierarchy across screen sizes
 
 test('employee dashboard presents weekly time, responsive actions, and a shared dark surface', () => {
   const dashboard = readFileSync(new URL('../../frontend/user-dashboard.html', import.meta.url), 'utf8');
-  const styles = readFileSync(new URL('../../frontend/css/app.css', import.meta.url), 'utf8');
+  const styles = readCssSource(new URL('../../frontend/css/app.css', import.meta.url));
   assert.match(dashboard, /id="employeeWeekChart"/, 'Employees need a weekly time visual on their dashboard');
   assert.match(dashboard, /class="employee-quick-action-list"/, 'Employees need direct shortcuts for common actions');
   assert.match(shellSource, /const dailySeconds = Array\.from\(\{ length: 7 \}/, 'The weekly visual should derive all seven days from recorded time');
@@ -77,7 +78,7 @@ test('employee dashboard presents weekly time, responsive actions, and a shared 
 });
 
 test('dark navigation is flat and action colors come from the shared button palette', () => {
-  const styles = readFileSync(new URL('../../frontend/css/app.css', import.meta.url), 'utf8').replace(/:where\(:not\(\.client-portal, \.client-portal \*\)\)(?=\s*\{)/g, ' ').replaceAll(':where(:not([data-ace-standard], [data-ace-standard] *))', ' ');
+  const styles = readCssSource(new URL('../../frontend/css/app.css', import.meta.url)).replace(/:where\(:not\(\.client-portal, \.client-portal \*\)\)(?=\s*\{)/g, ' ').replaceAll(':where(:not([data-ace-standard], [data-ace-standard] *))', ' ');
   assert.match(styles, /html\[data-theme="dark"\] :is\(\.app-sidebar,\.shell-brand,\.shell-account-wrap\) \{[\s\S]*?background-image: none!important;/, 'Dark sidebar surfaces must not use gradients');
   assert.match(styles, /html\[data-theme="dark"\] :is\(\.shell-link \.shell-icon,\.shell-nav-group-toggle \.shell-icon,[\s\S]*?filter: brightness\(0\) invert\(1\)!important;/, 'Dark sidebar navigation icons should be white');
   const buttons = readFileSync(new URL('../../frontend/css/components.css', import.meta.url), 'utf8');
@@ -104,7 +105,7 @@ test('marketing supports its scoped blue theme and sign-in retains readable syst
 });
 
 test('action buttons retain visible icons after dynamic page content is added', () => {
-  const styles = readFileSync(new URL('../../frontend/css/app.css', import.meta.url), 'utf8');
+  const styles = readCssSource(new URL('../../frontend/css/app.css', import.meta.url));
   const buttons = readFileSync(new URL('../../frontend/css/components.css', import.meta.url), 'utf8');
   assert.match(shellSource, /const addActionButtonIcon = button =>/, 'Button icon insertion should be reusable for later page content');
   assert.match(shellSource, /window\.aceActionButtonIconObserver = new MutationObserver/, 'Dynamically rendered action buttons should receive icons');
@@ -134,7 +135,7 @@ test('Every application page loads neutral theme tokens before component styles'
 
 
 test('Theme palette aliases do not overwrite sidebar layout dimensions', () => {
-  const styles = readFileSync(new URL('../../frontend/css/foundation.css', import.meta.url), 'utf8') + readFileSync(new URL('../../frontend/css/app.css', import.meta.url), 'utf8');
+  const styles = readFileSync(new URL('../../frontend/css/foundation.css', import.meta.url), 'utf8') + readCssSource(new URL('../../frontend/css/app.css', import.meta.url));
   const dimensions = [...styles.matchAll(/--ace-sidebar(?:-small)?:\s*([^;}]+)/g)];
   assert.ok(dimensions.length >= 2);
   for (const match of dimensions) assert.match(match[1].trim(), /^\d+(?:\.\d+)?(?:px|rem)$/, 'Sidebar dimensions must remain lengths, never color tokens');
