@@ -153,9 +153,6 @@ a:hover:where(:not([data-ace-standard], [data-ace-standard] *)) {
 .form-input:disabled:where(:not(.client-portal, .client-portal *)){
   background-color: var(--gray-100)
 }
-.form-textarea {
-  resize: vertical
-}
 .form-help {
   display: block;
   margin-top: var(--spacing-xs);
@@ -11217,10 +11214,7 @@ html[data-theme="dark"] .form-select option:where(:not(.client-portal, .client-p
 }.ace-select-option:focus-visible:where(:not(.client-portal, .client-portal *)):where(:not([data-ace-standard], [data-ace-standard] *)),.ace-select-option:hover:not(:disabled):where(:not(.client-portal, .client-portal *)):where(:not([data-ace-standard], [data-ace-standard] *)){
   color: #404040;
   background: #f5f5f5}
-.ace-select-option.is-selected:where(:not(.client-portal, .client-portal *)):where(:not([data-ace-standard], [data-ace-standard] *)){
-  color: #fff;
-  background: #404040
-}
+.ace-select-option.is-selected:where(:not(.client-portal, .client-portal *)):where(:not([data-ace-standard], [data-ace-standard] *)),
 .ace-select-option.is-selected:focus-visible:where(:not(.client-portal, .client-portal *)):where(:not([data-ace-standard], [data-ace-standard] *)),.ace-select-option.is-selected:hover:where(:not(.client-portal, .client-portal *)):where(:not([data-ace-standard], [data-ace-standard] *)){
   color: #fff;
   background: #404040
@@ -12244,11 +12238,11 @@ html[data-theme="dark"] .individual-report-results-heading {
     align-items: end
   }
   #individualReportForm .btn,
-  #individualReportForm .individual-report-selection {
+  #individualReportForm .individual-report-selection,
+  .individual-report-period,
+  .individual-custom-dates {
     grid-column: 1/-1
   }
-  .individual-report-period,
-  .individual-custom-dates { grid-column: 1/-1; }
   #individualReportForm .btn {
     width: fit-content}
   .individual-custom-dates { grid-template-columns: 1fr; }
