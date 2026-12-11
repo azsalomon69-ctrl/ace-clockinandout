@@ -2415,11 +2415,7 @@ html[data-theme="dark"] body[data-user-role="admin"] .shell-nav-group--collapsib
   body,
   html {
     overflow-x: hidden
-  }
-  .has-app-shell .main-content,
-  .has-app-shell.shell-collapsed .main-content {
-    width: 100%;
-    margin-left: 0}.has-app-shell .main-content:where(:not([data-ace-standard], [data-ace-standard] *)),.has-app-shell.shell-collapsed .main-content:where(:not([data-ace-standard], [data-ace-standard] *)){
+  }.has-app-shell .main-content:where(:not([data-ace-standard], [data-ace-standard] *)),.has-app-shell.shell-collapsed .main-content:where(:not([data-ace-standard], [data-ace-standard] *)){
     padding: 84px 18px 34px
   }
   .app-sidebar,
@@ -2668,9 +2664,6 @@ html[data-theme="dark"] body[data-user-role="admin"] .shell-nav-group--collapsib
     border: 0;
     border-radius: 0;
     box-shadow: none
-  }
-  .login-view .login-info-panel {
-    display: none
   }
   .login-view .login-card {
     width: min(100% - 40px, 460px);
@@ -3310,21 +3303,11 @@ html[data-theme="dark"] :is(.shell-global-results small,.shell-topbar-menu span,
   color: var(--ace-text-tertiary)
 }
 @media (max-width: 1180px) {
-  .shell-collapsed .shell-topbar,
-  .shell-topbar {
-    left: 0}.shell-collapsed .shell-topbar:where(:not([data-ace-standard], [data-ace-standard] *)),.shell-topbar:where(:not([data-ace-standard], [data-ace-standard] *)){
-    padding-left: 82px
-  }
   .has-app-shell .main-content:where(:not([data-ace-standard], [data-ace-standard] *)),.has-app-shell.shell-collapsed .main-content:where(:not([data-ace-standard], [data-ace-standard] *)){
     padding-top: 82px
   }
 }
 @media (max-width: 640px) {
-  .shell-collapsed .shell-topbar:where(:not([data-ace-standard], [data-ace-standard] *)),.shell-topbar:where(:not([data-ace-standard], [data-ace-standard] *)){
-    min-height: 62px;
-    gap: 8px;
-    padding: 9px 12px 9px 74px
-  }
   .has-app-shell .main-content:where(:not([data-ace-standard], [data-ace-standard] *)),.has-app-shell.shell-collapsed .main-content:where(:not([data-ace-standard], [data-ace-standard] *)){
     padding-top: 76px
   }
@@ -3590,9 +3573,7 @@ body:not(.has-app-shell) .nav-link.active:where(:not([data-ace-standard], [data-
   display: grid;
   place-items: center;
   overflow: visible
-}
-.shell-brand a > img {
-  object-fit: contain}.shell-brand a > img:where(:not(.client-portal, .client-portal *)):where(:not([data-ace-standard], [data-ace-standard] *)){
+}.shell-brand a > img:where(:not(.client-portal, .client-portal *)):where(:not([data-ace-standard], [data-ace-standard] *)){
   filter: brightness(0) invert(1)
 }
 .shell-collapse:where(:not([data-ace-standard], [data-ace-standard] *)){
@@ -7329,29 +7310,6 @@ html[data-font-size="large"] body {
   display: none
 }
 @media (max-width: 640px) {
-  .has-app-shell .main-content:where(:not([data-ace-standard], [data-ace-standard] *)),.has-app-shell.shell-collapsed .main-content:where(:not([data-ace-standard], [data-ace-standard] *)){
-    padding-top: 14px
-  }
-  .user-dashboard .employee-dashboard-intro {
-    padding: 64px 18px 14px;
-    margin-bottom: 16px
-  }
-  .user-dashboard .employee-status-panel[data-state="idle"] {
-    gap: 14px;
-    padding: 20px 18px;
-    margin-bottom: 22px
-  }
-  .user-dashboard .employee-status-panel[data-state="idle"] .employee-status-copy h2 {
-    margin-bottom: 0;
-    font-size: 1.28rem
-  }
-  .user-dashboard .employee-status-panel[data-state="idle"] .employee-session-detail,
-  .user-dashboard .employee-status-panel[data-state="idle"] .employee-status-copy > p:last-child {
-    display: none
-  }
-  .employee-session-facts[hidden] {
-    display: none!important
-  }
 
   .time-entries-page .table-container .table tr.time-entry-row {
     padding: 0;
@@ -8571,7 +8529,6 @@ html[data-theme="dark"] {
   --ace-success: #69cbb1;
   --ace-success-bg: #123b34;
   --ace-warning: #e8bd6d;
-  --ace-warning-bg: #40331d;
   --ace-error: #ef9ba6;
   --ace-error-bg: #472a30;
   --ace-focus:var(--ring);
@@ -14256,10 +14213,6 @@ html[data-theme="dark"] .shell-global-result.shell-search-suggestion {
 html[data-theme="dark"] .shell-global-result.shell-search-suggestion .shell-search-result-avatar {
   background: #404040!important
 }
-html[data-theme="dark"] :is(.ace-select-menu,.ace-autocomplete-menu,.dropdown-menu,.select-options):where(:not(.client-portal, .client-portal *)){
-  background: var(--ace-surface-modal)!important;
-  border-color: var(--ace-border-strong)!important
-}
 html[data-theme="dark"] :is(.ace-select-option,.ace-autocomplete-option):where(:not(.client-portal, .client-portal *)):where(:not([data-ace-standard], [data-ace-standard] *)){
   color: var(--ace-text-primary)!important
 }
@@ -14428,7 +14381,6 @@ html[data-theme="dark"] .admin-dashboard .project-allocation-card .allocation-tr
   .admin-dashboard .stats-grid { gap: 10px; }
   .admin-dashboard .dashboard-insights-grid .analytics-card { padding: 17px; border-radius: 13px; }
   .dashboard-chart-header { flex-direction: column; }
-  .chart-range-control { width: 100%; }
   .chart-range-control .form-select { width: 100%; }
   .admin-dashboard .hours-line-chart { height: 210px; }
   .admin-dashboard .project-allocation-card .allocation-row { grid-template-columns: minmax(70px,.65fr) minmax(90px,1.45fr) auto; gap: 7px; }
@@ -14519,7 +14471,6 @@ html[data-theme="dark"] .admin-dashboard .project-allocation-card .allocation-tr
   border-radius: 0;
   box-shadow: none
 }
-.admin-dashboard .dashboard-header-stats .stat-card + .stat-card { border-left: 1px solid #e5e5e5; }
 .admin-dashboard .dashboard-header-stats .stat-card::after { display: none; }
 .admin-dashboard .dashboard-header-stats .stat-icon {
   width: 27px;
@@ -14604,8 +14555,6 @@ html[data-theme="dark"] :is(.modal-header,.modal-footer) { border-color: var(--a
 html[data-theme="dark"] .table-container { background: var(--ace-surface)!important; border-color: var(--ace-border)!important; }
 html[data-theme="dark"] .table :is(th,td) { border-color: var(--ace-border)!important; }
 html[data-theme="dark"] .table tbody tr:hover { background: var(--ace-surface-raised)!important; }
-html[data-theme="dark"] :is(.btn-secondary,.btn-outline):where(:not(.client-portal, .client-portal *)):where(:not([data-ace-standard], [data-ace-standard] *)){ color: var(--ace-text-primary)!important; background: var(--ace-surface-raised)!important; border-color: var(--ace-border-strong)!important}
-html[data-theme="dark"] :is(.btn-secondary,.btn-outline):hover:where(:not(.client-portal, .client-portal *)):where(:not([data-ace-standard], [data-ace-standard] *)){ background: #262626!important; border-color: #525252!important}
 
 /* Secondary navigation keeps sibling work together without adding another
    permanent sidebar item. Links remain real pages, so refresh and Back work. */
@@ -18082,7 +18031,7 @@ html[data-theme="dark"] [data-admin-view="projects"] .table-search,html[data-the
 #projectManagementModal.membership-manager .project-management-dialog{max-width:760px}
 .membership-manager .membership-section-title{display:flex;align-items:flex-start;gap:12px;margin-bottom:22px}.membership-section-title>img{padding:9px;box-sizing:content-box;background:var(--ace-accent-muted);border:1px solid var(--ace-border);border-radius:9px}.membership-section-title>img:where(:not([data-ace-standard], [data-ace-standard] *)){width:22px;height:22px}.membership-section-title h3{margin:1px 0 5px;font-size:15px}.membership-section-title p,.membership-section-caption{margin:0;color:var(--ace-text-secondary);font-size:12px;line-height:1.6}
 .membership-manager .membership-filters{grid-template-columns:1.4fr 1fr 1fr;gap:12px}.membership-manager .membership-selection-bar{margin:6px 0 10px}.membership-selection-summary{display:flex;align-items:center;gap:14px}.membership-selection-summary>strong{font-size:12px;white-space:nowrap;padding:5px 8px;background:var(--ace-accent-muted);border-radius:5px;color:var(--ace-text-primary)}.membership-text-button{width:auto!important}.membership-manager #memberClear:where(:not([data-ace-standard], [data-ace-standard] *)){border:0;background:transparent;box-shadow:none;padding:5px 0;font-size:12px;color:var(--ace-text-secondary);min-height:28px}.membership-manager .membership-candidates>label{padding:12px;gap:10px;transition:background .15s}.membership-candidates>label:has(input:checked){background:var(--ace-accent-muted)}.membership-candidates .membership-avatar{display:grid;place-items:center;width:32px;height:32px;flex:0 0 32px;font-size:12px;font-weight:600;color:var(--ace-accent);background:var(--ace-accent-muted);border:1px solid var(--ace-border);border-radius:50%}.membership-candidates small{font-size:12px;font-weight:400}.membership-pager[hidden]{display:none!important}
-.membership-manager .membership-import{padding:0;margin:18px 0 24px;background:transparent;border:1px dashed var(--ace-border);border-radius:8px}.membership-import summary{display:flex;align-items:center;gap:10px;padding:13px 14px;cursor:pointer;list-style:none}.membership-import summary::-webkit-details-marker{display:none}.membership-import summary>img:where(:not([data-ace-standard], [data-ace-standard] *)){width:19px;height:19px}.membership-import summary>span:nth-child(2){display:grid;gap:3px}.membership-import summary strong{font-size:12px;font-weight:600}.membership-import summary small{font-size:12px;color:var(--ace-text-secondary)}.membership-import-chevron{margin-left:auto;color:var(--ace-text-secondary)}.membership-import[open] .membership-import-chevron{transform:rotate(180deg)}.membership-import-body{padding:0 14px 14px}.membership-import-body>p{margin-top:0}.membership-import-body code{font-size:12px;color:var(--ace-text-primary)}.membership-upload{display:grid;grid-template-columns:24px 1fr;column-gap:10px;row-gap:4px;padding:14px;margin-bottom:8px;background:var(--ace-accent-muted);border:1px solid var(--ace-border);border-radius:7px;cursor:pointer}.membership-upload>img{grid-row:1/3;align-self:center}.membership-upload>img:where(:not([data-ace-standard], [data-ace-standard] *)){width:22px;height:22px}.membership-upload strong{font-size:12px;font-weight:600}.membership-upload span{font-size:12px;color:var(--ace-text-secondary);overflow-wrap:anywhere}.membership-upload:hover{border-color:var(--ace-accent)}.membership-file-input{position:absolute;width:1px;height:1px;opacity:0;clip-path:inset(50%)}.membership-import-body:has(.membership-file-input:focus-visible) .membership-upload{outline:2px solid var(--ace-accent);outline-offset:2px}.membership-manager .membership-history-heading{padding-top:20px;border-top:1px solid var(--ace-border);margin:0 0 14px;align-items:center}.membership-history-heading h3{font-size:14px;margin:0 0 4px}.membership-section-caption{font-size:12px}.membership-manager .membership-history-heading .client-tabs{gap:0;padding:3px;border:1px solid var(--ace-border);border-radius:7px;background:var(--ace-surface-raised);flex-shrink:0}.membership-history-heading .client-tabs button:where(:not([data-ace-standard], [data-ace-standard] *)){background:transparent;border:0;font-size:12px;padding:7px 10px}.membership-manager .membership-history-heading .client-tabs .is-active:where(:not([data-ace-standard], [data-ace-standard] *)){background:var(--ace-surface-modal);color:var(--ace-accent);box-shadow:0 1px 3px #00000012}.membership-manager #membershipList{border:1px solid var(--ace-border);border-radius:7px}.membership-manager #membershipList>.form-help{margin:0;padding:22px 14px;text-align:center;color:var(--ace-text-secondary);font-size:12px}.membership-manager .membership-table th{font-size:12px;font-weight:600;padding:9px 12px}.membership-manager .membership-table td{padding:12px;font-size:12px}.membership-manager .membership-table tbody tr:last-child td{border:0}.membership-manager .membership-table strong{display:block;margin-bottom:4px}.membership-manager .membership-table tbody tr:hover{background:var(--ace-accent-muted)}.membership-manager .membership-table small{font-weight:400;font-size:12px}.membership-manager .client-date-trigger{width:100%;min-height:42px;font-size:12px}.client-calendar-day:disabled:where(:not([data-ace-standard], [data-ace-standard] *)){opacity:.3;cursor:not-allowed}.client-calendar-day:disabled:hover:where(:not(.client-portal, .client-portal *)):where(:not([data-ace-standard], [data-ace-standard] *)){background:transparent}
+.membership-manager .membership-import{padding:0;margin:18px 0 24px;background:transparent;border:1px dashed var(--ace-border);border-radius:8px}.membership-import summary{display:flex;align-items:center;gap:10px;padding:13px 14px;cursor:pointer;list-style:none}.membership-import summary::-webkit-details-marker{display:none}.membership-import summary>img:where(:not([data-ace-standard], [data-ace-standard] *)){width:19px;height:19px}.membership-import summary>span:nth-child(2){display:grid;gap:3px}.membership-import summary strong{font-size:12px;font-weight:600}.membership-import summary small{font-size:12px;color:var(--ace-text-secondary)}.membership-import-chevron{margin-left:auto;color:var(--ace-text-secondary)}.membership-import[open] .membership-import-chevron{transform:rotate(180deg)}.membership-import-body{padding:0 14px 14px}.membership-import-body>p{margin-top:0}.membership-import-body code{font-size:12px;color:var(--ace-text-primary)}.membership-upload{display:grid;grid-template-columns:24px 1fr;column-gap:10px;row-gap:4px;padding:14px;margin-bottom:8px;background:var(--ace-accent-muted);border:1px solid var(--ace-border);border-radius:7px;cursor:pointer}.membership-upload>img{grid-row:1/3;align-self:center}.membership-upload>img:where(:not([data-ace-standard], [data-ace-standard] *)){width:22px;height:22px}.membership-upload strong{font-size:12px;font-weight:600}.membership-upload span{font-size:12px;color:var(--ace-text-secondary);overflow-wrap:anywhere}.membership-upload:hover{border-color:var(--ace-accent)}.membership-file-input{position:absolute;width:1px;height:1px;opacity:0;clip-path:inset(50%)}.membership-import-body:has(.membership-file-input:focus-visible) .membership-upload{outline:2px solid var(--ace-accent);outline-offset:2px}.membership-manager .membership-history-heading{padding-top:20px;border-top:1px solid var(--ace-border);margin:0 0 14px;align-items:center}.membership-history-heading h3{font-size:14px;margin:0 0 4px}.membership-section-caption{font-size:12px}.membership-manager .membership-history-heading .client-tabs{gap:0;padding:3px;border:1px solid var(--ace-border);border-radius:7px;background:var(--ace-surface-raised);flex-shrink:0}.membership-history-heading .client-tabs button:where(:not([data-ace-standard], [data-ace-standard] *)){background:transparent;border:0;font-size:12px;padding:7px 10px}.membership-manager .membership-history-heading .client-tabs .is-active:where(:not([data-ace-standard], [data-ace-standard] *)){background:var(--ace-surface-modal);color:var(--ace-accent);box-shadow:0 1px 3px #00000012}.membership-manager #membershipList{border:1px solid var(--ace-border);border-radius:7px}.membership-manager #membershipList>.form-help{margin:0;padding:22px 14px;text-align:center;color:var(--ace-text-secondary);font-size:12px}.membership-manager .membership-table th{font-size:12px;font-weight:600;padding:9px 12px}.membership-manager .membership-table td{padding:12px;font-size:12px}.membership-manager .membership-table tbody tr:last-child td{border:0}.membership-manager .membership-table strong{display:block;margin-bottom:4px}.membership-manager .membership-table tbody tr:hover{background:var(--ace-accent-muted)}.membership-manager .membership-table small{font-weight:400;font-size:12px}.membership-manager .client-date-trigger{width:100%;min-height:42px;font-size:12px}.client-calendar-day:disabled:hover:where(:not(.client-portal, .client-portal *)):where(:not([data-ace-standard], [data-ace-standard] *)){background:transparent}
 @media(max-width:600px){.membership-manager .membership-filters{grid-template-columns:1fr 1fr}.membership-manager .membership-filters>label:first-child{grid-column:1/-1}.membership-selection-summary{gap:9px}.membership-manager .membership-history-heading{align-items:flex-start;gap:10px;flex-wrap:wrap}.membership-manager .membership-table{min-width:400px}.membership-section-title p{font-size:12px}.membership-manager #projectLifecycleForm>.form-actions{flex-direction:row!important}.membership-manager #projectLifecycleForm>.form-actions .btn{width:auto!important}.membership-manager .membership-selection-bar{gap:8px}}
 @media(prefers-reduced-motion:reduce){.membership-manager .membership-candidates>label{transition:none}}
 
