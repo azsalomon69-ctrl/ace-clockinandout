@@ -36,7 +36,7 @@
 .client-result-empty p{max-width:390px;margin:0 auto;font-size:14px;line-height:1.8;color:var(--ace-text-secondary)}
 .client-result-empty>.btn{margin-top:20px}
 .client-result-loading{padding:28px 24px}.client-result-loading div{height:15px;border-radius:4px;background:var(--ace-surface-raised);margin:14px 0}.client-result-loading div:nth-child(2){width:85%}.client-result-loading div:nth-child(3){width:70%}
-.client-page .client-tabs{margin-top:8px}.client-page .client-table-head{padding:20px 22px}.client-page .client-table-head small{font-size:12px;line-height:1.6}.client-page .client-stats strong{font-weight:600}
+.client-page .client-tabs{margin-top:8px}.client-page .client-table-head{padding:20px 22px}.client-page .client-table-head small{line-height:1.6}.client-page .client-stats strong{font-weight:600}
 @keyframes client-state-pulse{50%{opacity:.45}}
 @media(prefers-reduced-motion:reduce){.client-state[aria-busy="true"] .client-state-icon{animation:none}}
 @media(max-width:600px){
@@ -119,12 +119,12 @@ body.client-page{display:block;min-height:100vh}
 .client-kpi-icon img:where(:not([data-ace-standard], [data-ace-standard] *)){width:17px;height:17px}
 
 .client-page .client-table-panel{border-radius:10px;box-shadow:var(--ace-shadow-xs)}
-.client-page .client-table-head{padding:17px 20px;align-items:center;flex-direction:row}
-.client-page .client-table-head h2{font-size:15px;font-weight:600;letter-spacing:-.25px;margin:0 0 5px}
+.client-page .client-table-head{padding:17px 20px;flex-direction:row}
+.client-page .client-table-head h2{font-weight:600;letter-spacing:-.25px;margin:0 0 5px}
 .client-page .client-table-head small{font-size:12px}
 .client-page .client-export-actions{gap:6px;width:auto}
 
-.client-page .client-table-panel th{font-size:12px;letter-spacing:.65px;padding:10px 16px;border-top:1px solid var(--ace-border);border-bottom:1px solid var(--ace-border);font-weight:600}
+.client-page .client-table-panel th{letter-spacing:.65px;padding:10px 16px;border-top:1px solid var(--ace-border);border-bottom:1px solid var(--ace-border);font-weight:600}
 .client-page .client-table-panel td{padding:13px 16px;font-size:12px;vertical-align:middle;line-height:1.5}
 .client-page .client-table-panel tbody tr{transition:background .15s}
 
