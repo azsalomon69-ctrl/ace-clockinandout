@@ -106,9 +106,6 @@ a:hover:where(:not([data-ace-standard], [data-ace-standard] *)) {
   width: 100%
 }
 .btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
   text-align: center;
   white-space: nowrap
 }
