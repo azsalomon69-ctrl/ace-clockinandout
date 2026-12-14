@@ -1,8 +1,37 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
-import {readFileSync} from 'node:fs';
+import {readFileSync,readdirSync} from 'node:fs';
+import {parse} from 'parse5';
 const source=readFileSync(new URL('../../frontend/js/script.js',import.meta.url),'utf8');
+test('each page with action controls loads the shared button styles and classifier',()=>{
+ const root=new URL('../../frontend/',import.meta.url);
+ let checked=0;
+ for(const file of readdirSync(root).filter(name=>name.endsWith('.html'))){
+  const html=readFileSync(new URL(file,root),'utf8');
+  let hasActions=false;
+  const visit=node=>{
+   const attrs=Object.fromEntries((node.attrs||[]).map(a=>[a.name,a.value]));
+   if(node.tagName==='button'||node.tagName==='input'&&['submit','button','reset'].includes(attrs.type)||node.tagName==='a'&&(attrs.class||'').split(/\s+/).includes('btn'))hasActions=true;
+   for(const child of node.childNodes||[])visit(child);
+  };
+  visit(parse(html));
+  if(!hasActions)continue;
+  checked++;
+  assert.match(html,/href="\/?css\/components\.css(?:[?" ])/ ,file+' must load the shared button stylesheet');
+  assert.match(html,/src="\/?js\/button-controls\.js(?:[?" ])/ ,file+' must classify its action controls');
+ }
+ assert(checked>0,'Application pages must be checked');
+});
+
+test('button icons use inline-start before a label and inline-end after it',()=>{
+ const buttons=readFileSync(new URL('../../frontend/js/button-controls.js',import.meta.url),'utf8');
+ const helper=buttons.slice(buttons.indexOf('    function inlineIconPosition('),buttons.indexOf('    function classify('));
+ const context=vm.createContext({});vm.runInContext(helper,context);
+ assert.equal(context.inlineIconPosition({nextSibling:{textContent:'Save changes',nextSibling:null}}),'inline-start');
+ assert.equal(context.inlineIconPosition({nextSibling:{textContent:'\n ',nextSibling:{textContent:'Download',nextSibling:null}}}),'inline-start');
+ assert.equal(context.inlineIconPosition({nextSibling:{textContent:'\n ',nextSibling:null}}),'inline-end');
+});
 test('action icons follow the action rather than a noun such as project or login',()=>{
  const fn=source.slice(source.indexOf('    function inferActionIcon('),source.indexOf('    const addActionButtonIcon',source.indexOf('    function inferActionIcon(')));
  const context=vm.createContext({inferIcon:()=> 'info'});vm.runInContext(fn,context);

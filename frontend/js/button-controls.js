@@ -9,6 +9,12 @@
     const authored = new WeakMap();
     const variants = ['default','secondary','outline','destructive','ghost','link'];
     const sizes = ['default','xs','sm','lg','icon','icon-xs','icon-sm','icon-lg'];
+    function inlineIconPosition(icon) {
+        for (let node = icon.nextSibling; node; node = node.nextSibling) {
+            if (node.textContent.trim()) return 'inline-start';
+        }
+        return 'inline-end';
+    }
     function classify(button) {
         if (!(button instanceof HTMLElement)) return;
         if (!authored.has(button)) authored.set(button, { variant:variants.includes(button.dataset.variant) ? button.dataset.variant : null, size:sizes.includes(button.dataset.size) ? button.dataset.size : null });
@@ -46,6 +52,11 @@
             button.dataset.slot = 'button';
             button.dataset.variant = explicit.variant || (button.matches(danger) ? 'destructive' : kind === 'primary' || (kind === 'icon' && button.matches('.btn-primary')) ? 'default' : ['outline','secondary','ghost','link'].includes(kind) ? kind : kind === 'provider' ? 'outline' : 'ghost');
             button.dataset.size = explicit.size || (kind === 'icon' ? (compact ? 'icon-sm' : button.matches('.btn-lg') ? 'icon-lg' : 'icon') : compact ? 'sm' : button.matches('.btn-lg') ? 'lg' : 'default');
+        }
+        if (!['composite','field'].includes(kind) && !iconOnly) {
+            for (const icon of button.querySelectorAll(':scope > img,:scope > svg,:scope > .btn-busy-spinner')) {
+                if (!icon.hasAttribute('data-icon')) icon.dataset.icon = inlineIconPosition(icon);
+            }
         }
         if (iconOnly && !button.getAttribute('aria-label') && !button.getAttribute('aria-labelledby')) {
             const file = button.querySelector('img')?.getAttribute('src')?.split('/').pop()?.replace('.svg','');

@@ -26,3 +26,9 @@ Neutral theme source: https://github.com/shadcn-ui/ui/blob/main/apps/v4/registry
 Buttons use weight 500 from the locally hosted Geist Sans variable font, from the official vercel/geist-font repository. Font license: frontend/assets/fonts/geist/OFL.txt. Extra small 12px, small 12.8px, default/large 14px; large changes height rather than enlarging text.
 
 Readability correction: global anchor color/hover rules exclude standardized action links, so buttons such as Manage Schedules inherit their variant foreground. Dark secondary (#0a0a0a) and outline (#101010) surfaces are deliberately darker than ACE raised cards. Dashboard desktop quick actions use content-sized flex items rather than four equal-width grid tracks; mobile keeps full-width targets.
+
+## Button coverage check — December 14, 2026
+
+Rechecked the official Base Button component and Nova Button styles at https://ui.shadcn.com/docs/components/base/button and the linked shadcn-ui/ui source repository. All 25 HTML pages containing native buttons load the shared classifier and stylesheet (250 static buttons; dynamic buttons are classified by the existing observer).
+
+Inline images/SVGs receive the documented data-icon placement when it was not authored. Compact corners and expanded states follow Nova styling. Busy actions render one spinner, including the existing native loading lifecycle, and respect reduced motion. Existing Google branding, chosen dark action surfaces, touch targets, font preferences and compound-control geometry remain intentional native adaptations. This is not an installation of the React Button component.
