@@ -130,6 +130,7 @@
         $('clientStateAction').textContent = kind === 'no-access' ? 'Check again' : 'Try again';
         $('clientStateIcon').src = kind === 'error' ? 'assets/icons/circle-alert.svg' : 'assets/icons/users.svg';
     }
+    let loadingView='';
     function setResultsLoading(loading) {
         $('clientWorkspace').classList.toggle('client-is-loading', loading);
         $('clientWorkspace').inert = loading;
@@ -140,8 +141,12 @@
             document.querySelectorAll('.client-export-menu:popover-open').forEach(menu=>menu.hidePopover());
             window.ACEClientDates?.close();
             const labels = tableLabels($('clientView').value === 'employees');
+            const keepRows=rows.length>0 && loadingView===String($('clientView').value);
+            if(!keepRows){
             $('clientTableHead').innerHTML = '<tr>' + labels.map(label => '<th>' + label + '</th>').join('') + '</tr>';
             $('clientRows').innerHTML = Array.from({length:skeletonRowCount}, () => '<tr class="client-skeleton-table-row" aria-hidden="true">' + labels.map((label,i) => '<td data-label="' + label + '"><span class="client-skeleton-cell' + (i===0 ? ' client-skeleton-person' : '') + '"></span></td>').join('') + '</tr>').join('');
+            }
+            loadingView=String($('clientView').value);
             $('clientTableScroll').hidden = false; $('clientResultEmpty').hidden = true; $('clientPagination').hidden = false;
             $('clientPrevious').disabled = $('clientNext').disabled = true;
             exportEnabled(false);

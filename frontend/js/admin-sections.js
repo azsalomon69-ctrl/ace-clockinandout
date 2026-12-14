@@ -651,6 +651,7 @@ function renderSectionMetrics(metrics) {
 // Paint interface copy without requesting records or trusting cached data.
 window.ACEPrepareAdminSection = function prepareAdminSection() {
   const key = document.body.dataset.adminView;
+  if(key==='projects' && window.ACEPrepareProjectManagementShell){window.ACEPrepareProjectManagementShell();window.ACEMountRelatedPageTabs?.();return;}
   if(document.getElementById('peopleDirectoryWorkspace')){window.ACEMountRelatedPageTabs?.();return;}
   const view = ADMIN_SECTION_CONFIG[key];
   if (!view) return;
@@ -1039,7 +1040,8 @@ document.addEventListener('DOMContentLoaded', renderAdminSection);
  const notify=(text,type='success')=>window.showToast(text,type);
  async function load(){
   const current=++version,body=document.getElementById('sectionTableBody');if(!body)return;
-  body.innerHTML='<tr><td colspan="6"><span class="project-list-loading">Loading projects…</span></td></tr>';
+  body.setAttribute('aria-busy','true');body.inert=true;
+  if(!body.children.length)body.innerHTML=Array.from({length:4},()=>'<tr class="skeleton-table-row" aria-hidden="true">'+Array.from({length:6},()=>'<td><span class="skeleton data-loading-line"></span></td>').join('')+'</tr>').join('');
   const params=new URLSearchParams({page,pageSize:25});for(const [id,key]of [['sectionSearch','q'],['projectStatusFilter','status'],['projectTypeFilter','type']]){const value=document.getElementById(id).value;if(value)params.set(key,value);}
   try{
    const [result,counts]=await Promise.all([request('/v1/projects?'+params),request('/v1/projects/summary')]);if(current!==version)return;
@@ -1052,6 +1054,7 @@ document.addEventListener('DOMContentLoaded', renderAdminSection);
    }).join(''):'<tr><td colspan="6"><div class="empty-state"><h3>No projects found</h3><p>Add a project or campaign, or change your filters.</p></div></td></tr>';
    document.getElementById('projectPage').textContent='Page '+page+' of '+Math.max(1,Math.ceil(total/25));document.getElementById('projectPrevious').disabled=page<=1;document.getElementById('projectNext').disabled=page*25>=total;
   }catch(error){if(current!==version)return;body.innerHTML='<tr><td colspan="6"><div class="empty-state"><h3>Projects unavailable</h3><p>'+esc(error.message||'Try refreshing the page.')+'</p></div></td></tr>';notify(error.message||'Could not load projects','error');}
+  if(current===version){body.setAttribute('aria-busy','false');body.inert=false;}
  }
  function makeModal(title){document.getElementById('projectManagementModal')?.remove();const modal=document.createElement('div');modal.id='projectManagementModal';modal.className='modal';modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.setAttribute('aria-labelledby','projectManagementTitle');modal.innerHTML='<div class="modal-content project-management-dialog"><header class="modal-header"><h2 class="modal-title" id="projectManagementTitle">'+esc(title)+'</h2><button type="button" class="modal-close" aria-label="Close">'+icon('x')+'</button></header><div class="modal-body" id="projectManagementContent"></div></div>';document.body.appendChild(modal);modal.querySelector('.modal-close').onclick=()=>closeModal(modal.id);modal.addEventListener('click',e=>{if(e.target===modal)closeModal(modal.id);});return modal;}
  async function edit(project){
@@ -1097,13 +1100,21 @@ async function manageEmployees(project){
 }
 
  async function view(project){const modal=makeModal(project.name),content=modal.querySelector('#projectManagementContent');content.innerHTML='<dl class="project-details">'+[['Type',project.type==='CAMPAIGN'?'Campaign':'Project'],['Status',project.status],['Dates',date(project.start_date)+' – '+date(project.end_date)],['Client',project.client_name||'—'],['Description',project.description||'—']].map(([label,value])=>'<div><dt>'+label+'</dt><dd>'+esc(value)+'</dd></div>').join('')+'</dl><h3>Assigned employees</h3><p id="projectMembers">Loading employees…</p><div class="form-actions"><button type="button" class="btn btn-outline" id="projectManageEmployees">Manage employees</button></div>';content.querySelector('#projectManageEmployees').onclick=()=>manageEmployees(project);openModal(modal.id);try{const [assignments,users]=await Promise.all([request('/v1/user-projects'),request('/v1/users')]);const ids=new Set(assignments.filter(a=>a.project_id===project.id).map(a=>a.user_id));content.querySelector('#projectMembers').textContent=users.filter(u=>ids.has(u.id)).map(u=>u.full_name||u.email).join(', ')||'No employees assigned.';}catch{content.querySelector('#projectMembers').textContent='Employee assignments unavailable.';}}
+ window.ACEPrepareProjectManagementShell=()=>{
+  const root=document.querySelector('[data-admin-view="projects"] #sectionTableBody');if(!root)return;
+  if(root.dataset.layoutPrepared)return;root.dataset.layoutPrepared='true';
+  root.closest('table').classList.add('project-management-table');
+  document.getElementById('sectionTitle').textContent='Projects & campaigns';document.getElementById('sectionDescription').textContent='Manage project details, dates and availability. Paused and archived work remains in attendance history.';document.getElementById('sectionTableTitle').textContent='Projects & campaigns';document.getElementById('sectionAction').textContent='+ New project / campaign';document.getElementById('sectionTableHead').innerHTML='<tr>'+['Project / campaign','Type','Dates','People','Status','Actions'].map(name=>'<th>'+name+'</th>').join('')+'</tr>';
+  const search=document.getElementById('sectionSearch');search.placeholder='Search projects and campaigns';const filters=document.createElement('div');filters.className='project-list-filters';filters.innerHTML='<label>Status<select id="projectStatusFilter" class="form-select"><option value="">All statuses</option><option value="ACTIVE">Active</option><option value="PAUSED">Paused</option><option value="ARCHIVED">Archived</option></select></label><label>Type<select id="projectTypeFilter" class="form-select"><option value="">All types</option><option value="PROJECT">Project</option><option value="CAMPAIGN">Campaign</option></select></label>';const searchField=document.createElement('label');searchField.className='project-search-field';const searchLabel=document.createElement('span');searchLabel.textContent='Search';search.before(searchField);searchField.append(searchLabel,search);searchField.after(filters);
+  const footer=document.createElement('div');footer.className='table-pagination project-list-pagination';footer.innerHTML='<button class="btn btn-sm btn-outline" id="projectPrevious" type="button">Previous</button><span id="projectPage"></span><button class="btn btn-sm btn-outline" id="projectNext" type="button">Next</button>';root.closest('.table-container').appendChild(footer);
+  document.getElementById('sectionStats').hidden=true;
+ };
  window.mountProjectManagement=async()=>{
   document.title='Projects & campaigns · ACE Outsource Solutions';
   const root=document.querySelector('[data-admin-view="projects"] #sectionTableBody');if(!root)return;if(root.dataset.projectManagement)return load();root.dataset.projectManagement='true';
-  root.closest('table').classList.add('project-management-table');
-  document.getElementById('sectionTitle').textContent='Projects & campaigns';document.getElementById('sectionDescription').textContent='Manage project details, dates and availability. Paused and archived work remains in attendance history.';document.getElementById('sectionTableTitle').textContent='Projects & campaigns';document.getElementById('sectionAction').textContent='+ New project / campaign';document.getElementById('sectionAction').onclick=()=>edit(null);document.getElementById('sectionTableHead').innerHTML='<tr>'+['Project / campaign','Type','Dates','People','Status','Actions'].map(name=>'<th>'+name+'</th>').join('')+'</tr>';
-  const search=document.getElementById('sectionSearch');search.placeholder='Search projects and campaigns';const filters=document.createElement('div');filters.className='project-list-filters';filters.innerHTML='<label>Status<select id="projectStatusFilter" class="form-select"><option value="">All statuses</option><option value="ACTIVE">Active</option><option value="PAUSED">Paused</option><option value="ARCHIVED">Archived</option></select></label><label>Type<select id="projectTypeFilter" class="form-select"><option value="">All types</option><option value="PROJECT">Project</option><option value="CAMPAIGN">Campaign</option></select></label>';const searchField=document.createElement('label');searchField.className='project-search-field';const searchLabel=document.createElement('span');searchLabel.textContent='Search';search.before(searchField);searchField.append(searchLabel,search);searchField.after(filters);
-  const footer=document.createElement('div');footer.className='table-pagination project-list-pagination';footer.innerHTML='<button class="btn btn-sm btn-outline" id="projectPrevious" type="button">Previous</button><span id="projectPage"></span><button class="btn btn-sm btn-outline" id="projectNext" type="button">Next</button>';root.closest('.table-container').appendChild(footer);
+  window.ACEPrepareProjectManagementShell();
+  document.getElementById('sectionAction').onclick=()=>edit(null);
+  const search=document.getElementById('sectionSearch'),filters=document.querySelector('.project-list-filters');
   let timer;search.addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(()=>{page=1;void load();},220);});filters.addEventListener('change',()=>{page=1;void load();});document.getElementById('projectPrevious').onclick=()=>{if(page>1){page--;void load();}};document.getElementById('projectNext').onclick=()=>{if(page*25<total){page++;void load();}};
   root.addEventListener('beforetoggle', e=>{
    const menu=e.target;if(!menu.classList.contains('project-row-menu')||e.newState!=='open')return;
