@@ -1825,7 +1825,7 @@ html[data-theme="dark"] :is(.app-sidebar,body:not(.has-app-shell) > .navbar) {
   border-color: var(--ace-border)!important;
   box-shadow: none
 }
-html[data-theme="dark"] :is(.dashboard-header,.welcome-section,.admin-section-header,.reports-header,.time-entries-header,.settings-header,.quick-actions,.filters-section,.dashboard-section,.recent-activity-section,.projects-section,.admin-remarks-section,.analytics-toolbar,.hero-section,.home-cta) {
+html[data-theme="dark"] :is(.dashboard-header,.welcome-section,.admin-section-header,.reports-header,.time-entries-header,.settings-header,.filters-section,.dashboard-section,.recent-activity-section,.projects-section,.admin-remarks-section,.analytics-toolbar,.hero-section,.home-cta) {
   background: var(--ace-page-subtle)!important;
   border-color: var(--ace-border)!important;
   box-shadow: none
