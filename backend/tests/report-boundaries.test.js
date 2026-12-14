@@ -71,7 +71,7 @@ test('export rows use the accepted shift timestamps and show late sync separatel
       UserId: 'employee', ClockInAt: '2026-11-10T09:00:00.000Z', ClockOutAt: '2026-11-10T19:00:00.000Z',
       ReceivedAt: '2026-11-10T19:03:00.000Z', DurationSeconds: 36000, QueuedClockSyncedLate: true
     }],
-    reportDateTime: value => value, formatDuration: value => String(value)
+    reportDateTime: value => value, formatDuration: value => String(value), formatClockDuration: value => String(value)
   });
   vm.runInContext(frontend.slice(frontend.indexOf('function projectActivityText('), frontend.indexOf('function openProjectActivityModal(')) + '\n' + frontend.slice(begin, frontend.indexOf('async function exportExcelReport(', begin)), context);
   const [, row] = context.reportWorkbookData({});
@@ -108,4 +108,13 @@ test('invalid saved-report export modes are rejected before accessing data',asyn
   });
   await handler({body:{dateFrom:'2026-11-01',dateTo:'2026-11-25',filters:{exportMode:'INVALID'}},profile:{id:'admin'}},{},error=>{throw error;});
   assert.equal(status,400);
+});
+
+
+test('open shift exports freeze duration at generation time and completed shifts keep recorded seconds',()=>{
+ const frontend=readFileSync(new URL('../../frontend/js/script.js',import.meta.url),'utf8');
+ const begin=frontend.indexOf('function entryWorkedSeconds(');
+ const context=vm.createContext({});vm.runInContext(frontend.slice(begin,frontend.indexOf('function currentShiftActivity(',begin)),context);
+ assert.equal(context.entryWorkedSeconds({ClockInAt:'2026-11-01T00:00:00Z'},'2026-11-02T01:01:01Z'),90061);
+ assert.equal(context.entryWorkedSeconds({ClockInAt:'2026-11-01T00:00:00Z',ClockOutAt:'2026-11-02T00:00:00Z',DurationSeconds:42},'2026-12-14T00:00:00Z'),42);
 });

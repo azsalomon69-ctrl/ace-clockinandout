@@ -1068,10 +1068,10 @@ html[data-theme="dark"] .entry-activity-popover .entry-activity-line time:where(
 .export-mode-trigger { cursor: pointer; }
 .export-mode-popover { max-width: 310px; }
 .export-mode-options { display: grid; gap: 5px; padding: 8px; }
-.export-mode-options > button { display: grid; width: 100%; text-align: left; }.export-mode-options > button:where(:not([data-ace-standard], [data-ace-standard] *)){ gap: 4px; padding: 12px; border: 1px solid transparent; border-radius: 10px; background: transparent; color: inherit; cursor: pointer}
+.export-mode-options > button { display: grid; grid-template-columns: minmax(0, 1fr); justify-content: stretch; justify-items: start; align-content: center; gap: 4px; width: 100%; height: auto; min-height: 56px; padding: 10px 12px; text-align: left; white-space: normal; }.export-mode-options > button:where(:not([data-ace-standard], [data-ace-standard] *)){ gap: 4px; padding: 12px; border: 1px solid transparent; border-radius: 10px; background: transparent; color: inherit; cursor: pointer}
 .export-mode-options > button:hover:where(:not([data-ace-standard], [data-ace-standard] *)),.export-mode-options > button:focus-visible:where(:not([data-ace-standard], [data-ace-standard] *)){ background: color-mix(in srgb, #737373 12%, transparent); border-color: #d4d4d4; outline: none}
-.export-mode-options strong { font-size: .84rem; }
-.export-mode-options span { font-size:12px; opacity: .75; line-height: 1.4; }
+.export-mode-options strong { display: block; width: 100%; text-align: left; font-size: .84rem; }
+.export-mode-options span { display: block; width: 100%; text-align: left; font-size:12px; opacity: .75; line-height: 1.4; }
 
 .manual-entry-content { width: min(100%, 620px); }
 .manual-entry-kicker { margin: 0 0 5px; font-size:12px; font-weight: 700; letter-spacing: .1em; color: var(--ace-text-secondary, #737373); }

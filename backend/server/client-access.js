@@ -60,15 +60,24 @@ export function registerClientRoutes(app,{db,authenticate,adminOnly,fail,audit})
    return res.set('Cache-Control','no-store').json({...data,export_view:args.p_view,from:args.p_from,to:args.p_to,exportTimeZone,activity_items:detail.items});
   }
   const planned=req.body.reporting==='PLANNED';
+  const generatedAt=new Date().toISOString();
+  const duration=value=>{const n=Math.max(0,Math.floor(Number(value)||0));return Math.floor(n/3600)+'h '+String(Math.floor(n%3600/60)).padStart(2,'0')+'m '+String(n%60).padStart(2,'0')+'s';};
   const rows=summary?[['Employee','Projects','Shifts','Working now','Worked seconds']]:[['Employee','Project','Clock in ('+zoneLabel+')','Clock out ('+zoneLabel+')','Worked seconds','Status','Recorded activities']];
   const time=value=>value?new Intl.DateTimeFormat('en-GB',{timeZone:exportTimeZone,day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true,timeZoneName:'shortOffset'}).format(new Date(value)).replace(/\b(am|pm)\b/g,value=>value.toUpperCase()):'';
-  for(const row of data.items)if(summary)rows.push([safeSpreadsheetText(row.employee_name),safeSpreadsheetText((row.project_names||[]).join('; ')),row.shifts,row.active,row.worked_seconds]);else rows.push([safeSpreadsheetText(row.employee_name),safeSpreadsheetText(row.project_name),time(row.clock_in_at),time(row.clock_out_at),row.worked_seconds,row.clock_out_at?'Completed':'Active',safeSpreadsheetText(row.activities.map(a=>a.description+' ['+time(a.started_at)+' – '+(a.ended_at?time(a.ended_at):'Active')+'] ('+(a.ended_at?Number(a.duration_seconds)||0:Math.max(0,Math.floor((Date.now()-Date.parse(a.started_at))/1000)))+' seconds)').join('; '))]);
+  for(const row of data.items)if(summary)rows.push([safeSpreadsheetText(row.employee_name),safeSpreadsheetText((row.project_names||[]).join('; ')),row.shifts,row.active,row.worked_seconds]);else rows.push([safeSpreadsheetText(row.employee_name),safeSpreadsheetText(row.project_name),time(row.clock_in_at),time(row.clock_out_at),row.worked_seconds,row.clock_out_at?'Completed':'Active',safeSpreadsheetText((row.activities||[]).map(a=>a.description+' ['+time(a.started_at)+' – '+(a.ended_at?time(a.ended_at):'Active')+'] ('+(a.ended_at?Number(a.duration_seconds)||0:Math.max(0,Math.floor((Date.now()-Date.parse(a.started_at))/1000)))+' seconds)').join('; '))]);
   if(planned){const columns=summary?['Planned seconds','Late arrivals','Absences']:['Planned start ('+zoneLabel+')','Planned end ('+zoneLabel+')','Difference minutes','Attendance status'];rows[0].push(...columns);data.items.forEach((row,i)=>rows[i+1].push(...(summary?[row.planned_seconds||0,row.late||0,row.absences||0]:[time(row.planned_start_at),time(row.planned_end_at),row.difference_minutes??'',row.attendance_status||''])));if(!summary)data.items.forEach((row,i)=>{if(!row.clock_in_at)rows[i+1][5]='Not clocked in';});}
   if(summary){rows[0].push('Export time zone');for(let i=1;i<rows.length;i++)rows[i].push(zoneLabel);}
+  rows[0].push('Worked time (h m s)','Exported at ('+zoneLabel+')','Duration basis');
+  data.items.forEach((row,i)=>rows[i+1].push(duration(row.worked_seconds),time(generatedAt),summary?(row.active?'Includes open shifts; provisional':'Recorded completed time'):(row.clock_in_at&&!row.clock_out_at?'Open shift; provisional':'Recorded time')));
   await audit(req,'CLIENT_EXPORT','REPORT',null,`Exported ${data.total} authorized shifts as ${format} (${exportTimeZone})`);
-  res.set('Cache-Control','no-store').attachment('client-attendance.'+format.toLowerCase());
+  res.set('Cache-Control','no-store').attachment('client-attendance-'+args.p_from+'-to-'+args.p_to+'.'+format.toLowerCase());
   if(format==='CSV')return res.type('text/csv').send('\uFEFF'+rows.map(row=>row.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n'));
-  const book=XLSX.utils.book_new();XLSX.utils.book_append_sheet(book,XLSX.utils.aoa_to_sheet(rows),'Attendance');
+  const book=XLSX.utils.book_new(),sheet=XLSX.utils.aoa_to_sheet(rows);
+  sheet['!cols']=rows[0].map(label=>({wch:/activities/i.test(label)?70:/clock|planned start|planned end|exported at/i.test(label)?36:28}));
+  sheet['!autofilter']={ref:XLSX.utils.encode_range({r:0,c:0},{r:Math.max(0,rows.length-1),c:rows[0].length-1})};
+  XLSX.utils.book_append_sheet(book,sheet,'Attendance');
+  const info=XLSX.utils.aoa_to_sheet([['ACE attendance export',''],['From (Philippine date)',args.p_from],['To (Philippine date, inclusive)',args.p_to],['Timestamp zone',exportTimeZone],['Generated at',time(generatedAt)],['Rows exported',data.items.length],['View',summary?'Employee totals':'Shifts'],['Duration units','Worked seconds are numeric; worked time includes hours, minutes and seconds.'],['Open shifts','Provisional; recorded hours may continue increasing until clock-out.'],['Scope','Only records authorized by the selected filters.']]);
+  info['!cols']=[{wch:32},{wch:90}];XLSX.utils.book_append_sheet(book,info,'Report information');
   res.type('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet').send(XLSX.write(book,{type:'buffer',bookType:'xlsx'}));
  }catch(e){try{errors(res,e);}catch(error){next(error);}}});
  app.get('/v1/admin/client-access',authenticate,adminOnly,async(req,res,next)=>{try{

@@ -316,6 +316,12 @@
         const report = $('printableReport'); report.replaceChildren();
         const add = (tag,text,parent = report,className) => { const node = document.createElement(tag); node.textContent = text; if (className) node.className = className; parent.appendChild(node); return node; };
         const section = title => { const block = add('section','',report,'print-report-table'); add('h2',title,block); return block; };
+        add('h1','ACE · Attendance report');
+        add('p','Period: '+data.from+' – '+data.to+' · Date filters use Philippine time.');
+        add('p','Generated: '+time(new Date().toISOString()));
+        const open=(data.activity_items||[]).filter(row=>row.clock_in_at&&!row.clock_out_at).length;
+        add('p',(data.activity_items||[]).length+' shifts · '+open+' open shifts');
+        if(open)add('p','Provisional totals include open shifts. Imported open shifts may need review.');
         add('p','Times shown in '+(zone==='Asia/Jerusalem'?'Israel time · Asia/Jerusalem':'Philippine time · Asia/Manila'),report);
         if (data.export_view === 'employees') {
             const block = section('Employee totals'),total = add('p','',block); add('strong','Total worked: ',total); total.append(document.createTextNode(hours(data.worked_seconds)));
