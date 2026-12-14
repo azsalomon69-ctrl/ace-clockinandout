@@ -25,15 +25,16 @@ const duration = seconds => { const safe = Math.max(0, Number(seconds) || 0); re
 const icon = (name, className = 'ui-icon') => '<img class="' + className + '" src="assets/icons/' + name + '.svg" alt="" aria-hidden="true">';
 const emptyTable = (title, message, colspan) => '<tr class="table-empty-row"><td colspan="' + colspan + '"><div class="empty-state empty-state-compact"><div class="empty-state-icon">' + icon('folder') + '</div><h3>' + esc(title) + '</h3><p>' + esc(message) + '</p></div></td></tr>';
 
-function renderAttendanceLedgerRow(record,index){
- const stamp=value=>value?'<strong>'+esc(formatAppTime(value))+'</strong><small>'+esc(formatAppDate(value))+'</small>':'';
+function renderAttendanceLedgerRow(record,index,pending=false){
+ const line='<span class="skeleton data-loading-line" aria-hidden="true"></span>';
+ const stamp=value=>pending?line:value?'<strong>'+esc(formatAppTime(value))+'</strong><small>'+esc(formatAppDate(value))+'</small>':'';
  let photo='';try{const url=new URL(record.avatarUrl);if(['http:','https:'].includes(url.protocol))photo=url.href;}catch{}
- const name=record.userRole==='USER'?'<a class="admin-employee-profile-link" href="employee-profile.html?user='+encodeURIComponent(record.userId)+'">'+esc(record.cells[0])+'</a>':'<strong>'+esc(record.cells[0])+'</strong>';
+ const name=pending?line:record.userRole==='USER'?'<a class="admin-employee-profile-link" href="employee-profile.html?user='+encodeURIComponent(record.userId)+'">'+esc(record.cells[0])+'</a>':'<strong>'+esc(record.cells[0])+'</strong>';
  const remarks=record.remarks||[],last=remarks.at(-1),role=record.userRole==='ADMIN'?'Administrator':record.userRole==='CLIENT'?'Client':'Employee';
- return '<tr class="admin-collapsible-row attendance-row"><td class="attendance-person"><span class="attendance-person-identity"><span class="attendance-avatar">'+esc(record.cells[0].trim().slice(0,1).toUpperCase())+(photo?'<img data-attendance-photo src="'+esc(photo)+'" alt="">':'')+'</span><span>'+name+'<small>'+role+(record.syncedLate?' · Synced late':'')+'</small></span></span></td><td class="attendance-project"><span class="attendance-project-name">'+esc(record.cells[1]==='—'?'No project':record.cells[1])+'</span>'+(window.ACEActivitySummary?.(record.activities)||'')+(window.ACEPlanningSummary?.({Planning:record.planning})||'')+'</td><td class="attendance-clock"><dl><div><dt>In</dt><dd>'+stamp(record.clockInAt)+'</dd></div><div><dt>Out</dt><dd>'+(record.clockOutAt?stamp(record.clockOutAt):'<span class="attendance-running"><i></i>Clocked in</span>')+'</dd></div></dl></td><td class="attendance-worked"><strong>'+esc(record.cells[4])+'</strong><small>'+(record.clockOutAt?'Worked time':'Elapsed snapshot')+'</small>'+(record.cells[5]&&record.cells[5]!=='—'?'<span class="attendance-overtime">'+esc(record.cells[5])+' overtime approved</span>':'')+'</td><td class="attendance-feedback"><button class="attendance-feedback-button admin-entry-remarks-open" type="button" data-row="'+index+'">'+icon(remarks.length?'message-circle-more':'message-circle-plus')+(remarks.length?remarks.length+' remark'+(remarks.length===1?'':'s'):'Add remark')+'</button>'+(last?'<span class="attendance-feedback-preview" title="'+esc(last.text)+'">'+esc(last.text)+'</span><small>'+(last.seenAt?'Seen by employee':'Not seen yet')+'</small>':'')+'</td><td class="attendance-actions">'+action(record.cells.at(-1),index,'entries',record)+'</td></tr>';
+ return '<tr'+(pending?' aria-hidden="true"':'')+' class="admin-collapsible-row attendance-row"><td class="attendance-person"><span class="attendance-person-identity"><span class="attendance-avatar">'+(pending?line:esc(record.cells[0].trim().slice(0,1).toUpperCase()))+(photo?'<img data-attendance-photo src="'+esc(photo)+'" alt="">':'')+'</span><span>'+name+'<small>'+(pending?line:role)+(record.syncedLate?' · Synced late':'')+'</small></span></span></td><td class="attendance-project"><span class="attendance-project-name">'+(pending?line:esc(record.cells[1]==='—'?'No project':record.cells[1]))+'</span>'+(window.ACEActivitySummary?.(record.activities)||'')+(window.ACEPlanningSummary?.({Planning:record.planning})||'')+'</td><td class="attendance-clock"><dl><div><dt>In</dt><dd>'+stamp(record.clockInAt)+'</dd></div><div><dt>Out</dt><dd>'+(pending?line:record.clockOutAt?stamp(record.clockOutAt):'<span class="attendance-running"><i></i>Clocked in</span>')+'</dd></div></dl></td><td class="attendance-worked"><strong>'+(pending?line:esc(record.cells[4]))+'</strong><small>'+(pending?line:record.clockOutAt?'Worked time':'Elapsed snapshot')+'</small>'+(record.cells[5]&&record.cells[5]!=='—'?'<span class="attendance-overtime">'+esc(record.cells[5])+' overtime approved</span>':'')+'</td><td class="attendance-feedback"><button class="attendance-feedback-button admin-entry-remarks-open" type="button" data-row="'+index+'">'+icon(remarks.length?'message-circle-more':'message-circle-plus')+(remarks.length?remarks.length+' remark'+(remarks.length===1?'':'s'):'Add remark')+'</button>'+(last?'<span class="attendance-feedback-preview" title="'+esc(last.text)+'">'+esc(last.text)+'</span><small>'+(last.seenAt?'Seen by employee':'Not seen yet')+'</small>':'')+'</td><td class="attendance-actions">'+(pending?'<button class="btn btn-outline btn-sm" type="button" disabled>Actions</button>':action(record.cells.at(-1),index,'entries',record))+'</td></tr>';
 }
 
-function renderActiveEntriesPanel(records = [], total = records.length, failed = false) {
+function renderActiveEntriesPanel(records = [], total = records.length, failed = false, pending = false) {
   let panel = document.getElementById('activeEntriesPanel');
   const table = document.querySelector('.admin-section-page .table-container');
   if (!table) return;
@@ -51,12 +52,12 @@ function renderActiveEntriesPanel(records = [], total = records.length, failed =
       });
     }
   }
-  panel.hidden = failed; if (failed) return;
+  panel.hidden = failed; panel.setAttribute('aria-busy',String(pending)); if (failed) return;
   const wasOpen = panel.querySelector('details')?.open || window.location.hash === '#activeEntriesPanel';
   const employeeEntries = records.filter(record => record.userRole === 'USER');
   const adminEntries = records.length - employeeEntries.length;
   const entryCards = employeeEntries.map(record => '<article class="active-entry-card"><div class="active-entry-identity"><span class="active-entry-avatar" aria-hidden="true">' + esc(record.cells[0].trim().slice(0, 1).toUpperCase()) + (record.avatarUrl ? '<img src="' + esc(record.avatarUrl) + '" alt="" onerror="this.remove()">' : '') + '</span><div><strong>' + esc(record.cells[0]) + '</strong><span>' + (record.cells[1] === '—' ? 'No project assigned' : esc(record.cells[1])) + '</span></div></div><dl class="active-entry-meta"><div><dt>Clocked in</dt><dd>' + esc(time(record.clockInAt)) + '</dd></div><div><dt>Current time</dt><dd>' + esc(record.cells[4]) + '</dd></div></dl>' + (window.ACEActivitySummary?.(record.activities) || '')+(window.ACEPlanningSummary?.({Planning:record.planning}) || '') + '<div class="active-entry-actions"><button class="btn btn-sm btn-outline active-entry-remark" type="button" data-entry-id="' + esc(record.id) + '">' + icon('message-circle-more') + (record.remarks?.length ? 'Open remarks' : 'Add remark') + '</button><button class="btn btn-sm btn-danger active-entry-stop" type="button" data-entry-id="' + esc(record.id) + '">' + icon('log-out') + 'Stop clock</button></div></article>').join('');
-  panel.innerHTML = '<details class="attendance-active-disclosure"'+(wasOpen?' open':'')+'><summary><span class="attendance-active-symbol">'+icon('timer')+'</span><span><strong id="activeEntriesTitle">Clocked-in employees</strong><small>Current snapshot · refresh for updates</small></span><span class="attendance-active-count">'+employeeEntries.length+(total>records.length?'+':'')+' active</span>'+icon('chevron-down')+'</summary><div class="attendance-active-body"><div class="active-entries-list">'+(entryCards||'<div class="active-entries-empty">'+icon('check')+'<div><strong>No employees are clocked in</strong><span>Active shifts will appear after a refresh.</span></div></div>')+'</div>'+(adminEntries?'<p class="active-entries-note">'+adminEntries+' administrator shift'+(adminEntries===1?' is':'s are')+' active and can be managed from the administrator account.</p>':'')+(total>records.length?'<p class="active-entries-note">Showing the first '+records.length+' active entries. Use the Clocked in filter below to review all matching entries.</p>':'')+'</div></details>';
+  panel.innerHTML = '<details class="attendance-active-disclosure"'+(wasOpen?' open':'')+'><summary><span class="attendance-active-symbol">'+icon('timer')+'</span><span><strong id="activeEntriesTitle">Clocked-in employees</strong><small>Current snapshot · refresh for updates</small></span><span class="attendance-active-count">'+(pending?'<span class="skeleton attendance-metric-skeleton" aria-hidden="true"></span>':employeeEntries.length+(total>records.length?'+':'')+' active')+'</span>'+icon('chevron-down')+'</summary><div class="attendance-active-body"><div class="active-entries-list">'+(entryCards||'<div class="active-entries-empty">'+icon('check')+'<div><strong>No employees are clocked in</strong><span>Active shifts will appear after a refresh.</span></div></div>')+'</div>'+(adminEntries?'<p class="active-entries-note">'+adminEntries+' administrator shift'+(adminEntries===1?' is':'s are')+' active and can be managed from the administrator account.</p>':'')+(total>records.length?'<p class="active-entries-note">Showing the first '+records.length+' active entries. Use the Clocked in filter below to review all matching entries.</p>':'')+'</div></details>';
   panel.querySelectorAll('.active-entry-remark').forEach(button => button.addEventListener('click', () => {
     const record = employeeEntries.find(item => item.id === button.dataset.entryId);
     if (record) openEntryFeedback(record);
@@ -659,9 +660,15 @@ window.ACEPrepareAdminSection = function prepareAdminSection() {
   document.getElementById('sectionTitle').textContent = view.title;
   const description = document.getElementById('sectionDescription');
   if (description) description.textContent = view.description;
-  document.getElementById('sectionTableTitle').textContent = view.title;
+  document.getElementById('sectionTableTitle').textContent = key==='entries'?'Shift history':view.title;
   document.getElementById('sectionTableHead').innerHTML = '<tr>' + view.columns.map(column => '<th>' + esc(column) + '</th>').join('') + '</tr>';
   window.ACEMountRelatedPageTabs?.();
+  if(key==='entries'){
+    window.ACEPrepareCardTips?.(document.querySelector('.attendance-page-heading'));
+    if(!document.getElementById('activeEntriesPanel'))renderActiveEntriesPanel([],0,false,true);
+    const body=document.getElementById('sectionTableBody');
+    if(!body.children.length)body.innerHTML=Array.from({length:4},(_,i)=>renderAttendanceLedgerRow({cells:['','','','','','',''],remarks:[],activities:[]},i,true)).join('');
+  }
   const actionButton = document.getElementById('sectionAction'); actionButton.hidden = !view.action;
   if (view.action) actionButton.innerHTML = icon(view.actionIcon) + view.action;
 
@@ -717,7 +724,7 @@ async function renderAdminSection() {
   if (existingAction?.parentNode) existingAction.parentNode.replaceChild(existingAction.cloneNode(true), existingAction);
   const existingSearch = document.getElementById('sectionSearch');
   if (existingSearch?.parentNode) existingSearch.parentNode.replaceChild(existingSearch.cloneNode(true), existingSearch);
-  document.getElementById('deletedTimeEntriesButton')?.remove();
+
   document.getElementById('queuedClockReviewLink')?.remove();
   if (key === 'entries' && AppState.currentUser?.QueuedClockReviewsEnabled) {
     const link = document.createElement('a');
@@ -725,7 +732,7 @@ async function renderAdminSection() {
     link.className = 'btn btn-outline';
     link.href = '/queued-clock-reviews';
     link.innerHTML = icon('timer') + 'Clock sync review';
-    document.getElementById('sectionAction')?.after(link);
+    const toolbar=document.querySelector('.time-entry-toolbar');if(toolbar)toolbar.prepend(link);else document.getElementById('sectionAction')?.after(link);
   }
   const view = { ...config, records: [], stats: [], total: 0 };
   try { await applyLiveData(key, view, serverPaged ? pageState : null, activeFilters); } catch (error) { showToast(error.message || 'Could not load live data.', 'error'); if (key === 'entries') { view.loadError = true; view.stats = [['—','Worked · this page'],['—','Open entries · company'],['—','Matching entries']]; } if (key === 'inquiries') { document.getElementById('sectionTableBody').innerHTML = emptyTable('Could not load inquiries', 'Please refresh to try again.', view.columns.length); return; } }
@@ -735,10 +742,10 @@ async function renderAdminSection() {
   }
   document.title = view.title + ' · ACE Outsource Solutions';
   window.ACEPrepareAdminSection();
-  document.querySelectorAll('.admin-user-filters').forEach(node => node.remove());
+  if(key!=='entries')document.querySelectorAll('.admin-user-filters').forEach(node => node.remove());
   const actionButton = document.getElementById('sectionAction');
   if (key === 'entries') {
-    const deletedButton = document.createElement('button');
+    const deletedButton = document.getElementById('deletedTimeEntriesButton') || document.createElement('button');
     deletedButton.id = 'deletedTimeEntriesButton';
     deletedButton.className = 'btn btn-outline';
     deletedButton.type = 'button';
@@ -753,7 +760,7 @@ async function renderAdminSection() {
     }
     const reviewLink = document.getElementById('queuedClockReviewLink');
     toolbar.append(...(reviewLink ? [reviewLink] : []), deletedButton, actionButton);
-    deletedButton.addEventListener('click', () => openDeletedTimeEntriesModal(deletedButton));
+    deletedButton.onclick = () => openDeletedTimeEntriesModal(deletedButton);
   }
   renderSectionMetrics(view.stats);
   if (key === 'entries') renderActiveEntriesPanel(view.activeRecords || [], view.activeTotal, view.loadError);
@@ -957,8 +964,13 @@ async function renderAdminSection() {
   if (key === 'entries') {
     const employees = [...new Set([...(AppState.users||[]).map(user=>user.FullName).filter(Boolean),...view.records.map(record=>record.cells[0]),activeFilters.employee].filter(Boolean))].sort((a,b)=>a.localeCompare(b));
     const projects = [...new Set([...(AppState.projects||[]).map(project=>project.ProjectName),...view.records.map(record=>record.cells[1]),activeFilters.project].filter(name=>name&&name!=='—'))].sort((a,b)=>a.localeCompare(b));
-    const filters = document.createElement('div'); filters.className = 'admin-user-filters admin-entry-filters';
+    const filters = document.querySelector('.admin-entry-filters') || document.createElement('div'); filters.className = 'admin-user-filters admin-entry-filters';
+    if(!filters.querySelector('#entryEmployeeFilter')){
     filters.innerHTML = '<label>Employee<select class="form-select" id="entryEmployeeFilter"><option value="">All employees</option>'+employees.map(name=>'<option value="'+esc(name)+'">'+esc(name)+'</option>').join('')+'</select></label><label>Project<select class="form-select" id="entryProjectFilter"><option value="">All projects</option>'+projects.map(name=>'<option value="'+esc(name)+'">'+esc(name)+'</option>').join('')+'</select></label><label>Feedback<select class="form-select" id="entryRemarksFilter"><option value="">All entries</option><option value="with">With remarks</option><option value="without">No remarks</option></select></label>';
+    }else{
+      filters.querySelector('#entryEmployeeFilter').innerHTML='<option value="">All employees</option>'+employees.map(name=>'<option value="'+esc(name)+'">'+esc(name)+'</option>').join('');
+      filters.querySelector('#entryProjectFilter').innerHTML='<option value="">All projects</option>'+projects.map(name=>'<option value="'+esc(name)+'">'+esc(name)+'</option>').join('');
+    }
     const host=document.querySelector('.attendance-filter-bar'),clear=document.getElementById('clearEntryFilters'),anchor=clear?.closest('.ace-disabled-action')||clear;if(host)host.insertBefore(filters,anchor?.parentNode===host?anchor:null);else search.insertAdjacentElement('beforebegin',filters);
     employeeFilter=filters.querySelector('#entryEmployeeFilter');projectFilter=filters.querySelector('#entryProjectFilter');remarksFilter=filters.querySelector('#entryRemarksFilter');
     employeeFilter.value=activeFilters.employee||'';projectFilter.value=activeFilters.project||'';remarksFilter.value=activeFilters.remarks||'';

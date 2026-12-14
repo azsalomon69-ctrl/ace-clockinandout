@@ -23,3 +23,19 @@ test('project preparation and mounted page share one shell builder',()=>{
  assert.equal((source.match(/footer.className='table-pagination project-list-pagination'/g)||[]).length,1);
  assert.doesNotMatch(source,/colspan="6"><span class="project-list-loading">/);
 });
+
+test('Time entries renders pending values through its real attendance row component',()=>{
+ const source=read('admin-sections.js');const begin=source.indexOf('function renderAttendanceLedgerRow('),end=source.indexOf('function renderActiveEntriesPanel(',begin);
+ const context=vm.createContext({window:{},URL,esc:v=>String(v??''),icon:()=>'',formatAppTime:()=> '08:00',formatAppDate:()=> '14 Dec 2026',action:()=>'<button>Actions</button>'});
+ vm.runInContext(source.slice(begin,end),context);
+ const record={cells:['Employee','Project','','','01:00:00','','Actions'],remarks:[],activities:[],userRole:'USER',userId:'employee',clockInAt:'2026-12-14T00:00:00Z'};
+ const loading=context.renderAttendanceLedgerRow({...record,cells:['','','','','','','']},0,true),loaded=context.renderAttendanceLedgerRow(record,0);
+ const classes=html=>[...html.matchAll(/<td class="([^"]+)"/g)].map(match=>match[1]);
+ assert.deepEqual(classes(loading),classes(loaded));assert.equal(classes(loading).length,6);assert.match(loading,/skeleton data-loading-line/);assert.doesNotMatch(loading,/Clocked in/);
+});
+test('Time entries has real filters and deleted-entry action before scripts fetch records',()=>{
+ const html=readFileSync(new URL('../../frontend/admin-time-entries.html',import.meta.url),'utf8');
+ for(const id of ['entryEmployeeFilter','entryProjectFilter','entryRemarksFilter','deletedTimeEntriesButton'])assert.ok(html.includes('id="'+id+'"'),id);
+ const source=read('admin-sections.js');const prepare=source.slice(source.indexOf('window.ACEPrepareAdminSection ='),source.indexOf('async function renderAdminSection()'));
+ assert.match(prepare,/renderActiveEntriesPanel\(\[\],0,false,true\)/);assert.match(prepare,/renderAttendanceLedgerRow/);assert.match(prepare,/ACEPrepareCardTips/);
+});

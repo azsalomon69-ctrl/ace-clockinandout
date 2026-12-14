@@ -1138,7 +1138,7 @@ work:[['Projects & campaigns','projects.html'],['Schedules','shift-planning/'],[
 insights:[['Reports','reports.html'],['Individual reports','individual-reports.html']]
 };
 window.ACEMountRelatedPageTabs = function() {
- if(AppState.currentUser?.Role!=='ADMIN')return;
+ if(AppState.currentUser?.Role!=='ADMIN'&&!document.body.dataset.adminView)return;
  const normalize=href=>href.replace(/^\/|\/$/g,'').replace(/\.html$/,'');
  const route=normalize(location.pathname);
  const key=route==='schedule-flex'?'work':Object.keys(workspacePageGroups).find(k=>workspacePageGroups[k].some(([,href])=>normalize(href)===route));
@@ -1149,6 +1149,7 @@ window.ACEMountRelatedPageTabs = function() {
  nav.innerHTML=workspacePageGroups[key].map(([label,href])=>'<a href="/'+href+'"'+((normalize(href)===route||(route==='schedule-flex'&&href==='shift-planning/'))?' aria-current="page"':'')+'>'+escapeHtml(label)+'</a>').join('');
 };
 function mountRelatedPageTabs(){window.ACEMountRelatedPageTabs();}
+window.ACEPrepareCardTips = root => initializeCardTips(root);
 
 // Move supporting copy into a shared help tip for compact workspace headers.
 const cardTipHeaders = [
