@@ -9,7 +9,7 @@ export function readCssSource(source, ancestors = new Set()) {
   if (ancestors.has(file)) throw new Error(`Circular CSS import: ${file}`);
   const next = new Set(ancestors).add(file);
   return readFileSync(file, 'utf8').replace(
-    /^@import "(\.\/app-\d{2}-[a-z-]+\.css)";[ \t]*\r?\n?/gm,
+    /^@import "(\.\/(?:app-\d{2}-[a-z-]+|akio)\.css)";[ \t]*\r?\n?/gm,
     (_, section) => readCssSource(resolve(dirname(file), section), next)
   );
 }

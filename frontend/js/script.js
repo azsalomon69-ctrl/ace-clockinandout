@@ -228,6 +228,7 @@ async function loadDatabase() {
     // The identity is server-verified at this point. Let the persistent shell
     // appear while the remaining page data is fetched, instead of making the
     // workspace look like a full-page reload on every navigation.
+    window.ACEAkio?.mount(AppState.currentUser);
     window.dispatchEvent(new CustomEvent('ace:verified-profile-ready'));
     if (profile.role === 'CLIENT') {
         AppState.users = [AppState.currentUser]; AppState.timeEntries = []; AppState.projects = []; AppState.adminRemarks = [];
@@ -2185,7 +2186,7 @@ function applySuppliedIcons() {
         if (value.includes('dashboard') || value.includes('overview')) return 'layout-panel-top';
         return 'info';
     };
-    document.querySelectorAll('svg').forEach(svg => {
+    document.querySelectorAll('svg:not(.akio-icon)').forEach(svg => {
         if(svg.closest('.btn-google'))return;
         const owner = svg.closest('button, a, .stat-card, .summary-card, .feature-card, .step-card, .info-feature, .modal-header, .input-group, .settings-tab, .profile-avatar') || svg.parentElement;
         const button = svg.closest('button');
@@ -2719,6 +2720,7 @@ async function performLogout() {
         showToast(error.message || 'Unable to sign out of the authentication service', 'error');
         return;
     }
+    window.ACEAkio?.destroy();
     AppState.currentUser = null;
     AppState.isAuthenticated = false;
     AppState.isClockedIn = false;
@@ -5119,7 +5121,7 @@ window.addEventListener('ace:projects-changed',async()=>{try{const projects=awai
 window.ACEPreparePlanningShell=()=>{applyStoredAppearance();mountCachedDashboardShell();window.ACERestoreClientShellAccess?.();};
 window.ACEMountPlanningShell = profile => {
  if(!profile||profile.status!=='ACTIVE')return false;
- AppState.currentUser=profileRecord(profile);AppState.isAuthenticated=true;AppState.users=[AppState.currentUser];try{localStorage.setItem('ace_current_user',JSON.stringify(AppState.currentUser));}catch{}
+ AppState.currentUser=profileRecord(profile);window.ACEAkio?.mount(AppState.currentUser);AppState.isAuthenticated=true;AppState.users=[AppState.currentUser];try{localStorage.setItem('ace_current_user',JSON.stringify(AppState.currentUser));}catch{}
  applyStoredAppearance();const mounted=initializeAppShell();
  if(profile.role==='USER'){
   const clock=document.querySelector('[data-mobile-clock-action]');
