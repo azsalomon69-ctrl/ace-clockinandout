@@ -103,3 +103,16 @@ html[data-theme="dark"] {
 }
 
 [data-ace-button] {font-family:var(--ace-action-font-family)}
+
+/* Button Group: native adaptation of shadcn Base button-group.tsx.
+   https://github.com/shadcn-ui/ui/blob/main/apps/v4/registry/bases/base/ui/button-group.tsx
+   Popover nodes may sit between buttons; only the actual actions are joined. */
+.ace-button-group[data-slot="button-group"]{display:inline-flex;align-items:stretch;width:fit-content;max-width:100%;gap:0;isolation:isolate;vertical-align:middle}
+.ace-button-group>.btn{position:relative;flex:0 1 auto;min-width:0;margin:0;align-self:stretch}
+.ace-button-group>.btn:not(:first-of-type){border-start-start-radius:0;border-end-start-radius:0;border-inline-start-width:0}
+.ace-button-group>.btn:not(:last-of-type){border-start-end-radius:0;border-end-end-radius:0}
+.ace-button-group>.btn:focus-visible{z-index:1}
+.ace-button-group[data-orientation="vertical"]{flex-direction:column}
+.ace-button-group[data-orientation="vertical"]>.btn{border-inline-start-width:1px;border-radius:var(--ace-action-radius)}
+.ace-button-group[data-orientation="vertical"]>.btn:not(:first-of-type){border-start-start-radius:0;border-start-end-radius:0;border-top-width:0}
+.ace-button-group[data-orientation="vertical"]>.btn:not(:last-of-type){border-end-start-radius:0;border-end-end-radius:0}
