@@ -15,3 +15,9 @@ test('export buttons form labeled groups without losing IDs or format actions',(
   assert.ok(actions.every(node=>attr(node,'type')==='button'));assert.equal(all.filter(node=>attr(node,'data-slot')==='button-group').length,1);
  }
 });
+
+test('group corners ignore inserted export popovers and Time entries header avoids dark card styling',()=>{
+ const css=readFileSync(new URL('../../frontend/css/components.css',import.meta.url),'utf8');
+ assert.match(css,/\.ace-button-group>\.btn:not\(:last-of-type\)/);assert.doesNotMatch(css,/:where\(\[data-slot="button-group"\].*:not\(:last-child\)/);
+ const theme=readFileSync(new URL('../../frontend/css/app-04-reports-accessibility-and-themes.css',import.meta.url),'utf8');assert.ok(theme.includes('.admin-section-header:not(.attendance-page-heading)'));
+});

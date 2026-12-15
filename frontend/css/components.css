@@ -86,11 +86,6 @@ html[data-theme="dark"] {
 :where([data-ace-standard][data-size="sm"]:has([data-icon="inline-start"]),[data-ace-standard][data-size="xs"]:has([data-icon="inline-start"])) {padding-inline-start:6px}
 :where([data-ace-standard][data-size="sm"]:has([data-icon="inline-end"]),[data-ace-standard][data-size="xs"]:has([data-icon="inline-end"])) {padding-inline-end:6px}
 :where([data-ace-standard].rounded-full) {border-radius:9999px}
-:where([data-slot="button-group"] [data-ace-standard][data-size="xs"],[data-slot="button-group"] [data-ace-standard][data-size="sm"],[data-slot="button-group"] [data-ace-standard][data-size="icon-xs"],[data-slot="button-group"] [data-ace-standard][data-size="icon-sm"]) {border-radius:var(--ace-action-radius)}
-:where([data-slot="button-group"]) {display:inline-flex;align-items:stretch;isolation:isolate}
-:where([data-slot="button-group"] > [data-ace-standard]:not(:first-child)) {margin-inline-start:-1px;border-start-start-radius:0;border-end-start-radius:0}
-:where([data-slot="button-group"] > [data-ace-standard]:not(:last-child)) {border-start-end-radius:0;border-end-end-radius:0}
-:where([data-slot="button-group"] > [data-ace-standard]:focus-visible) {z-index:1}
 @media(pointer:coarse),(max-width:760px) {
  :where([data-ace-standard]) {min-height:var(--ace-action-touch)}
  :where([data-ace-standard][data-size^="icon"]) {width:var(--ace-action-touch);min-width:var(--ace-action-touch);height:var(--ace-action-touch)}
