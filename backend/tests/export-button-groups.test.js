@@ -21,3 +21,10 @@ test('group corners ignore inserted export popovers and Time entries header avoi
  assert.match(css,/\.ace-button-group>\.btn:not\(:last-of-type\)/);assert.doesNotMatch(css,/:where\(\[data-slot="button-group"\].*:not\(:last-child\)/);
  const theme=readFileSync(new URL('../../frontend/css/app-04-reports-accessibility-and-themes.css',import.meta.url),'utf8');assert.ok(theme.includes('.admin-section-header:not(.attendance-page-heading)'));
 });
+
+test('all remaining dark header card selectors exclude the plain attendance heading',()=>{
+ for(const file of ['app-04-reports-accessibility-and-themes.css','app-07-navigation-and-component-refinements.css']){
+  const css=readFileSync(new URL('../../frontend/css/'+file,import.meta.url),'utf8');
+  assert.doesNotMatch(css,/html\[data-theme="dark"\]\s+(?:\.admin-section-page\s+)?\.admin-section-header\s*[,\{]/,file);
+ }
+});

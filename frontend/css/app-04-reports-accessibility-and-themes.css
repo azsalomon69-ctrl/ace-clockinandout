@@ -1397,7 +1397,7 @@ html[data-theme="dark"] body {
   background: var(--ace-page-bg)
 }
 html[data-theme="dark"] .admin-remarks-section,
-html[data-theme="dark"] .admin-section-header,
+html[data-theme="dark"] .admin-section-header:not(.attendance-page-heading),
 html[data-theme="dark"] .analytics-card,
 html[data-theme="dark"] .analytics-toolbar,
 html[data-theme="dark"] .current-session-card,

@@ -831,7 +831,7 @@ html[data-theme="dark"] .admin-details-drawer-panel > footer { border-color: var
 .admin-section-header-actions { display: grid; justify-items: end; gap: 16px; }
 
 .admin-section-page .table-container { margin-top: 16px; }
-html[data-theme="dark"] .admin-section-page .admin-section-header { background: var(--ace-surface); border-color: var(--ace-border); box-shadow: 0 6px 18px rgba(0,0,0,.15); }
+html[data-theme="dark"] .admin-section-page .admin-section-header:not(.attendance-page-heading) { background: var(--ace-surface); border-color: var(--ace-border); box-shadow: 0 6px 18px rgba(0,0,0,.15); }
 @media (max-width: 900px) {
   .admin-section-page .admin-section-header { grid-template-columns: 1fr; align-items: stretch; }
   .admin-section-header-actions { justify-items: stretch; }
