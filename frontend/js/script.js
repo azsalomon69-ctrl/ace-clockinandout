@@ -4781,6 +4781,49 @@ function runPendingWorkspaceQuickAction(page) {
     }
 }
 
+// Native integration of the official shadcn Base dropdown structure.
+// Reference: https://github.com/shadcn-ui/ui/blob/main/apps/v4/registry/bases/base/ui/dropdown-menu.tsx
+function bindEntryActionDropdown(root) {
+    const trigger=root.querySelector('#entryActionsTrigger'),menu=root.querySelector('#entryActionsMenu');
+    if(!trigger||!menu)return;
+    const items=()=>[...menu.querySelectorAll('[role="menuitem"]:not(:disabled)')];
+    let firstFocus='first',stopPositioning;
+    const close=()=>{if(menu.matches(':popover-open'))menu.hidePopover();};
+    const position=()=>{
+        const rect=trigger.getBoundingClientRect(),gap=4,width=Math.min(240,window.innerWidth-24);
+        menu.style.width=width+'px';menu.style.left=Math.max(12,Math.min(rect.right-width,window.innerWidth-width-12))+'px';
+        const height=menu.getBoundingClientRect().height;
+        menu.style.top=(rect.bottom+gap+height<=window.innerHeight-12?rect.bottom+gap:Math.max(12,rect.top-gap-height))+'px';
+        menu.style.maxHeight=Math.max(80,window.innerHeight-24)+'px';
+    };
+    trigger.addEventListener('keydown',event=>{
+        if(!['ArrowDown','ArrowUp'].includes(event.key))return;
+        event.preventDefault();firstFocus=event.key==='ArrowUp'?'last':'first';
+        if(menu.matches(':popover-open'))(firstFocus==='last'?items().at(-1):items()[0])?.focus();else menu.showPopover();
+    });
+    menu.addEventListener('toggle',event=>{
+        const open=event.newState==='open';trigger.setAttribute('aria-expanded',String(open));stopPositioning?.();
+        if(!open)return;
+        position();(firstFocus==='last'?items().at(-1):items()[0])?.focus();firstFocus='first';
+        const controller=new AbortController();stopPositioning=()=>controller.abort();
+        window.addEventListener('resize',close,{signal:controller.signal});
+        window.addEventListener('scroll',event=>{if(!menu.contains(event.target))close();},{capture:true,signal:controller.signal});
+    });
+    let typed='',typedAt=0;
+    menu.addEventListener('keydown',event=>{
+        const options=items(),index=options.indexOf(document.activeElement);
+        if(['ArrowDown','ArrowUp','Home','End'].includes(event.key)){
+            event.preventDefault();const target=event.key==='Home'?0:event.key==='End'?options.length-1:(index+(event.key==='ArrowDown'?1:-1)+options.length)%options.length;options[target]?.focus();
+        }else if(event.key==='Escape'){event.preventDefault();close();trigger.focus();}
+        else if(event.key==='Tab'){close();trigger.focus();}
+        else if(event.key.length===1&&!event.ctrlKey&&!event.metaKey&&!event.altKey&&event.key!==' '){
+            typed=Date.now()-typedAt>700?event.key:typed+event.key;typedAt=Date.now();
+            options.find(option=>option.textContent.trim().toLowerCase().startsWith(typed.toLowerCase()))?.focus();
+        }
+    });
+}
+
+
 function loadAdminTimeEntryDetails() {
     const root = document.getElementById('timeEntryDetailsContent');
     if (!root) return;
@@ -4798,20 +4841,18 @@ function loadAdminTimeEntryDetails() {
     const canApprove = entry.ClockOutAt && entry.ScheduleType === 'FIXED' && entry.ScheduledEndTime && !entry.OvertimeApprovedAt;
     const dateTime = value => value ? new Date(value).toLocaleString() : '—';
     root.innerHTML = `<nav class="entry-breadcrumb" aria-label="Breadcrumb"><a href="admin-time-entries.html">Time entries</a><span aria-hidden="true">/</span><span>Session details</span></nav>
-        <header class="entry-page-heading"><div><div class="entry-heading-label"><p class="admin-section-kicker">TIME ENTRY</p><span class="badge ${entry.ClockOutAt ? 'badge-success' : 'badge-warning'}">${entry.ClockOutAt ? 'Completed' : 'Active'}</span></div><h1>${escapeHtml(user?.FullName || entry.UserName || 'Employee')}</h1><p>Work session · ${dateTime(entry.ClockInAt)}</p></div><div class="entry-page-actions"><a class="btn btn-outline" href="employee-profile.html?user=${encodeURIComponent(entry.UserId)}">Employee profile</a>${canManage ? `<details class="entry-action-disclosure"><summary class="btn btn-outline">Entry actions ${suppliedIconMarkup('chevron-down')}</summary><div class="entry-action-options"><button data-entry-action="correct">${suppliedIconMarkup('square-pen')}Correct time</button>${canApprove ? `<button data-entry-action="approve">${suppliedIconMarkup('check')}Approve overtime</button>` : ''}${!entry.ClockOutAt ? `<button data-entry-action="stop" class="entry-danger">${suppliedIconMarkup('timer')}Stop clock-in</button>` : ''}<button data-entry-action="delete" class="entry-danger">${suppliedIconMarkup('trash')}Move to deleted</button></div></details>` : ''}</div></header>
+        <header class="entry-page-heading"><div><div class="entry-heading-label"><p class="admin-section-kicker">TIME ENTRY</p><span class="badge ${entry.ClockOutAt ? 'badge-success' : 'badge-warning'}">${entry.ClockOutAt ? 'Completed' : 'Active'}</span></div><h1>${escapeHtml(user?.FullName || entry.UserName || 'Employee')}</h1><p>Work session · ${dateTime(entry.ClockInAt)}</p></div><div class="entry-page-actions"><a class="btn btn-outline" href="employee-profile.html?user=${encodeURIComponent(entry.UserId)}">Employee profile</a>${canManage ? `<div class="entry-action-disclosure" data-slot="dropdown-menu"><button class="btn btn-outline" type="button" data-slot="dropdown-menu-trigger" id="entryActionsTrigger" popovertarget="entryActionsMenu" aria-haspopup="menu" aria-expanded="false" aria-controls="entryActionsMenu">Entry actions ${suppliedIconMarkup('chevron-down')}</button><div class="entry-action-options" id="entryActionsMenu" data-slot="dropdown-menu-content" popover="auto" role="menu" aria-labelledby="entryActionsTrigger"><div class="entry-menu-label" data-slot="dropdown-menu-label">Session actions</div><div role="group" data-slot="dropdown-menu-group"><button type="button" role="menuitem" tabindex="-1" data-slot="dropdown-menu-item" data-entry-action="correct">${suppliedIconMarkup('square-pen')}Correct time</button>${canApprove ? `<button type="button" role="menuitem" tabindex="-1" data-slot="dropdown-menu-item" data-entry-action="approve">${suppliedIconMarkup('check')}Approve overtime</button>` : ''}${!entry.ClockOutAt ? `<button type="button" role="menuitem" tabindex="-1" data-slot="dropdown-menu-item" data-entry-action="stop" class="entry-danger">${suppliedIconMarkup('timer')}Stop clock-in</button>` : ''}</div><div class="entry-menu-separator" data-slot="dropdown-menu-separator" role="separator"></div><div role="group" data-slot="dropdown-menu-group"><button type="button" role="menuitem" tabindex="-1" data-slot="dropdown-menu-item" data-variant="destructive" data-entry-action="delete" class="entry-danger">${suppliedIconMarkup('trash')}Move to deleted</button></div></div></div>` : ''}</div></header>
         <div class="entry-detail-workspace"><div class="entry-session-column"><section class="entry-session-card" aria-labelledby="entrySessionTitle"><div class="entry-section-heading"><div><p class="admin-section-kicker">SESSION OVERVIEW</p><h2 id="entrySessionTitle">Time &amp; attendance</h2></div>${suppliedIconMarkup('timer')}</div><div class="entry-duration-highlight"><span>Worked time</span><strong>${worked}</strong><small>${entry.ClockOutAt ? 'Recorded for this session' : 'This session has not clocked out yet'}</small></div><dl class="entry-facts"><div><dt>Clock in</dt><dd>${dateTime(entry.ClockInAt)}</dd></div><div><dt>Clock out</dt><dd>${entry.ClockOutAt ? dateTime(entry.ClockOutAt) : 'Not clocked out'}</dd></div><div><dt>Project</dt><dd>${escapeHtml(project?.ProjectName || entry.ProjectName || 'Unassigned')}</dd></div><div><dt>Approved overtime</dt><dd>${formatDuration(Number(entry.OvertimeApprovedSeconds) || 0)}</dd></div></dl>${window.ACEPlanningSummary?.(entry) || ''}</section>
         ${projectActivityMarkup(entry)}<section class="entry-note-card"><div class="entry-section-heading"><h2>Employee notes</h2>${suppliedIconMarkup('message-circle-more')}</div><h3>Clock-out note</h3><p>${escapeHtml(entry.FinalNote || (entry.ClockOutAt ? 'No note was added when this session ended.' : 'A clock-out note will appear here when the session ends.'))}</p>${entry.UserNote ? `<h3>Clock-in note</h3><p>${escapeHtml(entry.UserNote)}</p>` : ''}</section>
         ${entry.StoppedByName ? `<section class="entry-stop-notice"><strong>Stopped by an administrator</strong><p>${escapeHtml(entry.StoppedByName)} · ${dateTime(entry.StoppedByAt || entry.ClockOutAt)}</p></section>` : ''}</div>
         <section class="entry-feedback-card" aria-labelledby="entryFeedbackTitle"><div class="entry-section-heading"><div><p class="admin-section-kicker">ADMINISTRATOR NOTES</p><h2 id="entryFeedbackTitle">Feedback <span class="entry-feedback-count">${remarks.length}</span></h2></div>${suppliedIconMarkup('message-circle-more')}</div>${remarks.length ? `<div class="entry-feedback-timeline">${remarks.map(remark => `<article><div class="entry-feedback-author"><strong>${escapeHtml(remark.AdminName)}</strong><small>${dateTime(remark.CreatedAt)}</small></div><p>${escapeHtml(remark.Remark)}</p><span class="admin-remark-read-status ${remark.SeenAt ? 'is-seen' : 'is-unseen'}">${suppliedIconMarkup(remark.SeenAt ? 'check' : 'circle-alert')}${remark.SeenAt ? `Seen ${dateTime(remark.SeenAt)}` : 'Not seen yet'}</span></article>`).join('')}</div>` : `<div class="entry-feedback-empty">${suppliedIconMarkup('message-circle-more')}<strong>No feedback yet</strong><p>Add a note about this session to start the conversation.</p></div>`}${canManage ? `<form class="entry-feedback-form" id="entryDetailFeedbackForm"><div class="form-group"><label class="form-label" for="entryDetailFeedbackText">Add a remark</label><textarea class="form-textarea" id="entryDetailFeedbackText" rows="4" maxlength="2000" required aria-describedby="entryFeedbackHelp" placeholder="What should the employee know about this session?"></textarea><small id="entryFeedbackHelp">The employee will be notified when you post.</small></div><div class="form-actions"><button class="btn btn-primary" type="submit">${suppliedIconMarkup('message-circle-plus')}Post remark</button></div></form>` : ''}</section></div>`;
     acknowledgeAdminRemarks(remarks.map(remark => remark.RemarkId));
-    const actionDisclosure = root.querySelector('.entry-action-disclosure');
-    actionDisclosure?.addEventListener('keydown', event => {
-        if (event.key === 'Escape') { actionDisclosure.open = false; actionDisclosure.querySelector('summary')?.focus(); }
-    });
+    const actionMenu = root.querySelector('#entryActionsMenu');
+    bindEntryActionDropdown(root);
     root.querySelectorAll('[data-entry-action]').forEach(button => button.addEventListener('click', async () => {
         if (!canManage || button.disabled) return;
         const action = button.dataset.entryAction;
-        if (actionDisclosure) actionDisclosure.open = false;
+        if (actionMenu?.matches(':popover-open')) { actionMenu.hidePopover(); root.querySelector('#entryActionsTrigger')?.focus(); }
         if (action === 'remark') { root.querySelector('#entryDetailFeedbackText')?.focus(); return; }
         if (action === 'correct') {
             editEntryTime({ id: entry.TimeEntryId, clockInAt: entry.ClockInAt, clockOutAt: entry.ClockOutAt, cells: [user?.FullName || entry.UserName || 'Employee', project?.ProjectName || entry.ProjectName || 'Unassigned'] });
