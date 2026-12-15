@@ -221,21 +221,7 @@ html[data-theme="dark"] .has-app-shell .pagination button:not(:disabled):is(.act
   background: var(--ace-accent);
   border-color: var(--ace-accent)}
 
-html[data-theme="dark"] .help-bot-panel {
-  color: var(--ace-text-primary);
-  background: var(--ace-surface);
-  border-color: var(--ace-border-strong);
-}
-html[data-theme="dark"] .help-bot-header { background: var(--ace-surface-raised); }
-html[data-theme="dark"] :is(.help-bot-body, .help-bot-composer, .help-bot-typing) { background: var(--ace-surface); }
-html[data-theme="dark"] :is(.help-bot-header p, .help-bot-welcome > span, .help-bot-welcome p, .help-bot-typing, .help-bot-skip):where(:not([data-ace-standard], [data-ace-standard] *)){ color: var(--ace-text-secondary)}
-html[data-theme="dark"] :is(.help-bot-header h2, .help-bot-welcome h3, .help-bot-reply h4, .help-bot-reply strong, .help-bot-close, .help-bot-search textarea):where(:not([data-ace-standard], [data-ace-standard] *)){ color: var(--ace-text-primary)}
-html[data-theme="dark"] :is(.help-bot-composer, .help-bot-composer .help-bot-search) { border-color: var(--ace-border-strong); }
-html[data-theme="dark"] .help-bot-composer .help-bot-search { background: var(--ace-surface-input); }
-html[data-theme="dark"] .help-bot-conversation .help-bot-reply { color: var(--ace-text-primary); background: var(--ace-surface-raised); border-color: var(--ace-border); }
-html[data-theme="dark"] .help-bot-conversation .help-bot-asked { color: var(--ace-text-primary); background: var(--ace-accent-muted); }
-html[data-theme="dark"] :is(.help-bot-reply a, .help-bot-typing-dots) { color: var(--ace-accent); }
-html[data-theme="dark"] .help-bot [data-help-forward] { color: var(--ace-text-primary); background: var(--ace-surface-raised); border-color: var(--ace-border-strong); }
+
 
 
 

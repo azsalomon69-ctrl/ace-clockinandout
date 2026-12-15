@@ -106,7 +106,7 @@ test('active shift export includes its elapsed total and the current activity',(
     const sandbox=context();
     sandbox.Date=class extends Date { static now(){ return Date.parse('2026-11-24T09:00:00Z'); } };
     sandbox.filterEntriesForReport=()=>[{UserId:'employee',ClockInAt:'2026-11-24T00:00:00Z',Activities:[{description:'Draft report',note:'Review section two',started_at:'2026-11-24T06:00:00Z',ended_at:null}]}];
-    const rows=sandbox.reportWorkbookData({});
+    const rows=sandbox.reportWorkbookData({GeneratedAt:'2026-11-24T09:00:00Z'});
     assert.equal(rows[1][4],32400);
     assert.equal(rows[2][4],32400);
     assert.match(rows[1][8],/Draft report.*Review section two.*10800/);
@@ -156,4 +156,4 @@ test('automatic unrecorded blocks are hidden from counts, details and exports wi
     assert.equal(data.Activities.length,2);
 });
 
-test('activity exports include linked planning values while default export keeps its original columns',()=>{const sandbox=context();sandbox.filterEntriesForReport=()=>[{...entry,Planning:{planned_start_at:'2026-11-23T23:40:00Z',planned_end_at:'2026-11-24T07:40:00Z',attendance_status:'LATE',difference_minutes:60}}];const activity=sandbox.reportWorkbookData({Filters:{exportMode:'ACTIVITY'}}),normal=sandbox.reportWorkbookData({Filters:{exportMode:'DEFAULT'}});assert.equal(activity[0].length,13);assert.equal(activity[1][11],'Late');assert.equal(activity[1][12],60);assert.equal(activity[2].length,13);assert.equal(normal[0].length,8);assert.equal(normal[1][4],32400);assert.equal(activity[1][4],32400);});
+test('both export modes preserve linked planning values while default omits activity text',()=>{const sandbox=context();sandbox.filterEntriesForReport=()=>[{...entry,Planning:{planned_start_at:'2026-11-23T23:40:00Z',planned_end_at:'2026-11-24T07:40:00Z',attendance_status:'LATE',difference_minutes:60}}];const activity=sandbox.reportWorkbookData({Filters:{exportMode:'ACTIVITY'}}),normal=sandbox.reportWorkbookData({Filters:{exportMode:'DEFAULT'}});assert.equal(activity[0].length,13);assert.equal(activity[1][11],'Late');assert.equal(activity[1][12],60);assert.equal(activity[2].length,13);assert.equal(normal[0].length,12);assert.equal(normal[1][10],'Late');assert.equal(normal[1][11],60);assert.equal(normal[1][4],32400);assert.equal(activity[1][4],32400);});

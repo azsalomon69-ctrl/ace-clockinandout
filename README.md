@@ -7,7 +7,7 @@ This is the single maintained Markdown guide for ACE Clock In/Out. It describes 
 - [Architecture and source map](#architecture-and-source-map)
 - [Requests, identity, and permissions](#requests-identity-and-permissions)
 - [Employee and administrator workflows](#employee-and-administrator-workflows)
-- [ACE Help and Rick](#ace-help-and-rick)
+- [Help inquiry archive](#help-inquiry-archive)
 - [Database and migrations](#database-and-migrations)
 - [Setup, configuration, and deployment](#setup-configuration-and-deployment)
 - [Testing and troubleshooting](#testing-and-troubleshooting)
@@ -25,7 +25,7 @@ The browser owns presentation and interaction. The API validates identity, permi
 | --- | --- |
 | frontend/*.html | Public home/login and employee/admin pages |
 | frontend/css/app.css | Shared dashboard, responsive layouts, dialogs, and mascot/chat styling |
-| frontend/js/script.js | AppState, shell/navigation, clock actions, shared data loading, dashboards, help matching and Rick |
+| frontend/js/script.js | AppState, shell/navigation, clock actions, shared data loading, dashboards and workspace search |
 | frontend/js/supabase-auth.js | Browser sessions, authenticated API requests and refresh handling |
 | frontend/js/admin-sections.js | Administrator lists and actions |
 | frontend/js/schedule-flex.js | Schedule creation and assignment |
@@ -80,13 +80,9 @@ Reporting reads recorded shifts, schedule information and approved overtime. Adm
 
 The actual routes in backend/server/index.js are authoritative for exact methods and payloads. Major families include /v1/me (profile/tutorial/avatar), /v1/auth (configuration/session), /v1/departments, /v1/projects, /v1/schedules, user/invitation management, time entries, reports/exports, audit logs, and /v1/help-requests. /health is the configured hosting health check. Do not infer authorization from a route name: inspect its middleware and database contract.
 
-## ACE Help and Rick
+## Help inquiry archive
 
-ACE Help is a local, curated help system, not a remote generative AI service. workspaceHelpEntries supplies role-specific answers and aliases; matchWorkspaceHelp scores normalized questions; createWorkspaceHelpConversation handles clarification and short follow-ups. The typing effect is presentation, not evidence of an external AI request.
-
-Employees receive their own catalog selected from the signed-in account role. Recognized administrator-only tasks receive a referral rather than administrative steps. Low-confidence questions can be reviewed and explicitly sent to an administrator. Sending creates a help_inquiries record before attempting notification email, so a mail failure does not discard the inquiry. Questions are limited to 1,000 characters. Only the configured head administrator can read the inbox through the API; other admins cannot bypass that by visiting its URL.
-
-Rick uses existing sprite artwork with idle glances, blinking, hover waving, pickup and walking states. Decoded image layers prevent brief blank frames. Walking and dragging are bounded by the workspace, accounting for navigation bars and viewport size. Drag placement is remembered; walking does not overwrite the saved anchor. Chat/hover/drag and reduced-motion preferences affect animation. The compact chat grows with conversation content and scrolls older messages; submission is disabled while a response is typing.
+The head administrator can review previously submitted help inquiries. The archive is read-only; the retired chat interface and question-submission endpoint are no longer available. Existing inquiry records remain protected and unchanged.
 
 ## Database and migrations
 
@@ -171,7 +167,6 @@ Some tests inspect source strings as well as behavior, so formatting can affect 
 | Missing database function/table | Deployed migrations versus API RPC/table references |
 | Invite saved but email missing | Gmail/SMTP configuration and delivery error; do not assume profile creation failed |
 | Help inquiry saved without email | Notification provider; head-admin inbox remains the saved source |
-| Employee receives unrelated help | Role catalog, aliases, matching thresholds and follow-up tests |
 | Old appearance after release | Complete asset deployment and browser/static-host caching |
 | Clock request loses response | Reconcile against persisted active/history records before retrying writes |
 

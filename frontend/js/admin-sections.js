@@ -8,7 +8,7 @@ async function liveRequest(path, options = {}) {
 
 // This is interface copy only. All records and counts are live Render/Supabase data.
 const ADMIN_SECTION_CONFIG = {
-  inquiries: { title: 'Chatbot Inquiry', description: 'Questions sent to you from ACE Help. Contact the sender at their work email.', columns: ['Received', 'Sender', 'Email', 'Question', 'Reply'] },
+  inquiries: { title: 'Help inquiry archive', description: 'Previously submitted help inquiries. New chat submissions are no longer available.', columns: ['Received', 'Sender', 'Email', 'Question', 'Reply'] },
   users: { title: 'Users', description: 'Assign roles and maintain employee records.', action: 'Invite user', actionIcon: 'user-plus', columns: ['Name', 'Email', 'Role', 'Projects', 'Department', 'Status', 'Action'] },
   invitations: { title: 'Pre-authorized access', description: 'Invite an employee or administrator before their first sign-in.', action: 'Invite user', actionIcon: 'user-plus', columns: ['Email', 'Authorized by', 'Created', 'Expires', 'Status', 'Action'] },
   departments: { title: 'Departments', description: 'Organize employees by department. Assignments remain optional.', action: 'Add department', actionIcon: 'building', columns: ['Department', 'Description', 'Created', 'Status', 'Action'] },

@@ -466,35 +466,7 @@ const headAdminEmail = process.env.HEAD_ADMIN_EMAIL?.trim().toLowerCase();
 if (!headAdminEmail) throw new Error('HEAD_ADMIN_EMAIL is required');
 const isHeadAdmin = req => req.profile.email?.toLowerCase() === headAdminEmail;
 
-const helpRequestLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  limit: 3,
-  keyGenerator: req => req.profile.id,
-  standardHeaders: 'draft-8',
-  legacyHeaders: false,
-  message: { error: 'You have sent several help questions. Wait a few minutes before sending another.' }
-});
-
-app.post('/v1/help-requests', authenticate, activeOnly, helpRequestLimiter, async (req, res, next) => {
-  const question = optionalText(req.body?.question, 1000);
-  if (!question) return fail(res, 400, 'Enter a question up to 1,000 characters.');
-  try {
-    // Saving is the delivery guarantee. Mail is an optional notification.
-    const inquiry = await query(db.from('help_inquiries').insert({
-      user_id: req.profile.id, sender_name: req.profile.full_name || '',
-      sender_email: req.profile.email, question
-    }).select('id').single());
-    if (gmailConfigured || mailTransport) {
-      const message = { from: process.env.GMAIL_FROM?.trim() || process.env.SMTP_FROM || smtpUser,
-        to: headAdminEmail, replyTo: req.profile.email, subject: 'ACE Help question',
-        text: 'Question from ' + (req.profile.full_name || req.profile.email) + ' (' + req.profile.email + '):\n\n' + question + '\n\nReview it in Administration → Chatbot Inquiry.' };
-      try { if (gmailConfigured) await sendWithGmailApi(message); else await mailTransport.sendMail(message); }
-      catch (error) { console.warn('ACE Help notification failed; inquiry saved', { requestId: req.requestId, code: error.code }); }
-    }
-    res.status(201).json({ id: inquiry.id });
-  } catch (error) { next(error); }
-});
-
+// Read-only archive of previously submitted inquiries. New chat submissions are removed.
 app.get('/v1/help-requests', authenticate, adminOnly, async (req, res, next) => {
   if (!isHeadAdmin(req)) return fail(res, 403, 'Head administrator access required.');
   try {
