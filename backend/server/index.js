@@ -1,3 +1,4 @@
+import { registerAkioRoutes } from './akio-routes.js';
 import { registerInvitationResendRoutes } from './invitation-resend.js';
 import { buildInvitationEmail as renderInvitationEmail } from './invitation-email.js';
 import { registerOnboardingRoutes } from './onboarding.js';
@@ -442,7 +443,8 @@ async function authenticate(req, res, next) {
   if (req.profile.role === 'CLIENT' && ![
     'GET /v1/me', 'GET /v1/me/onboarding', 'PATCH /v1/me/onboarding', 'POST /v1/auth/session-start', 'POST /v1/auth/session-end',
     'GET /v1/client/projects', 'POST /v1/client/employees/search', 'POST /v1/client/attendance/search', 'POST /v1/client/attendance/export'
-  ].includes(req.method + ' ' + req.path) && !/^(GET \/v1\/planning\/(projects|[0-9a-f-]{36}\/(board|access))|POST \/v1\/planning\/[0-9a-f-]{36}\/(shifts|publish|cancel|copy-week|templates)|DELETE \/v1\/planning\/[0-9a-f-]{36}\/templates\/[0-9a-f-]{36})$/i.test(req.method+' '+req.path)) return fail(res, 403, 'Client access is limited to assigned projects and granted permissions');
+  ].includes(req.method + ' ' + req.path) && !/^(GET \/v1\/planning\/(projects|[0-9a-f-]{36}\/(board|access))|POST \/v1\/planning\/[0-9a-f-]{36}\/(shifts|publish|cancel|copy-week|templates)|DELETE \/v1\/planning\/[0-9a-f-]{36}\/templates\/[0-9a-f-]{36})$/i.test(req.method+' '+req.path)
+    && !/^(?:(GET|POST) \/v1\/akio\/conversations|(?:GET|PATCH) \/v1\/akio\/conversations\/[0-9a-f-]{36}|(?:GET|POST) \/v1\/akio\/conversations\/[0-9a-f-]{36}\/messages)$/i.test(req.method+' '+req.path)) return fail(res, 403, 'Client access is limited to assigned projects and granted permissions');
   return next();
 }
 
@@ -727,6 +729,7 @@ app.post('/v1/auth/session-end', authenticate, async (req, res, next) => { try {
 } catch (error) { next(error); } });
 
 registerOnboardingRoutes(app,{db,authenticate,activeOnly});
+registerAkioRoutes(app,{db,authenticate,activeOnly,fail});
 registerClientRoutes(app, { db, authenticate, adminOnly, fail, audit });
 
 app.get('/v1/departments', authenticate, activeOnly, async (req, res, next) => { try { const paging = pageParams(req); const load = () => { let request = db.from('departments').select('*', paging.paged ? { count: 'exact' } : undefined).order('name'); if (req.query.q) request = request.or(`name.ilike.%${String(req.query.q).replace(/[,()]/g, ' ')}%,description.ilike.%${String(req.query.q).replace(/[,()]/g, ' ')}%`); return pagedResult(request, paging); }; res.json(!paging.paged && !req.query.q ? await cached(referenceDataCache, 'departments', referenceDataTtlMs, load) : await load()); } catch (error) { next(error); } });

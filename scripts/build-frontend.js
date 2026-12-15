@@ -106,12 +106,13 @@ async function buildScripts() {
   ].map(async file => [file, await readFile(path.join(root, file), "utf8")]));
   const sourceByFile = new Map(consumers);
   for (const file of scripts) {
-    if (["api-config.js", "supabase-auth.js", "akio-state.js", "akio.js"].includes(file)) continue;
+    if (["api-config.js", "supabase-auth.js", "akio-state.js", "akio-history.js", "akio.js"].includes(file)) continue;
     const location = "frontend/js/" + file;
     const source = sourceByFile.get(location);
     const policy = classicBindingPolicy(location, source, consumers);
     const sources = file === "script.js" ? {
       "frontend/js/akio-state.js": sourceByFile.get("frontend/js/akio-state.js"),
+      "frontend/js/akio-history.js": sourceByFile.get("frontend/js/akio-history.js"),
       "frontend/js/akio.js": sourceByFile.get("frontend/js/akio.js"),
       [location]: source
     } : { [location]: source };
