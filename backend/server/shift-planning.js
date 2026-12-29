@@ -23,5 +23,18 @@ export function registerPlanningRoutes(app,{db,authenticate,activeOnly,adminOnly
  route('get','/v1/me/shifts',activeOnly,async(req,res)=>{if(!day(req.query.from)||!day(req.query.to))return fail(res,400,'Choose valid dates.');res.json(await rpc('employee_shift_schedule',{p_actor:req.profile.id,p_from:req.query.from,p_to:req.query.to}));});
  route('post','/v1/me/availability',activeOnly,async(req,res)=>{const b=req.body;if(!b||(b.id!=null&&!uuid(b.id))||!stamp(b.startAt)||!stamp(b.endAt)||!['AVAILABLE','UNAVAILABLE'].includes(b.type)||typeof b.note!=='string'||b.note.length>500)return fail(res,400,'Choose valid availability times and a short note.');res.json({id:await rpc('save_shift_availability',{p_actor:req.profile.id,p_id:b.id||null,p_start:b.startAt,p_end:b.endAt,p_type:b.type,p_note:b.note,p_remove:false})});});
  route('delete','/v1/me/availability/:availability',activeOnly,async(req,res)=>{if(!uuid(req.params.availability))return fail(res,400,'Invalid availability.');await rpc('save_shift_availability',{p_actor:req.profile.id,p_id:req.params.availability,p_start:null,p_end:null,p_type:null,p_note:null,p_remove:true});res.status(204).end();});
+ route('get','/v1/me/shift-notifications',activeOnly,async(req,res)=>{
+  if(req.profile.role!=='USER')return fail(res,403,'Employee access required.');
+  const employee=req.profile.id;
+  const [items,count]=await Promise.all([
+   db.from('shift_notifications').select('id,kind,details,created_at,seen_at').eq('employee_id',employee).is('seen_at',null).order('created_at',{ascending:false}).order('id').limit(5),
+   db.from('shift_notifications').select('id',{count:'exact',head:true}).eq('employee_id',employee).is('seen_at',null)
+  ]);
+  if(items.error)throw items.error;if(count.error)throw count.error;
+  const ids=[...new Set((items.data||[]).map(n=>n.details?.project_id).filter(uuid))];
+  const projects=ids.length?await db.from('projects').select('id,name').in('id',ids):{data:[]};if(projects.error)throw projects.error;
+  const names=new Map((projects.data||[]).map(p=>[p.id,p.name]));
+  res.json({unread_updates:count.count||0,notifications:(items.data||[]).map(n=>({...n,details:{...n.details,project_name:names.get(n.details?.project_id)||'Project'}}))});
+ });
  route('post','/v1/me/shift-notifications/read',activeOnly,async(req,res)=>{if(req.profile.role!=='USER')return fail(res,403,'Employee access required.');const readAt=new Date().toISOString();const r=await db.from('shift_notifications').update({seen_at:readAt}).eq('employee_id',req.profile.id).is('seen_at',null).lte('created_at',readAt);if(r.error)throw r.error;res.status(204).end();});
 }

@@ -1273,6 +1273,22 @@ function initializeAppShell() {
         applyTheme(nextTheme);
         renderThemeToggle();
     });
+    let shiftNotices=[],shiftNoticeError='',shiftNoticePending=null,lastShiftNoticeRefresh=0;
+    const refreshShiftNotices = (force=false) => {
+        if(AppState.currentUser?.Role!=='USER'||!window.ACEAuth?.request)return Promise.resolve();
+        if(shiftNoticePending)return shiftNoticePending;
+        if(!force&&Date.now()-lastShiftNoticeRefresh<15000)return Promise.resolve();
+        const employeeId=AppState.currentUser.UserId;
+        shiftNoticePending=window.ACEAuth.request('/v1/me/shift-notifications').then(result=>{
+            if(AppState.currentUser?.UserId!==employeeId)return;
+            shiftNotices=result.notifications||[];shiftNoticeError='';lastShiftNoticeRefresh=Date.now();
+            window.ACEUpdateShiftUnread?.(result.unread_updates);
+        }).catch(()=>{
+            if(AppState.currentUser?.UserId!==employeeId)return;
+            shiftNoticeError='Could not refresh shift updates. Close and reopen notifications to retry.';
+        }).finally(()=>{shiftNoticePending=null;renderNotifications();});
+        return shiftNoticePending;
+    };
     const renderNotifications = () => {
         if(isClient){topbar.querySelector('.shell-topbar-notification-wrap').style.display='none';sidebarUpdates.hidden=true;return;}
         const reviewedRemarks = getReviewedAdminRemarkIds();
@@ -1284,6 +1300,7 @@ function initializeAppShell() {
         const feedbackList = isAdmin ? 'admin-time-entries.html?remarks=with' : 'remarks.html';
         notificationBadge.hidden = !total;
         notificationBadge.textContent = unreadLabel;
+        notificationButton.setAttribute('aria-label',total?'Open notifications, '+unreadLabel+' unread':'Open notifications');
 
         const entryById = new Map(AppState.timeEntries.map(entry => [String(entry.TimeEntryId), entry]));
         const notices = unreadRemarks.slice(0, 3).map(remark => {
@@ -1296,18 +1313,33 @@ function initializeAppShell() {
                 : `Feedback from ${remark.AdminName || 'an administrator'}`;
             return { href, title, preview: summary.length > 100 ? `${summary.slice(0, 99)}…` : summary || 'Open to read the feedback.' };
         });
-        if(shiftUpdates)notices.unshift({href:'shift-planning/?mine=1',title:shiftUpdates+' shift update'+(shiftUpdates===1?'':'s'),preview:'View published, changed and cancelled shifts.',iconName:'calendar-days'});
+        if(shiftUpdates){
+            const titles={PUBLISHED:'Shift published',UPDATED:'Shift changed',CANCELLED:'Shift cancelled'};
+            const previews=shiftNotices.map(n=>{
+                const d=n.details||{},valid=Number.isFinite(Date.parse(d.start_at))&&Number.isFinite(Date.parse(d.end_at));
+                const format=value=>new Date(value).toLocaleString('en-US',{timeZone:'Asia/Manila',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',hour12:true});
+                return {href:'/shift-planning/?mine=1',title:titles[n.kind]||'Shift update',preview:(d.project_name||'Project')+(valid?' · '+format(d.start_at)+' – '+format(d.end_at)+' (PH time)':'')+(d.note?' · '+d.note:''),iconName:n.kind==='CANCELLED'?'x':'calendar-days'};
+            });
+            notices.unshift(...(previews.length?previews:[{href:'/shift-planning/?mine=1',title:shiftUpdates+' shift update'+(shiftUpdates===1?'':'s'),preview:'View published, changed and cancelled shifts.',iconName:'calendar-days'}]));
+        }
         const renderNotice = ({ href, title, preview, iconName='message-circle-more' }, role = '') => `<a class="shell-notification-item shell-remark-notice" href="${href}"${role}><span class="shell-notification-item-icon">${suppliedIconMarkup(iconName, 'shell-icon')}</span><span class="shell-notification-item-copy"><strong>${escapeHtml(title)}</strong><small>${escapeHtml(preview)}</small></span>${suppliedIconMarkup('chevron-right', 'shell-icon shell-notification-item-chevron')}</a>`;
+        const shiftLink=isAdmin?'':'<a class="shell-sidebar-updates-link" href="/shift-planning/?mine=1" role="menuitem">View all shift updates '+suppliedIconMarkup('chevron-right','shell-icon')+'</a>';
+        const refreshStatus=shiftNoticeError?'<p class="shell-topbar-empty" role="status">'+escapeHtml(shiftNoticeError)+'</p>':'';
         const countLabel = total ? `<span class="shell-notification-count">${unreadLabel} new</span>` : '';
         const emptyState = `<div class="shell-topbar-empty">${suppliedIconMarkup('bell', 'shell-icon')}<strong>You’re all caught up</strong><span>No unread feedback or shift updates.</span></div>`;
         const viewAll = `<a class="shell-sidebar-updates-link" href="${feedbackList}">View all feedback ${suppliedIconMarkup('chevron-right', 'shell-icon')}</a>`;
-        notificationMenu.innerHTML = `<div class="shell-notification-header"><p class="shell-topbar-menu-title">Notifications</p>${countLabel}</div><div class="shell-notification-list">${total ? notices.map(notice => renderNotice(notice, ' role="menuitem"')).join('') : emptyState}</div><a class="shell-sidebar-updates-link" href="${feedbackList}" role="menuitem">View all feedback ${suppliedIconMarkup('chevron-right', 'shell-icon')}</a>`;
+        notificationMenu.innerHTML = `<div class="shell-notification-header"><p class="shell-topbar-menu-title">Notifications</p>${countLabel}</div><div class="shell-notification-list">${total ? notices.map(notice => renderNotice(notice, ' role="menuitem"')).join('') : shiftNoticeError?'':emptyState}</div>${refreshStatus}${shiftLink}<a class="shell-sidebar-updates-link" href="${feedbackList}" role="menuitem">View all feedback ${suppliedIconMarkup('chevron-right', 'shell-icon')}</a>`;
         if (isAdmin) return;
-        sidebarUpdates.innerHTML = `<div class="shell-sidebar-updates-panel"><div class="shell-sidebar-updates-heading"><h2>Recent updates</h2>${countLabel}</div><div class="shell-sidebar-updates-list">${total ? notices.slice(0, 2).map(notice => renderNotice(notice)).join('') : '<p>No unread feedback</p>'}</div>${viewAll}</div><a class="shell-sidebar-updates-rail" href="${feedbackList}" title="Feedback" aria-label="Feedback${total ? `, ${unreadLabel} unread` : ''}">${suppliedIconMarkup('bell', 'shell-icon')}${total ? `<span aria-hidden="true">${unreadLabel}</span>` : ''}</a>`;
+        sidebarUpdates.innerHTML = `<div class="shell-sidebar-updates-panel"><div class="shell-sidebar-updates-heading"><h2>Recent updates</h2>${countLabel}</div><div class="shell-sidebar-updates-list">${total ? notices.slice(0, 2).map(notice => renderNotice(notice)).join('') : '<p>No unread feedback or shift updates.</p>'}</div>${viewAll}</div><a class="shell-sidebar-updates-rail" href="${shiftUpdates?'/shift-planning/?mine=1':feedbackList}" title="Recent updates" aria-label="Recent updates${total ? `, ${unreadLabel} unread` : ''}">${suppliedIconMarkup('bell', 'shell-icon')}${total ? `<span aria-hidden="true">${unreadLabel}</span>` : ''}</a>`;
     };
-    // Render the notification snapshot loaded with this page.
+    // Refresh only this employee’s small feed, without polling or reloading workspace data.
     window.ACERenderNotifications = renderNotifications;
     renderNotifications();
+    if(!isAdmin&&!isClient){
+        void refreshShiftNotices(true);
+        window.addEventListener('focus',()=>{if(!document.hidden)void refreshShiftNotices();});
+        document.addEventListener('visibilitychange',()=>{if(!document.hidden)void refreshShiftNotices();});
+    }
     if (isAdmin) renderAdminSidebarAlerts();
     topbarAccountButton.addEventListener('click', () => {
         setTopbarMenu(notificationButton, notificationMenu, false);
@@ -1315,7 +1347,9 @@ function initializeAppShell() {
     });
     notificationButton.addEventListener('click', () => {
         setTopbarMenu(topbarAccountButton, topbarAccountMenu, false);
-        setTopbarMenu(notificationButton, notificationMenu, notificationMenu.hidden);
+        const opening=notificationMenu.hidden;
+        setTopbarMenu(notificationButton, notificationMenu, opening);
+        if(opening)void refreshShiftNotices(true);
     });
 
     if(isClient){topbar.querySelector('.shell-topbar-search-wrap').hidden=true;}
