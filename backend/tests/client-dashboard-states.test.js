@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 import {setImmediate} from 'node:timers/promises';
+const zoneSource=readFileSync(new URL('../../frontend/js/time-zones.js',import.meta.url),'utf8');
 const source=readFileSync(new URL('../../frontend/js/client-dashboard.js',import.meta.url),'utf8');
 const html=readFileSync(new URL('../../frontend/client-dashboard.html',import.meta.url),'utf8');
 const settle=async()=>{for(let n=0;n<8;n++)await setImmediate();};
@@ -11,9 +12,20 @@ function harness({projects=[],data={items:[],total:0,employees:0,active:0,worked
  elements.get('clientWorkspace').hidden=true;
  const quick=[['clientOnShiftMetric','ON_SHIFT'],['clientExpectedMetric','NOT_ARRIVED'],['clientLateMetric','LATE'],['clientNoShowMetric','NO_SHOW'],['clientFinishedMetric','FINISHED_TODAY']].map(([id,key])=>{const e=elements.get(id);e.dataset={attendanceQuick:key};return e;});
  const calls=[],requests=[],timers=new Map(),windowEvents={};let timerId=0;const state={projects,data,directory,failure};const storage=new Map();if(preferences)storage.set('ace_appearance_preferences',JSON.stringify(preferences));if(legacyTheme)storage.set('ace_client_appearance',legacyTheme);const root={dataset:{}};
- const context=vm.createContext({URLSearchParams,URL,setTimeout(fn){const id=++timerId;timers.set(id,fn);return id;},clearTimeout(id){timers.delete(id);},document:{addEventListener(){},documentElement:root,hidden:false,getElementById:id=>elements.get(id),querySelectorAll:selector=>selector==='[data-attendance-quick]'?quick:[]},window:{matchMedia:()=>({matches:systemDark,addEventListener(){}}),ACEAuth:{request:async(url,options)=>{calls.push(url);requests.push({url,body:options?.body?JSON.parse(options.body):null});if(url==='/v1/me')return {profile:{role:'CLIENT',status:'ACTIVE',full_name:'Example Client',email:'client@example.test'}};if(wait)await wait;if(state.failure)throw state.failure;return url==='/v1/client/projects'?state.projects:url==='/v1/client/employees/search'?state.directory:state.data;}},setInterval(){},addEventListener(name,fn){windowEvents[name]=fn;},location:{replace(){}}},localStorage:{getItem:key=>storage.get(key)||null,setItem:(key,value)=>storage.set(key,value),removeItem:key=>storage.delete(key)},sessionStorage:{}});
+ const context=vm.createContext({URLSearchParams,URL,setTimeout(fn){const id=++timerId;timers.set(id,fn);return id;},clearTimeout(id){timers.delete(id);},document:{createElement:()=>({}),addEventListener(){},documentElement:root,hidden:false,getElementById:id=>elements.get(id),querySelectorAll:selector=>selector==='[data-attendance-quick]'?quick:[]},window:{matchMedia:()=>({matches:systemDark,addEventListener(){}}),ACEAuth:{request:async(url,options)=>{calls.push(url);requests.push({url,body:options?.body?JSON.parse(options.body):null});if(url==='/v1/me')return {profile:{role:'CLIENT',status:'ACTIVE',full_name:'Example Client',email:'client@example.test'}};if(wait)await wait;if(state.failure)throw state.failure;return url==='/v1/client/projects'?state.projects:url==='/v1/client/employees/search'?state.directory:state.data;}},setInterval(){},addEventListener(name,fn){windowEvents[name]=fn;},location:{replace(){}}},localStorage:{getItem:key=>storage.get(key)||null,setItem:(key,value)=>storage.set(key,value),removeItem:key=>storage.delete(key)},sessionStorage:{}});
+ vm.runInContext(zoneSource,context);context.window.ACETimeZones=context.ACETimeZones;
  vm.runInContext(source,context);return {elements,calls,requests,state,storage,root,windowEvents,async tick(){const callbacks=[...timers.values()];timers.clear();for(const fn of callbacks)await fn();await settle();}};
 }
+
+test('changing calendar zone refreshes authorized results and labels with the selected IANA zone',async()=>{
+ const h=harness({projects:[{id:'p',name:'Support'}]});await settle();
+ h.elements.get('clientPeriod').value='today';h.elements.get('clientDisplayTimeZone').value='America/Chicago';
+ h.elements.get('clientDisplayTimeZone').handlers.change();await settle();
+ const request=h.requests.filter(r=>r.url==='/v1/client/attendance/search').at(-1);
+ assert.equal(request.body.timeZone,'America/Chicago');assert.equal(request.body.from,request.body.to);
+ assert.match(h.elements.get('clientDateScope').textContent,/America\/Chicago/);
+ assert.match(h.elements.get('clientDateScope').textContent,/Today/);
+});
 test('no assigned projects shows a real empty state and never requests attendance',async()=>{
  const h=harness();await settle();assert.equal(h.elements.get('clientStateTitle').textContent,'No employees to display');assert.equal(h.elements.get('clientStateHelp').hidden,false);assert.equal(h.elements.get('clientWorkspace').hidden,true);assert.equal(h.elements.get('clientStateAction').hidden,false);assert.ok(!h.calls.includes('/v1/client/attendance/search'));assert.equal(h.elements.get('clientCsv').disabled,true);
 });

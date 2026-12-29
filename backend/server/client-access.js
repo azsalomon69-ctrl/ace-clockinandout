@@ -1,8 +1,11 @@
 import * as XLSX from 'xlsx';
+import '../../frontend/js/time-zones.js';
+const zones=globalThis.ACETimeZones;
 import {assignedClientProjects,clientProjectIds} from './client-project-scope.js';
 const uuid = value => typeof value === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
 const day = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0,10)===value;
 export function clientFilters(body = {}, exporting = false) {
+ if(body.timeZone!==undefined&&!zones.valid(body.timeZone))return null;
  if(body.employeeId!=null&&!uuid(body.employeeId))return null;
  if(body.sort!==undefined&&!['latest','oldest','name_asc','name_desc','worked_desc','worked_asc','attendance'].includes(body.sort))return null;
  if(body.view!==undefined&&!['shifts','employees'].includes(body.view))return null;
@@ -13,13 +16,14 @@ export function clientFilters(body = {}, exporting = false) {
  if(body.reporting!==undefined&&body.reporting!=='PLANNED')return null;
  if(body.attendanceStatus!=null&&!['ON_TIME','LATE','NO_SHOW','UNSCHEDULED','PLANNED','WAITING','ON_SHIFT','NOT_ARRIVED','FINISHED_TODAY'].includes(body.attendanceStatus))return null;
  if(![null,'ACTIVE','COMPLETED'].includes(status)||!Number.isInteger(page)||page<1||page>100000)return null;
- return {p_projects:projects===null?null:[...new Set(projects)],p_from:body.from,p_to:body.to,p_status:status,p_page:exporting?1:page,p_size:exporting?10000:25,p_employee:body.employeeId||null,p_view:body.view||'shifts'};
+ return {p_projects:projects===null?null:[...new Set(projects)],p_from:body.from,p_to:body.to,p_status:status,p_page:exporting?1:page,p_size:exporting?10000:25,p_employee:body.employeeId||null,p_view:body.view||'shifts',...(body.timeZone?{p_time_zone:body.timeZone}:{})};
 }
 export const safeSpreadsheetText = value => /^[\s\u0000-\u001f]*[=+\-@]/.test(String(value??'')) ? "'"+value : String(value??'');
 export function registerClientRoutes(app,{db,authenticate,adminOnly,fail,audit}) {
  const errors=(res,error)=>{
   if(error?.status&&error.expose)return fail(res,error.status,error.message);
   if(/CLIENT_ACCESS_REQUIRED|PROJECT_ACCESS_DENIED/.test(error.message))return fail(res,403,'Client project access is unavailable. Refresh your dashboard');
+  if(/INVALID_TIME_ZONE/.test(error.message))return fail(res,400,'Choose a supported location time zone.');
   if(/INVALID_FILTERS|INVALID_PROJECTS/.test(error.message))return fail(res,400,'Choose valid projects and a date range of up to 12 months');
   if(error.message.includes('CLIENT_UNAVAILABLE'))return fail(res,404,'Choose a client account');
   if(error.message.includes('EMPLOYEE_ASSIGNMENT_CONFLICT'))return fail(res,409,'Remove this account’s employee project assignment before granting client access');
@@ -29,8 +33,8 @@ export function registerClientRoutes(app,{db,authenticate,adminOnly,fail,audit})
   args={...args,p_projects:await clientProjectIds(db,req.profile,args.p_projects)};
   if(!args.p_projects.length)return {items:[],employee_options:[],total:0,employees:0,shifts:0,active:0,worked_seconds:0,page:args.p_page,pageSize:args.p_size};
   const planned=req.body.reporting==='PLANNED';
-  const {data,error}=await db.rpc(planned?'client_attendance_v4':'client_attendance_v2',{p_actor:req.profile.id,...args,...(planned?{p_attendance:req.body.attendanceStatus||null,p_sort:req.body.sort||'latest'}:{})});
-  if(error){if(planned&&/PGRST202|42883/.test(error.code||''))throw Object.assign(new Error('Attendance reporting is being updated. Please try again shortly.'),{status:503,expose:true});throw error;}
+  const {data,error}=await db.rpc(args.p_time_zone?(planned?'client_attendance_v5':'client_attendance_v2_tz'):(planned?'client_attendance_v4':'client_attendance_v2'),{p_actor:req.profile.id,...args,...(planned?{p_attendance:req.body.attendanceStatus||null,p_sort:req.body.sort||'latest'}:{})});
+  if(error){if((planned||args.p_time_zone)&&/PGRST202|42883/.test(error.code||''))throw Object.assign(new Error('Attendance reporting is being updated. Please try again shortly.'),{status:503,expose:true});throw error;}
   return data;
  };
  app.get('/v1/client/projects',authenticate,async(req,res,next)=>{try{
@@ -53,8 +57,8 @@ export function registerClientRoutes(app,{db,authenticate,adminOnly,fail,audit})
  app.post('/v1/client/attendance/export',authenticate,async(req,res,next)=>{try{
   const args=clientFilters(req.body,true);const format=req.body.format;
   const exportTimeZone=req.body.exportTimeZone??'Asia/Manila';
-  if(!['Asia/Manila','Asia/Jerusalem'].includes(exportTimeZone))return fail(res,400,'Choose Philippine or Israel time');
-  const zoneLabel=exportTimeZone==='Asia/Jerusalem'?'Israel time':'Philippine time';
+  if(!zones.valid(exportTimeZone))return fail(res,400,'Choose a valid location time zone.');
+  const zoneLabel=zones.label(exportTimeZone)+' · '+exportTimeZone;
   if(!args||!['CSV','XLSX','PDF'].includes(format))return fail(res,400,'Choose PDF, CSV or Excel and valid filters');
   const data=await freshRead(req,args);
   if(data.total>10000)return fail(res,422,'Narrow the date range before exporting more than 10,000 shifts');
@@ -63,7 +67,7 @@ export function registerClientRoutes(app,{db,authenticate,adminOnly,fail,audit})
    const detail=summary?await freshRead(req,{...args,p_view:'shifts'}):data;
    if(detail.total>10000)return fail(res,422,'Narrow the date range before exporting more than 10,000 shifts');
    await audit(req,'CLIENT_EXPORT','REPORT',null,'Exported authorized attendance as activity-based PDF');
-   return res.set('Cache-Control','no-store').json({...data,export_view:args.p_view,from:args.p_from,to:args.p_to,exportTimeZone,activity_items:detail.items});
+   return res.set('Cache-Control','no-store').json({...data,export_view:args.p_view,from:args.p_from,to:args.p_to,exportTimeZone,timeZone:args.p_time_zone||'Asia/Manila',activity_items:detail.items});
   }
   const planned=req.body.reporting==='PLANNED';
   const generatedAt=new Date().toISOString();
@@ -82,7 +86,7 @@ export function registerClientRoutes(app,{db,authenticate,adminOnly,fail,audit})
   sheet['!cols']=rows[0].map(label=>({wch:/activities/i.test(label)?70:/clock|planned start|planned end|exported at/i.test(label)?36:28}));
   sheet['!autofilter']={ref:XLSX.utils.encode_range({r:0,c:0},{r:Math.max(0,rows.length-1),c:rows[0].length-1})};
   XLSX.utils.book_append_sheet(book,sheet,'Attendance');
-  const info=XLSX.utils.aoa_to_sheet([['ACE attendance export',''],['From (Philippine date)',args.p_from],['To (Philippine date, inclusive)',args.p_to],['Timestamp zone',exportTimeZone],['Generated at',time(generatedAt)],['Rows exported',data.items.length],['View',summary?'Employee totals':'Shifts'],['Duration units','Worked seconds are numeric; worked time includes hours, minutes and seconds.'],['Open shifts','Provisional; recorded hours may continue increasing until clock-out.'],['Scope','Only records authorized by the selected filters.']]);
+  const info=XLSX.utils.aoa_to_sheet([['ACE attendance export',''],['From (local date)',args.p_from],['To (local date, inclusive)',args.p_to],['Date filter zone',args.p_time_zone||'Asia/Manila'],['Timestamp zone',exportTimeZone],['Generated at',time(generatedAt)],['Rows exported',data.items.length],['View',summary?'Employee totals':'Shifts'],['Duration units','Worked seconds are numeric; worked time includes hours, minutes and seconds.'],['Open shifts','Provisional; recorded hours may continue increasing until clock-out.'],['Scope','Only records authorized by the selected filters.']]);
   info['!cols']=[{wch:32},{wch:90}];XLSX.utils.book_append_sheet(book,info,'Report information');
   res.type('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet').send(XLSX.write(book,{type:'buffer',bookType:'xlsx'}));
  }catch(e){try{errors(res,e);}catch(error){next(error);}}});

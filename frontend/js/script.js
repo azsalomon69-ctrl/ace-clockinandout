@@ -1314,11 +1314,13 @@ function initializeAppShell() {
             return { href, title, preview: summary.length > 100 ? `${summary.slice(0, 99)}…` : summary || 'Open to read the feedback.' };
         });
         if(shiftUpdates){
+            const noticeZone=window.ACETimeZones?.read(AppState.currentUser?.UserId)||'Asia/Manila';
+            const noticeZoneLabel=window.ACETimeZones?.label(noticeZone)||'Philippine time';
             const titles={PUBLISHED:'Shift published',UPDATED:'Shift changed',CANCELLED:'Shift cancelled'};
             const previews=shiftNotices.map(n=>{
                 const d=n.details||{},valid=Number.isFinite(Date.parse(d.start_at))&&Number.isFinite(Date.parse(d.end_at));
-                const format=value=>new Date(value).toLocaleString('en-US',{timeZone:'Asia/Manila',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',hour12:true});
-                return {href:'/shift-planning/?mine=1',title:titles[n.kind]||'Shift update',preview:(d.project_name||'Project')+(valid?' · '+format(d.start_at)+' – '+format(d.end_at)+' (PH time)':'')+(d.note?' · '+d.note:''),iconName:n.kind==='CANCELLED'?'x':'calendar-days'};
+                const format=value=>new Date(value).toLocaleString('en-US',{timeZone:noticeZone,month:'short',day:'numeric',hour:'numeric',minute:'2-digit',hour12:true});
+                return {href:'/shift-planning/?mine=1',title:titles[n.kind]||'Shift update',preview:(d.project_name||'Project')+(valid?' · '+format(d.start_at)+' – '+format(d.end_at)+' ('+noticeZoneLabel+' · '+noticeZone+')':'')+(d.note?' · '+d.note:''),iconName:n.kind==='CANCELLED'?'x':'calendar-days'};
             });
             notices.unshift(...(previews.length?previews:[{href:'/shift-planning/?mine=1',title:shiftUpdates+' shift update'+(shiftUpdates===1?'':'s'),preview:'View published, changed and cancelled shifts.',iconName:'calendar-days'}]));
         }

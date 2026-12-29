@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
-const source=readFileSync(new URL('../../frontend/js/client-preferences.js',import.meta.url),'utf8');
+const zoneSource=readFileSync(new URL('../../frontend/js/time-zones.js',import.meta.url),'utf8');
+const source=zoneSource+'\n'+readFileSync(new URL('../../frontend/js/client-preferences.js',import.meta.url),'utf8');
 const owner='00000000-0000-4000-8000-000000000701',other='00000000-0000-4000-8000-000000000702',project='00000000-0000-4000-8000-000000000703';
 function setup(storage=new Map()){const window={};vm.runInNewContext(source,{window,localStorage:{getItem:key=>storage.get(key),setItem:(key,value)=>storage.set(key,value)}});return{api:window.ACEClientPreferences,storage};}
 test('saved client settings are account-scoped and contain preferences without attendance or identity data',()=>{const {api,storage}=setup();api.write(owner,{version:1,lastPage:'history',exportTimeZone:'Asia/Jerusalem',displayTimeZone:'Asia/Jerusalem',items:[{employee_name:'Private'}],pages:{history:{projectIds:[project,project],view:'employees',sort:'worked_desc',period:'custom',from:'2026-11-01',to:'2026-11-30',employee_name:'Private'}}});const saved=api.read(owner);assert.equal(saved.lastPage,'history');assert.equal(saved.displayTimeZone,'Asia/Jerusalem');assert.equal(saved.pages.history.projectIds.length,1);assert.equal(saved.pages.history.sort,'worked_desc');assert.equal(saved.pages.history.from,'2026-11-01');assert.equal(api.read(other).lastPage,'today');assert.ok(![...storage.values()].some(value=>value.includes('Private')));api.write('invalid',{version:1,lastPage:'history'});assert.equal(storage.size,1);});

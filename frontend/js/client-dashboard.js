@@ -11,8 +11,10 @@
     const $ = id => document.getElementById(id);
     const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const hours = seconds => Math.floor(Math.max(0, seconds) / 3600) + 'h ' + Math.floor(Math.max(0, seconds) % 3600 / 60) + 'm';
+    const zones=window.ACETimeZones;
+    zones.populate($('clientDisplayTimeZone'));
     let displayTimeZone='Asia/Manila';
-    const zoneLabel=()=>displayTimeZone==='Asia/Jerusalem'?'Israel time':'Philippine time';
+    const zoneLabel=()=>zones.label(displayTimeZone)+' · '+displayTimeZone;
     const freshnessLabel=elapsed=>{const minutes=Math.max(0,Math.floor(elapsed/60000));return 'Refreshed '+(minutes<1?'just now':minutes<60?minutes+' min ago':Math.floor(minutes/60)+'h'+(minutes%60?' '+minutes%60+'m':'')+' ago')+' · Manual refresh';};
     let lastRefreshed=null,lastAttendanceData=null,employeeProfileData=null;
     const freshnessClock=()=>globalThis.performance?.now?.()??Date.now();
@@ -21,8 +23,8 @@
     function updateDisplayLabels(){
         document.querySelectorAll('[data-client-timezone-label]').forEach(node=>node.textContent='Times shown in '+zoneLabel());
         $('clientDateScope').hidden=directoryMode;
-        $('clientDateScope').textContent=directoryMode?'Employee lists use your current project access.':'Date filters and Today use Philippine time (UTC+08:00).';
-        if(employeeProfileArgs)$('clientEmployeeScope').textContent=employeeProfileArgs.from+' to '+employeeProfileArgs.to+' · PH date range · '+zoneLabel();
+        $('clientDateScope').textContent=directoryMode?'Employee lists use your current project access.':'Date filters and Today use '+zoneLabel()+'.';
+        if(employeeProfileArgs)$('clientEmployeeScope').textContent=employeeProfileArgs.from+' to '+employeeProfileArgs.to+' · Local date range · '+zoneLabel();
     }
     const time = value => value ? new Date(value).toLocaleString('en-GB',{timeZone:displayTimeZone,dateStyle:'medium',timeStyle:'short',hour12:true}).replace(/\b(am|pm)\b/g,value=>value.toUpperCase()) : 'In progress';
     const employeeAvatar = row => {
@@ -35,7 +37,7 @@
         const date = new Date(value);
         return '<span class="client-cell-date">' + escape(date.toLocaleDateString('en-GB', { timeZone: displayTimeZone, day: '2-digit', month: 'short', year: 'numeric' })) + '</span><span class="client-cell-time">' + escape(date.toLocaleTimeString('en-GB', { timeZone: displayTimeZone, hour: '2-digit', minute: '2-digit',hour12:true }).replace(/\b(am|pm)\b/g,value=>value.toUpperCase())) + '</span>';
     };
-    const day = () => new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10);
+    const day = () => zones.parts(Date.now(),displayTimeZone).date;
     const attendanceLabels={ON_TIME:'On time',LATE:'Late',NO_SHOW:'No-show',UNSCHEDULED:'Unscheduled',PLANNED:'Scheduled',WAITING:'Not arrived'};
     const attendanceBadge = r => '<span class="client-attendance-status client-attendance-'+escape((r.attendance_status||'').toLowerCase())+'">'+escape(attendanceLabels[r.attendance_status]||'Unscheduled')+'</span>'+(r.clock_in_at?'<span class="client-cell-time">'+(r.clock_out_at?'Completed':'On shift')+(r.attendance_status==='LATE'?' · '+Math.max(0,Number(r.arrival_difference_minutes)||0)+' min late':'')+'</span>':'');
     const plannedTime = r => r.planned_start_at ? '<span class="client-cell-date">'+escape(time(r.planned_start_at))+'</span><span class="client-cell-time">to '+escape(time(r.planned_end_at))+'</span>' : '<span class="client-muted">No planned shift</span>';
@@ -56,7 +58,7 @@
     const accessKey = projects => JSON.stringify(projects.map(p => [p.id,p.access_level || "VIEW"]).sort((a,b)=>a[0].localeCompare(b[0])));
     let mode = 'ACTIVE', page = 1, total = 0, rows = [], generation = 0, busy = false, hasAccess = false;
 
-    const filters = () => ({ from: $('clientFrom').value, to: $('clientTo').value, status: mode, projectIds: selectedProjects.length ? selectedProjects : undefined, employeeId: $('clientEmployee').value || undefined, view: $('clientView').value || 'shifts', sort:$('clientSort').value||'latest', reporting:'PLANNED', attendanceStatus:$('clientAttendanceStatus').value||undefined, page });
+    const filters = () => ({ timeZone:displayTimeZone, from: $('clientFrom').value, to: $('clientTo').value, status: mode, projectIds: selectedProjects.length ? selectedProjects : undefined, employeeId: $('clientEmployee').value || undefined, view: $('clientView').value || 'shifts', sort:$('clientSort').value||'latest', reporting:'PLANNED', attendanceStatus:$('clientAttendanceStatus').value||undefined, page });
     let preferenceOwner=null,preferences=null;
     const preferencePage=()=>fixedPage||(directoryMode?'employees':mode==='ACTIVE'?'today':'history');
     function persistPreferences(){if(preferenceOwner&&preferences&&window.ACEClientPreferences)preferences=window.ACEClientPreferences.write(preferenceOwner,preferences);}
@@ -76,13 +78,15 @@
             if(preferences.lastPage!==preferencePage()&&!params.has('account')){window.location.replace(pageRoutes[preferences.lastPage]);return false;}
             params.delete('resume');window.history.replaceState(null,'',window.location.pathname+(params.size?'?'+params:'')+(window.location.hash||''));
         }
+        displayTimeZone=zones.read(profile.id,preferences.displayTimeZone);preferences.displayTimeZone=displayTimeZone;zones.save(profile.id,displayTimeZone);
         const saved=preferences.pages[preferencePage()];
         if(saved){
             selectedProjects=[...saved.projectIds];$('clientView').value=saved.view;$('clientSort').value=saved.sort;$('clientAttendanceStatus').value=saved.attendanceStatus;$('clientPeriod').value=saved.period;$('clientDirectorySearch').value=saved.search;
             if(saved.employeeId){$('clientEmployee').innerHTML+='<option value="'+escape(saved.employeeId)+'">Selected employee</option>';$('clientEmployee').value=saved.employeeId;}
             if(saved.period==='custom'){$('clientFrom').value=saved.from;$('clientTo').value=saved.to;}else applyDatePreset();
         }
-        displayTimeZone=preferences.displayTimeZone;$('clientDisplayTimeZone').value=displayTimeZone;$('clientDisplayTimeZone')._aceSelectRefresh?.();updateDisplayLabels();
+        if(!saved)applyDatePreset();
+        displayTimeZone=zones.normalize(preferences.displayTimeZone);$('clientDisplayTimeZone').value=displayTimeZone;$('clientDisplayTimeZone')._aceSelectRefresh?.();updateDisplayLabels();
         exportTimeZone=preferences.exportTimeZone;
         document.querySelectorAll('.client-export-timezone select').forEach(select=>{select.value=exportTimeZone;select._aceSelectRefresh?.();});
         updateSortChoices();for(const id of ['clientEmployee','clientView','clientSort','clientAttendanceStatus','clientPeriod'])$(id)._aceSelectRefresh?.();
@@ -234,6 +238,7 @@
         toggle.popoverTargetElement=menu;
         menu.addEventListener('beforetoggle',event=>{if(event.newState!=='open')return;requestAnimationFrame(()=>{const anchor=toggle.getBoundingClientRect(),width=Math.min(270,innerWidth-24);menu.style.width=width+'px';menu.style.left=Math.max(12,Math.min(anchor.right-width,innerWidth-width-12))+'px';menu.style.top=Math.max(12,Math.min(anchor.bottom+8,innerHeight-menu.offsetHeight-12))+'px';});});
         menu.addEventListener('toggle',()=>toggle.setAttribute('aria-expanded',String(menu.matches(':popover-open'))));container.append(toggle,menu);
+        zones.populate(label.querySelector('select'),exportTimeZone);
         label.querySelector('select').addEventListener('change',e=>{exportTimeZone=e.target.value;if(preferences){preferences.exportTimeZone=exportTimeZone;persistPreferences();}document.querySelectorAll('.client-export-timezone select').forEach(select=>{select.value=exportTimeZone;select._aceSelectRefresh?.();});});
     });
     async function download(format, override) {
@@ -305,7 +310,7 @@
         employeeProfileId=id;employeeProfilePerson=person;employeeProfileTotal=0;employeeProfilePage=1;
         employeeProfileArgs={...(appliedFilters||filters()),employeeId:id,status:null,attendanceStatus:undefined,view:'shifts',page:1};
         $('clientEmployeeTitle').textContent=person?.employee_name||'Employee attendance';
-        $('clientEmployeeScope').textContent=employeeProfileArgs.from+' to '+employeeProfileArgs.to+' · PH date range · '+zoneLabel();
+        $('clientEmployeeScope').textContent=employeeProfileArgs.from+' to '+employeeProfileArgs.to+' · Local date range · '+zoneLabel();
         ['clientEmployeePdf','clientEmployeeCsv','clientEmployeeExcel'].forEach(id=>$(id).disabled=true);
         $('clientEmployeeDialog').showModal();void loadEmployeeProfile();
     }
@@ -316,18 +321,18 @@
     $('clientEmployeeNext').addEventListener('click', () => { employeeProfilePage++; void loadEmployeeProfile(); });
     for (const [id,format] of [['clientEmployeePdf','PDF'],['clientEmployeeCsv','CSV'],['clientEmployeeExcel','XLSX']]) $(id).addEventListener('click', () => { if (employeeProfileArgs) void download(format,employeeProfileArgs); });
     function renderPdf(data) {
-        const zone=data.exportTimeZone==='Asia/Jerusalem'?'Asia/Jerusalem':'Asia/Manila';
+        const zone=zones.normalize(data.exportTimeZone);
         const time=value=>value?new Intl.DateTimeFormat('en-GB',{timeZone:zone,day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true,timeZoneName:'shortOffset'}).format(new Date(value)).replace(/\b(am|pm)\b/g,value=>value.toUpperCase()):'—';
         const report = $('printableReport'); report.replaceChildren();
         const add = (tag,text,parent = report,className) => { const node = document.createElement(tag); node.textContent = text; if (className) node.className = className; parent.appendChild(node); return node; };
         const section = title => { const block = add('section','',report,'print-report-table'); add('h2',title,block); return block; };
         add('h1','ACE · Attendance report');
-        add('p','Period: '+data.from+' – '+data.to+' · Date filters use Philippine time.');
+        add('p','Period: '+data.from+' – '+data.to+' · Date filters use '+zones.label(data.timeZone||'Asia/Manila')+' · '+(data.timeZone||'Asia/Manila')+'.');
         add('p','Generated: '+time(new Date().toISOString()));
         const open=(data.activity_items||[]).filter(row=>row.clock_in_at&&!row.clock_out_at).length;
         add('p',(data.activity_items||[]).length+' shifts · '+open+' open shifts');
         if(open)add('p','Provisional totals include open shifts. Imported open shifts may need review.');
-        add('p','Times shown in '+(zone==='Asia/Jerusalem'?'Israel time · Asia/Jerusalem':'Philippine time · Asia/Manila'),report);
+        add('p','Times shown in '+(zones.label(zone)+' · '+zone),report);
         if (data.export_view === 'employees') {
             const block = section('Employee totals'),total = add('p','',block); add('strong','Total worked: ',total); total.append(document.createTextNode(hours(data.worked_seconds)));
             const table = add('table','',block), head = add('tr','',add('thead','',table)), body = add('tbody','',table);
@@ -617,9 +622,10 @@
     window.addEventListener('pagehide',()=>clearTimeout(accessTimer));
     window.addEventListener('pageshow',()=>{if(accessTimer){void checkAccess();watchAccess();}});
     $('clientDisplayTimeZone').addEventListener('change',()=>{
-        displayTimeZone=$('clientDisplayTimeZone').value==='Asia/Jerusalem'?'Asia/Jerusalem':'Asia/Manila';
-        if(preferences){preferences.displayTimeZone=displayTimeZone;persistPreferences();}
-        hideActivities();if(lastAttendanceData&&!directoryMode)renderResults(lastAttendanceData);if(employeeProfileData)renderEmployeeProfile(employeeProfileData);updateDisplayLabels();updateFreshness();updateFilterNotice();
+        displayTimeZone=zones.normalize($('clientDisplayTimeZone').value);zones.save(preferenceOwner,displayTimeZone);
+        exportTimeZone=displayTimeZone;document.querySelectorAll('.client-export-timezone select').forEach(select=>{select.value=exportTimeZone;select._aceSelectRefresh?.();});
+        if(preferences){preferences.displayTimeZone=displayTimeZone;preferences.exportTimeZone=exportTimeZone;persistPreferences();}
+        hideActivities();applyDatePreset();page=1;lastAttendanceData=null;employeeProfileData=null;employeeProfileArgs=null;$('clientEmployeeDialog')?.close();updateDisplayLabels();updateFilterNotice();void refresh();
     });
     let freshnessTimer=window.setInterval(updateFreshness,30000);
     window.addEventListener('pagehide',()=>window.clearInterval?.(freshnessTimer));
