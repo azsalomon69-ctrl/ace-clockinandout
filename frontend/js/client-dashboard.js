@@ -407,11 +407,11 @@
             'You can view hours, activities and exports for assigned projects. You cannot plan shifts, edit recorded attendance or manage employee accounts.';
     }
     function renderProjectChoices() {
-        $('clientProjectLabel').textContent = selectedProjects.length ? selectedProjects.length + ' project' + (selectedProjects.length === 1 ? '' : 's') : 'All my projects';
+        $('clientProjectLabel').textContent = selectedProjects.length ? selectedProjects.length + ' project' + (selectedProjects.length === 1 ? '' : 's') : 'All assigned projects';
         $('clientProjectChoices').innerHTML = projectsList.map(p => '<label><input type="checkbox" value="' + escape(p.id) + '"' + (selectedProjects.includes(p.id) ? ' checked' : '') + '><span>' + escape(p.name) + ' · '+(p.access_level==='VIEW_PLAN'?'View & plan':'View only')+(p.is_active ? '' : ' · inactive') + '</span></label>').join('');
     }
     $('clientProjectChoices').addEventListener('change', e => {
-        if (e.target.type !== 'checkbox') return;
+        if (e.target.type !== 'checkbox' || !projectsList.some(project=>project.id===e.target.value)) return;
         selectedProjects = e.target.checked ? [...new Set([...selectedProjects, e.target.value])] : selectedProjects.filter(id => id !== e.target.value);
         $('clientEmployee').value = ''; renderProjectChoices();
         [...($('clientProjectChoices').querySelectorAll?.('input') || [])].find(input => input.value === e.target.value)?.focus({ preventScroll: true });
@@ -594,7 +594,7 @@
     }
     function invalidateAccess(projects) {
         accessRevision++;generation++;busy=false;clear();
-        projectsList=projects;updateAccessLabels(projects);selectedProjects=selectedProjects.filter(id=>projects.some(p=>p.id===id));
+        projectsList=projects;updateAccessLabels(projects);pruneRememberedProjects(projects);selectedProjects=selectedProjects.filter(id=>projects.some(p=>p.id===id));
         hasAccess=projects.length>0;renderProjectChoices();
         $('clientEmployee').innerHTML='<option value="">All employees</option>';
         $('clientActivityList')?.replaceChildren();

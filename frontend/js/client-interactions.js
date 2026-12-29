@@ -44,7 +44,7 @@
     search.addEventListener('input', filterProjects);
     new MutationObserver(filterProjects).observe(choices, { childList: true });
     // Avoid native summary type-ahead swallowing a space while typing in search.
-    picker.addEventListener('toggle', () => { if (!picker.open) { search.value = ''; filterProjects(); } });
+    picker.addEventListener('toggle', () => { $('clientProjectLabel').setAttribute('aria-expanded', String(picker.open)); if (!picker.open) { search.value = ''; filterProjects(); } });
 
     // Recognition over recall: date shortcuts stage the existing controls, then Apply.
     const period = $('clientPeriod');

@@ -1,4 +1,5 @@
 import * as XLSX from 'xlsx';
+import {assignedClientProjects,clientProjectIds} from './client-project-scope.js';
 const uuid = value => typeof value === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
 const day = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0,10)===value;
 export function clientFilters(body = {}, exporting = false) {
@@ -17,6 +18,7 @@ export function clientFilters(body = {}, exporting = false) {
 export const safeSpreadsheetText = value => /^[\s\u0000-\u001f]*[=+\-@]/.test(String(value??'')) ? "'"+value : String(value??'');
 export function registerClientRoutes(app,{db,authenticate,adminOnly,fail,audit}) {
  const errors=(res,error)=>{
+  if(error?.status&&error.expose)return fail(res,error.status,error.message);
   if(/CLIENT_ACCESS_REQUIRED|PROJECT_ACCESS_DENIED/.test(error.message))return fail(res,403,'Client project access is unavailable. Refresh your dashboard');
   if(/INVALID_FILTERS|INVALID_PROJECTS/.test(error.message))return fail(res,400,'Choose valid projects and a date range of up to 12 months');
   if(error.message.includes('CLIENT_UNAVAILABLE'))return fail(res,404,'Choose a client account');
@@ -24,19 +26,23 @@ export function registerClientRoutes(app,{db,authenticate,adminOnly,fail,audit})
   throw error;
  };
  const freshRead=async(req,args)=>{
+  args={...args,p_projects:await clientProjectIds(db,req.profile,args.p_projects)};
+  if(!args.p_projects.length)return {items:[],employee_options:[],total:0,employees:0,shifts:0,active:0,worked_seconds:0,page:args.p_page,pageSize:args.p_size};
   const planned=req.body.reporting==='PLANNED';
   const {data,error}=await db.rpc(planned?'client_attendance_v4':'client_attendance_v2',{p_actor:req.profile.id,...args,...(planned?{p_attendance:req.body.attendanceStatus||null,p_sort:req.body.sort||'latest'}:{})});
   if(error){if(planned&&/PGRST202|42883/.test(error.code||''))throw Object.assign(new Error('Attendance reporting is being updated. Please try again shortly.'),{status:503,expose:true});throw error;}
   return data;
  };
  app.get('/v1/client/projects',authenticate,async(req,res,next)=>{try{
-  const {data,error}=await db.rpc('client_projects',{p_actor:req.profile.id});if(error)return errors(res,error);
+  const data=await assignedClientProjects(db,req.profile);
   res.set('Cache-Control','no-store').json(data);
- }catch(e){next(e);}});
+ }catch(e){try{errors(res,e);}catch(error){next(error);}}});
  app.post('/v1/client/employees/search',authenticate,async(req,res,next)=>{try{
   const body=req.body||{},projects=body.projectIds??null,search=body.search??'',page=body.page??1;
   if((projects!==null&&(!Array.isArray(projects)||projects.length>100||projects.some(id=>!uuid(id))))||typeof search!=='string'||search.length>120||!Number.isInteger(page)||page<1||page>100000)return fail(res,400,'Choose valid projects, employee search and page');
-  const {data,error}=await db.rpc('client_employee_directory',{p_actor:req.profile.id,p_projects:projects===null?null:[...new Set(projects)],p_search:search.trim(),p_page:page,p_size:25});
+  const scopedProjects=await clientProjectIds(db,req.profile,projects);
+  if(!scopedProjects.length)return res.set('Cache-Control','no-store').json({items:[],total:0,page,pageSize:25});
+  const {data,error}=await db.rpc('client_employee_directory',{p_actor:req.profile.id,p_projects:scopedProjects,p_search:search.trim(),p_page:page,p_size:25});
   if(error)return errors(res,error);res.set('Cache-Control','no-store').json(data);
  }catch(e){try{errors(res,e);}catch(error){next(error);}}});
  app.post('/v1/client/attendance/search',authenticate,async(req,res,next)=>{try{
