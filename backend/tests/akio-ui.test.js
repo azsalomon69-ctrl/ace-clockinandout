@@ -4,6 +4,7 @@ import vm from 'node:vm';
 import { readFileSync } from 'node:fs';
 import { parseFragment } from 'parse5';
 import {readCssSource} from '../../scripts/css-source.mjs';
+import {setImmediate} from 'node:timers/promises';
 const stateSource=readFileSync(new URL('../../frontend/js/akio-state.js',import.meta.url),'utf8');
 const historySource=readFileSync(new URL('../../frontend/js/akio-history.js',import.meta.url),'utf8');
 const uiSource=readFileSync(new URL('../../frontend/js/akio.js',import.meta.url),'utf8');
@@ -31,7 +32,7 @@ function harness(path='/admin-dashboard') {
   root.nodes=nodes;root.querySelector=selector=>({'.akio-launcher':nodes.launcher,dialog:nodes.dialog,'[data-akio-status]':nodes.status,'[data-akio-detail]':nodes.detail,'[data-akio-close]':nodes.close,form:nodes.form,'#akioDraft':nodes.draft,'.akio-transcript':nodes.transcript}[selector]||(additional[selector]||=new Node()));root.querySelectorAll=()=>[nodes.close,nodes.end];return root;
  },addEventListener(){}};
  const window={ACEAuth:{request:async()=>({items:[],nextPage:null,nextAfter:null})},addEventListener:(name,fn)=>(windowEvents[name]||=[]).push(fn)};
- const ctx=vm.createContext({window,document,location:{pathname:path},AbortController});
+ const ctx=vm.createContext({window,document,location:{pathname:path},AbortController,setTimeout,clearTimeout});
  vm.runInContext(stateSource+'\n'+historySource+'\n'+uiSource,ctx);
  return {window,ctx,roots,document,emit(name,detail){windowEvents[name]?.forEach(fn=>fn({detail}));}};
 }
@@ -74,3 +75,21 @@ test('Akio is bundled before the shared shell, with scoped CSS and verified-prof
 });
 
 test('Akio CSS is expanded into production app styles with no unresolved import',()=>{const css=readCssSource(new URL('../../frontend/css/app.css',import.meta.url));assert.match(css,/\.akio-launcher/);assert.doesNotMatch(css,/@import ".\/akio.css"/);});
+
+test('new replies preserve complete saved text when minimized and reduced motion skips reveal',async()=>{
+ for(const reduced of [false,true]){
+  const h=harness();h.ctx.crypto={randomUUID:()=> 'request-id'};h.window.matchMedia=()=>({matches:reduced});let replies=0;
+  const conversation={id:'conversation',title:'Chat',archived:false};
+  h.window.ACEAuth.request=async(path)=>{
+   if(path.endsWith('/reply')){replies++;return {messages:[{id:'user-message',role:'user',content:'Hello',position:1,created_at:'2027-01-01T00:00:00Z'},{id:'assistant-message',role:'assistant',content:'Welcome to ACE. Your complete saved reply.',position:2,created_at:'2027-01-01T00:00:01Z'}]};}
+   if(path.includes('?'))return {items:[conversation],nextPage:null};
+   return {conversation,items:[],nextAfter:null};
+  };
+  const root=h.window.ACEAkio.mount(profile);root.nodes.launcher.fire('click');for(let i=0;i<4;i++)await setImmediate();
+  root.nodes.draft.value='Hello';root.nodes.draft.fire('input');root.nodes.form.fire('submit',{preventDefault(){}});for(let i=0;i<4;i++)await setImmediate();
+  assert.equal(replies,1);h.window.ACEAkio.close();
+  const assistant=root.nodes.transcript.children.find(node=>node.className==='akio-message is-assistant');
+  assert.equal(assistant.children[1].children[0].textContent,'Welcome to ACE. Your complete saved reply.');
+  h.window.ACEAkio.open();assert.equal(replies,1);h.window.ACEAkio.destroy();
+ }
+});
