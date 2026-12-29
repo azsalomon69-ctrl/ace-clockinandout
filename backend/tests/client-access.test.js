@@ -6,6 +6,34 @@ import * as XLSX from 'xlsx';
 import { clientFilters, safeSpreadsheetText, registerClientRoutes } from '../server/client-access.js';
 const actor='00000000-0000-4000-8000-000000000402',project='00000000-0000-4000-8000-000000000411';
 const filter={from:'2026-11-01',to:'2026-11-30'};
+test('multiple employee filters validate, deduplicate and preserve trusted project authorization',async()=>{
+ const second='00000000-0000-4000-8000-000000000403';
+ const h=harness();await h.invoke('POST /v1/client/attendance/search',{...filter,reporting:'PLANNED',employeeIds:[actor,second,actor.toUpperCase()],p_actor:'forged'});
+ assert.equal(h.calls[0].name,'client_attendance_v6');assert.deepEqual(h.calls[0].args.p_employees,[actor,second]);assert.equal(h.calls[0].args.p_actor,actor);assert.deepEqual(h.calls[0].args.p_projects,[project]);
+ for(const employeeIds of ['all',['bad'],Array(101).fill(actor)])assert.equal(clientFilters({...filter,reporting:'PLANNED',employeeIds}),null);
+ assert.equal(clientFilters({...filter,reporting:'PLANNED',employeeIds:[actor],employeeId:second}),null);
+ assert.equal(clientFilters({...filter,employeeIds:[actor]}),null);
+});
+test('report employee search includes historical staff through a separately scoped paginated directory',async()=>{
+ const h=harness({items:[],total:0});await h.invoke('POST /v1/client/employees/search',{history:true,projectIds:[project],search:'former',page:2,p_actor:'forged'});
+ assert.equal(h.calls[0].name,'client_report_employee_directory');assert.equal(h.calls[0].args.p_actor,actor);assert.equal(h.calls[0].args.p_page,2);assert.deepEqual(h.calls[0].args.p_projects,[project]);
+ const current=harness();await current.invoke('POST /v1/client/employees/search',{});assert.equal(current.calls[0].name,'client_employee_directory');
+ const bad=harness();assert.equal((await bad.invoke('POST /v1/client/employees/search',{history:'true'})).code,400);assert.equal(bad.calls.length,0);
+});
+test('combined CSV, Excel and summary PDF use the same selected employee array and full-result totals',async()=>{
+ const second='00000000-0000-4000-8000-000000000403',items=[{user_id:actor,employee_name:'Alex',project_names:['Support'],shifts:3,active:0,worked_seconds:3600},{user_id:second,employee_name:'Jamie',project_names:['Support'],shifts:4,active:0,worked_seconds:7200}];
+ for(const format of ['CSV','XLSX','PDF']){
+  const h=harness({items,total:2,employees:2,shifts:7,worked_seconds:10800});const res=await h.invoke('POST /v1/client/attendance/export',{...filter,reporting:'PLANNED',employeeIds:[actor,second],view:'employees',format,timeZone:'America/Chicago'});
+  assert.equal(res.code,200);for(const read of h.calls.filter(c=>c.name)){assert.equal(read.name,'client_attendance_v6');assert.deepEqual(read.args.p_employees,[actor,second]);assert.equal(read.args.p_time_zone,'America/Chicago');assert.equal(read.args.p_size,10000);}
+  if(format==='PDF'){assert.equal(res.body.worked_seconds,10800);assert.equal(res.body.employee_scope,'2 selected employees');assert.equal(res.body.items.length,2);}
+  else {const text=format==='CSV'?res.body:XLSX.utils.sheet_to_csv(XLSX.read(res.body,{type:'buffer'}).Sheets.Attendance);assert.match(text,/Alex/);assert.match(text,/Jamie/);assert.match(text,/7200/);assert.match(text,/3600/);}
+ }
+});
+test('History exports replace unwanted display statuses without changing stored rows or totals',async()=>{
+ const row={employee_name:'Alex',project_name:'Support',attendance_status:'ON_TIME',clock_in_at:'2026-11-01T00:00:00Z',clock_out_at:'2026-11-01T01:00:00Z',worked_seconds:3600,activities:[]};
+ const before=JSON.stringify(row),h=harness({total:1,items:[row]});const res=await h.invoke('POST /v1/client/attendance/export',{...filter,format:'CSV',reporting:'PLANNED'});
+ assert.doesNotMatch(res.body,/ON_TIME/);assert.match(res.body,/COMPLETED/);assert.match(res.body,/3600/);assert.equal(JSON.stringify(row),before);
+});
 test('selected calendar zone reaches freshly authorized reporting and invalid zones never query data',async()=>{
  for(const timeZone of ['America/Chicago','Asia/Kathmandu','Europe/London','UTC']){
   const h=harness();await h.invoke('POST /v1/client/attendance/search',{...filter,timeZone,reporting:'PLANNED'});

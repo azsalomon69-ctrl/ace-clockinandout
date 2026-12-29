@@ -9,8 +9,8 @@
   const result={version:1,lastPage:choose(data.lastPage,['today','history','employees'],'today'),exportTimeZone:zone(data.exportTimeZone),displayTimeZone:zone(data.displayTimeZone),pages:{}};
   for(const page of ['today','history','employees']){
    const saved=data.pages?.[page];if(!saved||typeof saved!=='object')continue;
-   const settings={projectIds:Array.isArray(saved.projectIds)?[...new Set(saved.projectIds.filter(uuid))].slice(0,100):[],employeeId:uuid(saved.employeeId)?saved.employeeId:null,
-    attendanceStatus:choose(saved.attendanceStatus,['','ON_TIME','LATE','NO_SHOW','UNSCHEDULED','PLANNED','WAITING','ON_SHIFT','NOT_ARRIVED','FINISHED_TODAY'],''),
+   const settings={employeeIds:Array.isArray(saved.employeeIds)?[...new Set(saved.employeeIds.filter(uuid).map(id=>id.toLowerCase()))].slice(0,100):uuid(saved.employeeId)&&page==='history'?[saved.employeeId.toLowerCase()]:[],projectIds:Array.isArray(saved.projectIds)?[...new Set(saved.projectIds.filter(uuid))].slice(0,100):[],employeeId:uuid(saved.employeeId)?saved.employeeId:null,
+    attendanceStatus:choose(saved.attendanceStatus,page==='history'?['','LATE','NO_SHOW','PLANNED','ON_SHIFT']:['','ON_TIME','LATE','NO_SHOW','UNSCHEDULED','PLANNED','WAITING','ON_SHIFT','NOT_ARRIVED','FINISHED_TODAY'],''),
     view:choose(saved.view,['shifts','employees'],'shifts'),sort:choose(saved.sort,['latest','oldest','name_asc','name_desc','worked_desc','worked_asc','attendance'],'latest'),
     period:choose(saved.period,['today','yesterday','week','month','last-month','custom'],'month'),search:typeof saved.search==='string'?saved.search.trim().slice(0,120):''};
    if(settings.period==='custom'&&date(saved.from)&&date(saved.to)&&saved.to>=saved.from&&(Date.parse(saved.to)-Date.parse(saved.from))/86400000<=366){settings.from=saved.from;settings.to=saved.to;}

@@ -38,8 +38,11 @@
         return '<span class="client-cell-date">' + escape(date.toLocaleDateString('en-GB', { timeZone: displayTimeZone, day: '2-digit', month: 'short', year: 'numeric' })) + '</span><span class="client-cell-time">' + escape(date.toLocaleTimeString('en-GB', { timeZone: displayTimeZone, hour: '2-digit', minute: '2-digit',hour12:true }).replace(/\b(am|pm)\b/g,value=>value.toUpperCase())) + '</span>';
     };
     const day = () => zones.parts(Date.now(),displayTimeZone).date;
-    const attendanceLabels={ON_TIME:'On time',LATE:'Late',NO_SHOW:'No-show',UNSCHEDULED:'Unscheduled',PLANNED:'Scheduled',WAITING:'Not arrived'};
-    const attendanceBadge = r => '<span class="client-attendance-status client-attendance-'+escape((r.attendance_status||'').toLowerCase())+'">'+escape(attendanceLabels[r.attendance_status]||'Unscheduled')+'</span>'+(r.clock_in_at?'<span class="client-cell-time">'+(r.clock_out_at?'Completed':'On shift')+(r.attendance_status==='LATE'?' · '+Math.max(0,Number(r.arrival_difference_minutes)||0)+' min late':'')+'</span>':'');
+    const attendanceBadge = (r,history=mode!=='ACTIVE') => {
+        const status=window.ACEClientReportStatus;
+        const code=history?status.historyCode(r):r.attendance_status;
+        return '<span class="client-attendance-status client-attendance-'+escape((code||'').toLowerCase())+'">'+escape(status.label(r,history))+'</span>'+(r.attendance_status==='LATE'?'<span class="client-cell-time">'+Math.max(0,Number(r.arrival_difference_minutes)||0)+' min late</span>':!history&&r.clock_in_at?'<span class="client-cell-time">'+(r.clock_out_at?'Completed':'On shift')+'</span>':'');
+    };
     const plannedTime = r => r.planned_start_at ? '<span class="client-cell-date">'+escape(time(r.planned_start_at))+'</span><span class="client-cell-time">to '+escape(time(r.planned_end_at))+'</span>' : '<span class="client-muted">No planned shift</span>';
     const difference = r => r.difference_minutes == null ? '—' : (r.difference_minutes>0?'+':'')+r.difference_minutes+' min';
     const hoursComparison = (row, summary=false) => {
@@ -56,15 +59,16 @@
     let accountRole='Client',directoryMode=false,directoryPage=1,directoryTotal=0,directoryRows=[];
     let selectedProjects = [], projectsList = [], skeletonRowCount = 3, accessRevision = 0, checkingAccess = false;
     const accessKey = projects => JSON.stringify(projects.map(p => [p.id,p.access_level || "VIEW"]).sort((a,b)=>a[0].localeCompare(b[0])));
-    let mode = 'ACTIVE', page = 1, total = 0, rows = [], generation = 0, busy = false, hasAccess = false;
+    let mode = 'ACTIVE', page = 1, total = 0, rows = [], generation = 0, busy = false, hasAccess = false, exportBusy=false;
 
-    const filters = () => ({ timeZone:displayTimeZone, from: $('clientFrom').value, to: $('clientTo').value, status: mode, projectIds: selectedProjects.length ? selectedProjects : undefined, employeeId: $('clientEmployee').value || undefined, view: $('clientView').value || 'shifts', sort:$('clientSort').value||'latest', reporting:'PLANNED', attendanceStatus:$('clientAttendanceStatus').value||undefined, page });
+    const employeePicker=window.ACEClientEmployeePicker?.mount({projects:()=>selectedProjects,changed:()=>updateFilterNotice(),request:(url,options)=>window.ACEAuth.request(url,options)});
+    const filters = () => ({ timeZone:displayTimeZone, from: $('clientFrom').value, to: $('clientTo').value, status: mode, projectIds: selectedProjects.length ? selectedProjects : undefined, employeeId:mode==='ACTIVE'?$('clientEmployee').value||undefined:undefined,employeeIds:mode!=='ACTIVE'&&employeePicker?.values().length?employeePicker.values():undefined, view: $('clientView').value || 'shifts', sort:$('clientSort').value||'latest', reporting:'PLANNED', attendanceStatus:$('clientAttendanceStatus').value||undefined, page });
     let preferenceOwner=null,preferences=null;
     const preferencePage=()=>fixedPage||(directoryMode?'employees':mode==='ACTIVE'?'today':'history');
     function persistPreferences(){if(preferenceOwner&&preferences&&window.ACEClientPreferences)preferences=window.ACEClientPreferences.write(preferenceOwner,preferences);}
     function saveAppliedPreferences(values){
         if(!preferences)return;
-        preferences.lastPage=preferencePage();preferences.pages[preferencePage()]={projectIds:values.projectIds||[],employeeId:values.employeeId||null,attendanceStatus:values.attendanceStatus||'',view:values.view,sort:values.sort,period:$('clientPeriod').value,from:values.from,to:values.to,search:directoryMode?$('clientDirectorySearch').value.trim():''};persistPreferences();
+        preferences.lastPage=preferencePage();preferences.pages[preferencePage()]={projectIds:values.projectIds||[],employeeId:values.employeeId||null,employeeIds:values.employeeIds||[],attendanceStatus:values.attendanceStatus||'',view:values.view,sort:values.sort,period:$('clientPeriod').value,from:values.from,to:values.to,search:directoryMode?$('clientDirectorySearch').value.trim():''};persistPreferences();
     }
     function pruneRememberedProjects(projects){
         if(!preferences)return;const allowed=new Set(projects.map(project=>project.id));
@@ -81,6 +85,7 @@
         displayTimeZone=zones.read(profile.id,preferences.displayTimeZone);preferences.displayTimeZone=displayTimeZone;zones.save(profile.id,displayTimeZone);
         const saved=preferences.pages[preferencePage()];
         if(saved){
+            employeePicker?.set(saved.employeeIds||[]);
             selectedProjects=[...saved.projectIds];$('clientView').value=saved.view;$('clientSort').value=saved.sort;$('clientAttendanceStatus').value=saved.attendanceStatus;$('clientPeriod').value=saved.period;$('clientDirectorySearch').value=saved.search;
             if(saved.employeeId){$('clientEmployee').innerHTML+='<option value="'+escape(saved.employeeId)+'">Selected employee</option>';$('clientEmployee').value=saved.employeeId;}
             if(saved.period==='custom'){$('clientFrom').value=saved.from;$('clientTo').value=saved.to;}else applyDatePreset();
@@ -95,7 +100,7 @@
     }
     let appliedFilters=null,appliedSelection=null;
     const selectionKey=()=>JSON.stringify(directoryMode?{projects:[...selectedProjects].sort(),search:$('clientDirectorySearch').value.trim()}:{...filters(),page:undefined,projectIds:[...selectedProjects].sort()});
-    const rememberApplied=(key,values=filters())=>{appliedFilters={...values,projectIds:values.projectIds?[...values.projectIds]:undefined};appliedSelection=key;saveAppliedPreferences(appliedFilters);};
+    const rememberApplied=(key,values=filters())=>{appliedFilters={...values,employeeIds:values.employeeIds?[...values.employeeIds]:undefined,projectIds:values.projectIds?[...values.projectIds]:undefined};appliedSelection=key;saveAppliedPreferences(appliedFilters);};
     function updateFilterNotice(){
         const dirty=appliedSelection!==null&&selectionKey()!==appliedSelection;
         $('clientFilterNotice').hidden=!dirty;$('clientApplyFilters').textContent=dirty?'Apply changes':'Apply';
@@ -103,6 +108,7 @@
         $('clientDirectoryPrevious').disabled=busy||dirty||directoryPage<=1;$('clientDirectoryNext').disabled=busy||dirty||directoryPage*25>=directoryTotal;
         $('clientPrevious').title=$('clientNext').title=dirty?'Apply or reset your filter changes first.':'';
         $('clientResetFilters').disabled=busy;
+        exportEnabled(!dirty&&!busy&&total>0&&hasAccess);
     }
     function updateSortChoices(){
         const summary=$('clientView').value==='employees';
@@ -110,7 +116,7 @@
         if(summary&&['latest','oldest','attendance'].includes($('clientSort').value))$('clientSort').value='name_asc';
         $('clientSort')._aceSelectRefresh?.();
     }
-    const exportEnabled = enabled => { $('clientPdf').disabled = $('clientCsv').disabled = $('clientExcel').disabled = !enabled; };
+    const exportEnabled = enabled => { $('clientPdf').disabled = $('clientCsv').disabled = $('clientExcel').disabled = !enabled||exportBusy; };
     const clear = () => {
         lastRefreshed=null;lastAttendanceData=null;
         rows = []; total = 0; directoryRows=[];$('clientDirectoryRows').replaceChildren();$('clientDirectoryMessage').textContent='';$('clientPlanShifts').hidden=true;$('clientQuickFilterStatus').hidden=true;
@@ -186,6 +192,7 @@
         exportEnabled(total > 0);
     }
     async function refresh() {
+        employeePicker?.close();
         if (!directoryMode && mode !== 'ACTIVE' && (!$('clientFrom').value || !$('clientTo').value || $('clientTo').value < $('clientFrom').value || (Date.parse($('clientTo').value) - Date.parse($('clientFrom').value)) / 86400000 > 366)) {
             lastRefreshed=null;$('clientMessage').textContent = 'Choose a valid date range of up to 12 months.';
             return;
@@ -215,7 +222,7 @@
             const employee = $('clientEmployee').value,employeeLabel=$('clientEmployee').selectedOptions?.[0]?.textContent||'Selected employee';
             $('clientEmployee').innerHTML = '<option value="">All employees</option>' + (data.employee_options || []).map(e => '<option value="' + escape(e.id) + '">' + escape(e.name || 'Employee') + '</option>').join('');
             if(employee&&!(data.employee_options||[]).some(option=>option.id===employee))$('clientEmployee').innerHTML+='<option value="'+escape(employee)+'">'+escape(employeeLabel)+'</option>';
-            $('clientEmployee').value = employee;
+            $('clientEmployee').value = employee;employeePicker?.names(data.employee_options||[]);
             rememberApplied(requestSelection,requestFilters);renderResults(data);setDirectoryLayout();updateFilterNotice();
             markRefreshed(data);
         } catch (error) {
@@ -243,23 +250,22 @@
     });
     async function download(format, override) {
         const revision = accessRevision;
-        if (busy || !hasAccess || (override?employeeProfileTotal===0:total===0)) return;
+        if (busy || exportBusy || !hasAccess || (override?employeeProfileTotal===0:total===0)) return;
         const button = override ? $(format === 'PDF' ? 'clientEmployeePdf' : format === 'CSV' ? 'clientEmployeeCsv' : 'clientEmployeeExcel') : $(format === 'PDF' ? 'clientPdf' : format === 'CSV' ? 'clientCsv' : 'clientExcel');
-        const originalExportMarkup = button.innerHTML;
+        const originalExportMarkup = button.innerHTML;exportBusy=true;exportEnabled(false);
         button.disabled = true; button.setAttribute('aria-busy', 'true'); button.textContent = 'Preparing '+(format === 'XLSX' ? 'Excel' : format)+'…';
         try {
             const response = await window.ACEAuth.authorizedFetch('/v1/client/attendance/export', { method: 'POST', body: JSON.stringify({ ...(override || appliedFilters || filters()), format, exportTimeZone }) });
-            if (!response.ok) { const error = await window.ACEAuth.responseBody(response); throw Error(error.error || 'Export unavailable'); }
+            if (!response.ok) { const error = await window.ACEAuth.responseBody(response); throw Object.assign(Error(error.error || 'Export unavailable'),{status:response.status}); }
             if (format === 'PDF') { const report=await response.json(); if(revision===accessRevision){renderPdf(report);window.ACEClientInteractions?.exportReady('PDF');} return; }
             const blob=await response.blob();if(revision!==accessRevision)return;
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a'); a.href = url; a.download = 'client-attendance.' + format.toLowerCase();
             document.body.appendChild(a); a.click(); a.remove(); window.ACEClientInteractions?.exportReady(format); window.setTimeout(() => URL.revokeObjectURL(url), 1000);
         } catch (error) {
-            ++generation; busy = false; clear(); $('clientRefresh').disabled = false;
-            showState('error', 'The export could not be downloaded. Refresh to check your project access and try again.');
-            $('clientMessage').textContent = '';
-        } finally { button.innerHTML = originalExportMarkup; button.setAttribute('aria-busy', 'false'); if (override?employeeProfileTotal>0:total>0) button.disabled = false; }
+            if(error.status===401||error.status===403){++generation;busy=false;clear();$('clientRefresh').disabled=false;showState('error','Your export access changed. Refresh to check your project access.');}
+            else $('clientMessage').textContent='Could not export. '+(error.message||'Please try again. Your displayed results are unchanged.');
+        } finally { exportBusy=false;updateFilterNotice();button.innerHTML = originalExportMarkup; button.setAttribute('aria-busy', 'false'); if(override)button.disabled=employeeProfileTotal===0; }
     }
     let employeeProfilePerson=null,employeeProfileTotal=0;
     let employeeProfileId = null, employeeProfilePage = 1, employeeProfileArgs = null, employeeProfileGeneration = 0;
@@ -291,7 +297,7 @@
             $('clientEmployeeTitle').textContent = person.employee_name || 'Employee';
             $('clientEmployeeIdentity').innerHTML = '<span class="client-person-avatar">' + employeeAvatar(person) + '</span><div><strong>' + escape(person.employee_name || 'Employee') + '</strong><span>Attendance in projects shared with your account</span></div>';
             $('clientEmployeeStats').innerHTML = [['Shifts',data.shifts ?? data.total],['Worked time',hours(data.worked_seconds)],['Working now',data.active],['Late',data.late||0],['Absences',data.absences||0]].map(([label,value]) => '<article><div><span>' + label + '</span><strong>' + escape(value) + '</strong></div></article>').join('');
-            $('clientEmployeeRows').innerHTML = data.items.map(row => '<tr><td data-label="Project"><span class="client-project-tag">' + escape(row.project_name) + '</span></td><td data-label="Planned">'+plannedTime(row)+'</td><td data-label="Clock in">' + actualTime(row) + '</td><td data-label="Clock out">' + actualTime(row,true) + '</td><td data-label="Hours comparison">'+hoursComparison(row)+'</td><td data-label="Status">'+attendanceBadge(row)+'</td><td data-label="Activities"><div class="client-profile-activities">' + (row.activities || []).map(a => activityTimeline(a, row.project_name)).join('') + '</div></td></tr>').join('');
+            $('clientEmployeeRows').innerHTML = data.items.map(row => '<tr><td data-label="Project"><span class="client-project-tag">' + escape(row.project_name) + '</span></td><td data-label="Planned">'+plannedTime(row)+'</td><td data-label="Clock in">' + actualTime(row) + '</td><td data-label="Clock out">' + actualTime(row,true) + '</td><td data-label="Hours comparison">'+hoursComparison(row)+'</td><td data-label="Status">'+attendanceBadge(row,true)+'</td><td data-label="Activities"><div class="client-profile-activities">' + (row.activities || []).map(a => activityTimeline(a, row.project_name)).join('') + '</div></td></tr>').join('');
             if(!data.items.length)$('clientEmployeeRows').innerHTML='<tr><td colspan="8" class="client-directory-empty">No attendance recorded in these projects and dates.</td></tr>';
             $('clientEmployeeStatus').textContent = data.total?'':'No attendance recorded for this period.'; $('clientEmployeeContent').hidden = false;
             $('clientEmployeePage').textContent = 'Page ' + employeeProfilePage + ' of ' + Math.max(1, Math.ceil(data.total / 25));
@@ -308,7 +314,7 @@
     const activityClock = value => { const seconds = Math.max(0, Math.floor(Number(value) || 0)); return [Math.floor(seconds/3600),Math.floor(seconds%3600/60),seconds%60].map(n => String(n).padStart(2,'0')).join(':'); };
     function openEmployeeProfile(id,person=null){
         employeeProfileId=id;employeeProfilePerson=person;employeeProfileTotal=0;employeeProfilePage=1;
-        employeeProfileArgs={...(appliedFilters||filters()),employeeId:id,status:null,attendanceStatus:undefined,view:'shifts',page:1};
+        employeeProfileArgs={...(appliedFilters||filters()),employeeId:id,employeeIds:undefined,status:null,attendanceStatus:undefined,view:'shifts',page:1};
         $('clientEmployeeTitle').textContent=person?.employee_name||'Employee attendance';
         $('clientEmployeeScope').textContent=employeeProfileArgs.from+' to '+employeeProfileArgs.to+' · Local date range · '+zoneLabel();
         ['clientEmployeePdf','clientEmployeeCsv','clientEmployeeExcel'].forEach(id=>$(id).disabled=true);
@@ -343,7 +349,7 @@
         const table = add('table','',block), head = add('tr','',add('thead','',table)), body = add('tbody','',table);
         ['Employee','Project','Planned','Clock in','Clock out','Worked','Difference','Status'].forEach(text => add('th',text,head));
         (data.activity_items || []).forEach(row => {
-            const tr = add('tr','',body); [row.employee_name,row.project_name,row.planned_start_at?time(row.planned_start_at)+' – '+time(row.planned_end_at):'—',row.clock_in_at?time(row.clock_in_at):'—',row.clock_out_at?time(row.clock_out_at):row.clock_in_at?'Active':'—',hours(row.worked_seconds),difference(row),attendanceLabels[row.attendance_status]||'Unscheduled'].forEach(text => add('td',text,tr));
+            const tr = add('tr','',body); [row.employee_name,row.project_name,row.planned_start_at?time(row.planned_start_at)+' – '+time(row.planned_end_at):'—',row.clock_in_at?time(row.clock_in_at):'—',row.clock_out_at?time(row.clock_out_at):row.clock_in_at?'Active':'—',hours(row.worked_seconds),difference(row),window.ACEClientReportStatus.label(row,data.history!==false)].forEach(text => add('td',text,tr));
             if (row.activities?.length) { const activityRow = add('tr','',body,'print-activity-row'),cell = add('td','',activityRow); cell.colSpan = 8;
                 row.activities.forEach(a => { const line = add('div','',cell,'print-activity-line'); add('span',row.project_name || 'No project',line); add('span',a.description,line); add('span',activityClock(a.ended_at ? a.duration_seconds : (Date.now()-Date.parse(a.started_at))/1000) + (a.ended_at ? '' : ' · Active'),line); });
             }
@@ -374,7 +380,9 @@
         $('clientCountHint').hidden=directoryMode||mode!=='ACTIVE';if(directoryMode)$('clientQuickFilterStatus').hidden=true;
         document.querySelectorAll('#clientFilters>label').forEach(label=>label.hidden=directoryMode||(label.hasAttribute('data-history')&&mode==='ACTIVE'));
         updateCustomDates();updateDisplayLabels();
+        syncEmployeePickerVisibility();
     }
+    function syncEmployeePickerVisibility(){const history=!directoryMode&&mode!=='ACTIVE';$('clientEmployeeMulti').hidden=!history;$('clientEmployee').closest('label').hidden=directoryMode||history;if(!history)employeePicker?.close();}
     function updateCustomDates(){for(const id of ['clientFrom','clientTo'])$(id).closest('label').hidden=directoryMode||mode==='ACTIVE';}
     async function loadDirectory(current){
         const requestSelection=selectionKey();
@@ -418,13 +426,13 @@
     $('clientProjectChoices').addEventListener('change', e => {
         if (e.target.type !== 'checkbox' || !projectsList.some(project=>project.id===e.target.value)) return;
         selectedProjects = e.target.checked ? [...new Set([...selectedProjects, e.target.value])] : selectedProjects.filter(id => id !== e.target.value);
-        $('clientEmployee').value = ''; renderProjectChoices();
+        $('clientEmployee').value = '';employeePicker?.reset(); renderProjectChoices();
         [...($('clientProjectChoices').querySelectorAll?.('input') || [])].find(input => input.value === e.target.value)?.focus({ preventScroll: true });
     });
     $('clientProjectsDone').addEventListener('click', () => { $('clientProjectPicker').open = false; $('clientProjectLabel').focus(); });
     document.addEventListener('click', e => { if (!$('clientProjectPicker').contains(e.target)) $('clientProjectPicker').open = false; });
     $('clientProjectPicker').addEventListener('keydown', e => { if (e.key === 'Escape') { $('clientProjectPicker').open = false; $('clientProjectLabel').focus(); } });
-    $('clientAllProjects').addEventListener('click', () => { selectedProjects = []; $('clientEmployee').value = ''; renderProjectChoices(); });
+    $('clientAllProjects').addEventListener('click', () => { selectedProjects = []; $('clientEmployee').value = '';employeePicker?.reset(); renderProjectChoices(); });
     $('clientView').addEventListener('change', () => { updateSortChoices();page = 1; void refresh(); });
     function applyDatePreset(){
         const now = new Date(day() + 'T00:00:00Z'), from = new Date(now), to = new Date(now);
@@ -440,7 +448,13 @@
     for (const id of ['clientFrom','clientTo']) $(id).addEventListener('change', () => { $('clientPeriod').value = 'custom'; $('clientPeriod')._aceSelectRefresh?.(); });
     function updateMetricLabels(){const labels=mode==='ACTIVE'?['On shift','Not arrived','Late','Finished today']:['Employees','Shifts','Worked time','Working now'];document.querySelectorAll('#clientWorkspace>.client-stats .client-kpi:not([data-attendance-quick="NO_SHOW"])>div>span').forEach((node,i)=>node.textContent=labels[i]);}
     const quickLabels={ON_SHIFT:'On shift',NOT_ARRIVED:'Not arrived',LATE:'Late',NO_SHOW:'No-show',FINISHED_TODAY:'Finished today'};
+    function updateHistoryStatusChoices(){
+        const select=$('clientAttendanceStatus'),value=select.value,history=mode!=='ACTIVE';
+        const choices=[['','All statuses'],['ON_TIME','On time'],['LATE','Late'],['NO_SHOW','No-show'],['UNSCHEDULED','Unscheduled'],['PLANNED','Scheduled'],['WAITING','Waiting'],['ON_SHIFT','On shift'],['NOT_ARRIVED','Not arrived'],['FINISHED_TODAY','Finished today']].filter(([key])=>!history||!window.ACEClientReportStatus.removed.includes(key));
+        select.innerHTML=choices.map(([key,text])=>'<option value="'+key+'">'+text+'</option>').join('');select.value=choices.some(([key])=>key===value)?value:'';select._aceSelectRefresh?.();
+    }
     function updateQuickFilterState(){
+        updateHistoryStatusChoices();syncEmployeePickerVisibility();
         const selected=$('clientAttendanceStatus').value;
         $('clientNoShowMetric').hidden=mode!=='ACTIVE';$('clientCountHint').hidden=mode!=='ACTIVE';
         document.querySelectorAll('[data-attendance-quick]').forEach(button=>{button.disabled=mode!=='ACTIVE';button.setAttribute('aria-pressed',String(mode==='ACTIVE'&&selected===button.dataset.attendanceQuick));});
@@ -456,7 +470,7 @@
     updateMetricLabels();
     $('clientFrom').value = day().slice(0, 8) + '01'; $('clientTo').value = day();
     function resetClientFilters(){
-        selectedProjects=[];page=directoryPage=1;$('clientEmployee').value='';$('clientAttendanceStatus').value='';$('clientPeriod').value='month';$('clientFrom').value=day().slice(0,8)+'01';$('clientTo').value=day();$('clientDirectorySearch').value='';$('clientSort').value=$('clientView').value==='employees'?'name_asc':'latest';
+        selectedProjects=[];employeePicker?.reset();page=directoryPage=1;$('clientEmployee').value='';$('clientAttendanceStatus').value='';$('clientPeriod').value='month';$('clientFrom').value=day().slice(0,8)+'01';$('clientTo').value=day();$('clientDirectorySearch').value='';$('clientSort').value=$('clientView').value==='employees'?'name_asc':'latest';
         for(const id of ['clientEmployee','clientAttendanceStatus','clientPeriod','clientSort'])$(id)._aceSelectRefresh?.();
         renderProjectChoices();updateCustomDates();window.ACEClientDates?.refresh();void refresh();
     }
@@ -465,12 +479,12 @@
     $('clientProjectChoices').addEventListener('change',updateFilterNotice);
     $('clientAllProjects').addEventListener('click',updateFilterNotice);
     $('clientDirectorySearch').addEventListener('input',updateFilterNotice);
-    $('clientFilters').addEventListener('submit', e => { e.preventDefault();directoryPage=1; $('clientProjectPicker').open = false; page = 1; void refresh(); });
+    $('clientFilters').addEventListener('submit', e => { e.preventDefault();directoryPage=1; $('clientProjectPicker').open = false;employeePicker?.close(); page = 1; void refresh(); });
     $('clientRefresh').addEventListener('click', () => void refresh());
     $('clientStateAction').addEventListener('click', () => void refresh());
     for (const [id, value] of [['clientNow', 'ACTIVE'], ['clientHistory', null]]) $(id).addEventListener('click', () => {
         if(fixedPage){navigateClientPage(value==='ACTIVE'?'today':'history');return;}
-        directoryMode=false;setDirectoryLayout();mode = value; page = 1; if(mode!=='ACTIVE'&&['ON_SHIFT','NOT_ARRIVED','FINISHED_TODAY'].includes($('clientAttendanceStatus').value)){$('clientAttendanceStatus').value='';$('clientAttendanceStatus')._aceSelectRefresh?.();}updateMetricLabels();updateQuickFilterState();
+        directoryMode=false;setDirectoryLayout();mode = value; page = 1; updateMetricLabels();updateQuickFilterState();
         for (const tab of ['clientNow', 'clientHistory','clientDirectoryTab']) { $(tab).classList.toggle('is-active', tab === id); $(tab).setAttribute('aria-pressed', String(tab === id)); }
         document.querySelectorAll('[data-history]').forEach(el => el.hidden = mode === 'ACTIVE');
         $('clientTableTitle').textContent = mode ? 'Today’s attendance' : 'Attendance history'; void refresh();
@@ -598,7 +612,7 @@
             accountButton.setAttribute('aria-label', 'Account options for ' + name);
     }
     function invalidateAccess(projects) {
-        accessRevision++;generation++;busy=false;clear();
+        accessRevision++;generation++;busy=false;employeePicker?.reset();clear();
         projectsList=projects;updateAccessLabels(projects);pruneRememberedProjects(projects);selectedProjects=selectedProjects.filter(id=>projects.some(p=>p.id===id));
         hasAccess=projects.length>0;renderProjectChoices();
         $('clientEmployee').innerHTML='<option value="">All employees</option>';

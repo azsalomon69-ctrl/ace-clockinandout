@@ -8,13 +8,15 @@ const source=readFileSync(new URL('../../frontend/js/client-dashboard.js',import
 const html=readFileSync(new URL('../../frontend/client-dashboard.html',import.meta.url),'utf8');
 const settle=async()=>{for(let n=0;n<8;n++)await setImmediate();};
 function harness({projects=[],data={items:[],total:0,employees:0,active:0,worked_seconds:0},directory={items:[],total:0,page:1,pageSize:25},failure,wait,preferences,legacyTheme,systemDark=false}={}){
- const elements=new Map([...html.matchAll(/id="([^"]+)"/g)].map(m=>[m[1],{hidden:false,disabled:false,value:'',textContent:'',innerHTML:'',handlers:{},setAttribute(){},replaceChildren(){this.innerHTML='';},close(){this.open=false;},showModal(){this.open=true;},hidePopover(){this.open=false;},showPopover(){this.open=true;},matches(){return false;},closest(){return this.label??={hidden:false};},focus(){this.focused=true;},classList:{toggle(){}},addEventListener(type,fn){this.handlers[type]=fn;},click(){return this.handlers.click?.();}}]));
+ const elements=new Map([...html.matchAll(/id="([^"]+)"/g)].map(m=>[m[1],{hidden:false,disabled:false,value:'',textContent:'',innerHTML:'',handlers:{},style:{},offsetHeight:300,getBoundingClientRect(){return {left:20,bottom:100};},querySelectorAll(){return [];},setAttribute(){},replaceChildren(){this.innerHTML='';},close(){this.open=false;},showModal(){this.open=true;},hidePopover(){this.open=false;},showPopover(){this.open=true;},matches(){return false;},closest(){return this.label??={hidden:false};},focus(){this.focused=true;},classList:{toggle(){}},addEventListener(type,fn){this.handlers[type]=fn;},click(){return this.handlers.click?.();}}]));
  elements.get('clientWorkspace').hidden=true;
  const quick=[['clientOnShiftMetric','ON_SHIFT'],['clientExpectedMetric','NOT_ARRIVED'],['clientLateMetric','LATE'],['clientNoShowMetric','NO_SHOW'],['clientFinishedMetric','FINISHED_TODAY']].map(([id,key])=>{const e=elements.get(id);e.dataset={attendanceQuick:key};return e;});
  const calls=[],requests=[],timers=new Map(),windowEvents={};let timerId=0;const state={projects,data,directory,failure};const storage=new Map();if(preferences)storage.set('ace_appearance_preferences',JSON.stringify(preferences));if(legacyTheme)storage.set('ace_client_appearance',legacyTheme);const root={dataset:{}};
- const context=vm.createContext({URLSearchParams,URL,setTimeout(fn){const id=++timerId;timers.set(id,fn);return id;},clearTimeout(id){timers.delete(id);},document:{createElement:()=>({}),addEventListener(){},documentElement:root,hidden:false,getElementById:id=>elements.get(id),querySelectorAll:selector=>selector==='[data-attendance-quick]'?quick:[]},window:{matchMedia:()=>({matches:systemDark,addEventListener(){}}),ACEAuth:{request:async(url,options)=>{calls.push(url);requests.push({url,body:options?.body?JSON.parse(options.body):null});if(url==='/v1/me')return {profile:{role:'CLIENT',status:'ACTIVE',full_name:'Example Client',email:'client@example.test'}};if(wait)await wait;if(state.failure)throw state.failure;return url==='/v1/client/projects'?state.projects:url==='/v1/client/employees/search'?state.directory:state.data;}},setInterval(){},addEventListener(name,fn){windowEvents[name]=fn;},location:{replace(){}}},localStorage:{getItem:key=>storage.get(key)||null,setItem:(key,value)=>storage.set(key,value),removeItem:key=>storage.delete(key)},sessionStorage:{}});
+ const context=vm.createContext({innerWidth:1200,innerHeight:900,URLSearchParams,URL,setTimeout(fn){const id=++timerId;timers.set(id,fn);return id;},clearTimeout(id){timers.delete(id);},document:{createElement:()=>({}),addEventListener(){},documentElement:root,hidden:false,getElementById:id=>elements.get(id),querySelectorAll:selector=>selector==='[data-attendance-quick]'?quick:[]},window:{matchMedia:()=>({matches:systemDark,addEventListener(){}}),ACEAuth:{request:async(url,options)=>{calls.push(url);requests.push({url,body:options?.body?JSON.parse(options.body):null});if(url==='/v1/me')return {profile:{role:'CLIENT',status:'ACTIVE',full_name:'Example Client',email:'client@example.test'}};if(wait)await wait;if(state.failure)throw state.failure;return url==='/v1/client/projects'?state.projects:url==='/v1/client/employees/search'?state.directory:state.data;}},setInterval(){},addEventListener(name,fn){windowEvents[name]=fn;},location:{replace(){}}},localStorage:{getItem:key=>storage.get(key)||null,setItem:(key,value)=>storage.set(key,value),removeItem:key=>storage.delete(key)},sessionStorage:{}});
+ vm.runInContext(readFileSync(new URL('../../frontend/js/client-report-status.js',import.meta.url),'utf8'),context);context.window.ACEClientReportStatus=context.ACEClientReportStatus;
  vm.runInContext(zoneSource,context);context.window.ACETimeZones=context.ACETimeZones;
- vm.runInContext(source,context);return {elements,calls,requests,state,storage,root,windowEvents,async tick(){const callbacks=[...timers.values()];timers.clear();for(const fn of callbacks)await fn();await settle();}};
+ vm.runInContext(readFileSync(new URL('../../frontend/js/client-employee-picker.js',import.meta.url),'utf8'),context);
+ vm.runInContext(source,context);return {elements,calls,requests,state,storage,root,windowEvents,auth:context.window.ACEAuth,async tick(){const callbacks=[...timers.values()];timers.clear();for(const fn of callbacks)await fn();await settle();}};
 }
 
 test('changing calendar zone refreshes authorized results and labels with the selected IANA zone',async()=>{
@@ -25,6 +27,25 @@ test('changing calendar zone refreshes authorized results and labels with the se
  assert.equal(request.body.timeZone,'America/Chicago');assert.equal(request.body.from,request.body.to);
  assert.match(h.elements.get('clientDateScope').textContent,/America\/Chicago/);
  assert.match(h.elements.get('clientDateScope').textContent,/Today/);
+});
+test('History multi-picker keeps selections visible and sends the combined selection only after Apply',async()=>{
+ const a='00000000-0000-4000-8000-000000000701',b='00000000-0000-4000-8000-000000000702';
+ const h=harness({projects:[{id:'p'}],directory:{items:[{user_id:a,employee_name:'Alice'},{user_id:b,employee_name:'Bob'}],total:2}});await settle();h.elements.get('clientHistory').click();await settle();
+ const picker=h.elements.get('clientEmployeesPicker');picker.open=true;picker.handlers.toggle();await settle();
+ const before=h.requests.filter(r=>r.url.includes('/attendance/search')).length;
+ for(const value of [a,b])h.elements.get('clientEmployeeChoices').handlers.change({target:{type:'checkbox',checked:true,value}});
+ assert.equal(h.elements.get('clientEmployeesLabel').textContent,'2 employees selected');assert.match(h.elements.get('clientEmployeeSelection').textContent,/Alice/);assert.match(h.elements.get('clientEmployeeSelection').textContent,/Bob/);
+ assert.equal(h.requests.filter(r=>r.url.includes('/attendance/search')).length,before);
+ h.elements.get('clientFilters').handlers.submit({preventDefault(){}});await settle();assert.deepEqual(h.requests.filter(r=>r.url.includes('/attendance/search')).at(-1).body.employeeIds,[a,b]);
+ h.elements.get('clientEmployeePanel').handlers.keydown({key:'Escape',preventDefault(){},stopPropagation(){}});assert.equal(picker.open,false);assert.equal(h.elements.get('clientEmployeesLabel').focused,true);
+ h.elements.get('clientEmployeesAll').click();assert.equal(h.elements.get('clientEmployeesLabel').textContent,'All employees');
+});
+test('duplicate exports are blocked and a recoverable failure keeps the displayed records',async()=>{
+ const row={id:'entry',user_id:'employee',employee_name:'Alice',project_name:'Support',clock_in_at:'2027-01-01T00:00:00Z',clock_out_at:'2027-01-01T01:00:00Z',worked_seconds:3600,activities:[]};
+ const h=harness({projects:[{id:'p'}],data:{items:[row],total:1,employees:1,active:0,worked_seconds:3600}});await settle();
+ let reject,calls=0;h.auth.authorizedFetch=()=>{calls++;return new Promise((resolve,no)=>reject=no);};
+ const before=h.elements.get('clientRows').innerHTML;h.elements.get('clientCsv').click();h.elements.get('clientExcel').click();assert.equal(calls,1);
+ reject(Error('Network unavailable'));await settle();assert.equal(h.elements.get('clientRows').innerHTML,before);assert.match(h.elements.get('clientMessage').textContent,/Could not export/);assert.equal(h.elements.get('clientCsv').disabled,false);
 });
 test('no assigned projects shows a real empty state and never requests attendance',async()=>{
  const h=harness();await settle();assert.equal(h.elements.get('clientStateTitle').textContent,'No employees to display');assert.equal(h.elements.get('clientStateHelp').hidden,false);assert.equal(h.elements.get('clientWorkspace').hidden,true);assert.equal(h.elements.get('clientStateAction').hidden,false);assert.ok(!h.calls.includes('/v1/client/attendance/search'));assert.equal(h.elements.get('clientCsv').disabled,true);
