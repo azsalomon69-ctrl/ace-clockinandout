@@ -27,7 +27,7 @@ function fixture({ owner = 'employee', savedOwner = 'employee', role = 'USER' } 
             ACE_API_URL: api,
             ACEAuth: {
                 async cachedAuthSession() { requests.push('local session'); return { user: { id: owner }, access_token: 'token', expires_at: Date.now() / 1000 + 3600 }; },
-                checkService() { requests.push('wake Render'); return new Promise(() => {}); }
+                checkService() { throw new Error('Startup must not send a speculative readiness request'); }
             },
             location: { replace: url => requests.push(url) },
             addEventListener: (name, fn) => events.set(name, fn),
@@ -39,31 +39,14 @@ function fixture({ owner = 'employee', savedOwner = 'employee', role = 'USER' } 
     return { context, requests, classes, events, elements, main };
 }
 
-test('home and login share the early route to the employee dashboard while Render is unresolved', async () => {
+test('home and login resume the employee dashboard without a readiness request', async () => {
     assert.match(source, /if \(isPublicRoute\(\)\) \{[\s\S]*?if \(await startPublicEmployeeBoot\(loginNotice\)\) return/);
     for (const pathname of ['/', '/login']) {
         const { context, requests } = fixture();
         context.window.location.pathname = pathname;
         assert.equal(await context.startPublicEmployeeBoot(null), true);
-        assert.deepEqual(requests, ['local session', 'wake Render', '/user-dashboard']);
+        assert.deepEqual(requests, ['local session', '/user-dashboard']);
     }
-});
-
-test('dashboard shows the saved shift before Render responds and hides it on an account switch', async () => {
-    const { context, classes, events, elements, main } = fixture();
-    await context.showEmployeeBootPreview();
-    assert.equal(classes.has('employee-boot-preview'), true);
-    assert.equal(main.inert, false);
-    assert.equal(elements.currentShiftTitle.textContent, 'Last verified shift was open');
-    assert.equal(elements.currentShiftTitle.classList.contains('data-value-pending'), false);
-    assert.equal(elements.currentShiftDescription.classList.contains('data-value-pending'), false);
-    assert.equal(events.has('ace:verified-profile-ready'), false);
-    assert.equal(events.has('ace:app-ready'), true);
-    events.get('ace:auth-account')({ detail: 'employee' });
-    assert.equal(classes.has('employee-boot-preview'), true);
-    events.get('ace:auth-account')({ detail: 'someone-else' });
-    assert.equal(classes.has('employee-boot-preview'), false);
-    assert.equal(main.inert, true);
 });
 
 test('a different account, an administrator, or a login rejection does not use the fast redirect', async () => {

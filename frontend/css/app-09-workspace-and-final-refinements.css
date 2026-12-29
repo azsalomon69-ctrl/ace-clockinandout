@@ -1310,7 +1310,6 @@ body {font-weight:400}
 html[data-theme="dark"] .ace-logo-mark{background-position:88% 46.33%;mix-blend-mode:screen}
 .shell-brand .ace-logo-mark{width:60px;max-width:100%}
 .shell-collapsed .shell-brand .ace-logo-mark{width:38px}
-.startup-brand .ace-logo-mark{width:36px}
 .public-signin-brand .ace-logo-mark,.client-brand .ace-logo-mark{width:42px}
 .not-found-logo.ace-logo-mark{width:100px;height:auto}
 .mk-brand .ace-logo-mark{width:36px}

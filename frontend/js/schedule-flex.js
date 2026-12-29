@@ -84,7 +84,7 @@
       panel = document.createElement('section'); panel.id = 'scheduleLoadError'; panel.className = 'settings-section'; panel.setAttribute('role', 'alert');
       document.querySelector('.admin-section-wrap').prepend(panel);
     }
-    panel.innerHTML = '<h2>Schedules could not load</h2><p>The service may be waking up or your connection may be interrupted. Your sign-in has been kept. Try loading this page again.</p><button class="btn btn-primary" type="button">Try again</button>';
+    panel.innerHTML = '<h2>Schedules could not load</h2><p>Your connection may be interrupted. Your sign-in has been kept. Try loading this page again.</p><button class="btn btn-primary" type="button">Try again</button>';
     const retry = panel.querySelector('button');
     retry.addEventListener('click', async () => {
       retry.disabled = true;

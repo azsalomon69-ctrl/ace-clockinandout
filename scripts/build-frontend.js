@@ -72,7 +72,7 @@ async function emitScript(sources, { toplevel = false, module = false, asset, po
   return target;
 }
 
-const browserModuleAssets = ["assets/whack-a-mole/scene.js", "assets/tour-devices/scene.js"];
+const browserModuleAssets = ["assets/tour-devices/scene.js"];
 
 async function buildScripts() {
   const output = new Map();

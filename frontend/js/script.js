@@ -330,283 +330,7 @@ async function refreshUserProjectAssignments() {
     }));
 }
 
-const pause = milliseconds => new Promise(resolve => window.setTimeout(resolve, milliseconds));
 const inactiveAccountMessage = 'Your account is not active. Contact your administrator or HR representative for an invitation.';
-function showStartupWarmupNotice() {
-    if (document.body?.classList?.contains('employee-clock-reconnecting')) return;
-    const shell = document.querySelector('.app-shell-skeleton');
-    const host = shell || document.body;
-    if (!host || document.querySelector('.shell-startup-warmup')) return;
-    if (shell) shell.setAttribute('aria-hidden', 'false');
-    const notice = document.createElement('section');
-    notice.className = 'shell-startup-warmup' + (shell ? '' : ' startup-warmup-fullpage');
-    notice.setAttribute('aria-label', 'Service connection status');
-    notice.innerHTML = '' +
-        '<div class="startup-message">' +
-            '<header class="startup-brand"><span class="ace-logo-mark" aria-hidden="true"></span><span>ACE Clock In / Out</span></header>' +
-            '<div class="startup-connection-body">' +
-                '<h1 data-warmup-title>Getting your workspace ready</h1>' +
-                '<p data-warmup-description>ACE may take a moment to wake up. We’re connecting you automatically.</p>' +
-                '<div class="startup-connection-status">' +
-                    '<div class="startup-loading-track" aria-hidden="true"><span></span></div>' +
-                    '<p class="startup-warmup-status" role="status">We’ll continue automatically when ACE is ready. You don’t need to refresh.</p>' +
-                '</div>' +
-                '<button class="btn btn-primary" type="button" data-startup-refresh hidden>Try again</button>' +
-            '</div>' +
-        '</div>';
-    notice.innerHTML += '<section class="startup-mole" aria-label="Whack-a-Mole" hidden><div class="startup-mole-top"><h2>Whack-a-Mole</h2><button type="button" data-mole-exit>Exit game</button></div><div class="startup-mole-stats"><span>Score <strong data-mole-score>0</strong></span><span>Time left <strong data-mole-time>60s</strong></span></div><div class="startup-mole-board"></div><p role="status" data-mole-status>Tap the mole when it pops up.</p><button type="button" class="btn btn-primary" data-mole-replay hidden>Play again</button></section>';
-    const message = notice.querySelector('.startup-message');
-    const play = document.createElement('button');
-    play.type = 'button';
-    play.className = 'btn startup-mole-play';
-    play.textContent = 'Play Whack-a-Mole';
-    message.querySelector('.startup-connection-body').append(play);
-    play.addEventListener('click', () => startStartupMole(notice, play));
-    host.prepend(notice);
-    notice.querySelector('[data-startup-refresh]').addEventListener('click', () => window.location.reload());
-    // Keep connection feedback primary; the existing game starts on request.
-}
-
-function showStartupConnectionError() {
-    showStartupWarmupNotice();
-    const notice = document.querySelector('.shell-startup-warmup');
-    if (!notice) return;
-    notice.stopMole?.();
-    notice.classList.add('is-connection-error');
-    notice.querySelector('[data-warmup-title]').textContent = 'Unable to connect';
-    notice.querySelector('[data-warmup-description]').textContent = 'ACE is taking longer than expected. Check your internet connection, then try again.';
-    notice.querySelector('.startup-warmup-status').textContent = 'Select Try again to reconnect.';
-    notice.querySelector('[data-startup-refresh]').hidden = false;
-}
-
-function clearStartupWarmupNotice(fade = false) {
-    const notice = document.querySelector('.shell-startup-warmup');
-    if (!notice) return;
-    if (fade && notice.classList.contains?.('is-startup-complete')) return;
-    if (fade && notice.animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        notice.stopMole?.(true);
-        notice.inert = true;
-        notice.classList.add('startup-warmup-fullpage', 'is-startup-complete');
-        document.body.prepend(notice);
-        const animation = notice.animate([{ opacity: 1 }, { opacity: 0 }], {
-            duration: 260, easing: 'ease-out', fill: 'forwards'
-        });
-        const remove = () => {
-            notice.stopMole?.();
-            notice.remove();
-        };
-        void animation.finished.then(remove, remove);
-        return;
-    }
-    notice.stopMole?.();
-    notice.remove();
-}
-
-function startStartupMole(notice, play, focus = true) {
-    const game = notice.querySelector('.startup-mole');
-    const board = game.querySelector('.startup-mole-board');
-    const scoreText = game.querySelector('[data-mole-score]');
-    const timeText = game.querySelector('[data-mole-time]');
-    const status = game.querySelector('[data-mole-status]');
-    const replay = game.querySelector('[data-mole-replay]');
-    let score = 0;
-    let active = -1;
-    let previous = -1;
-    let timer;
-    let impactTimer;
-    let disposeScene;
-    let stopped = false;
-    let deadline = performance.now() + 60000;
-    const sounds = typeof Audio === 'function' ? [
-        new Audio('/assets/whack-a-mole/miss.ogg'),
-        new Audio('/assets/whack-a-mole/whack04.mp3')
-    ] : [];
-    if (sounds.length) {
-        sounds[0].volume = .28;
-        sounds[1].volume = .9;
-    }
-    function playStrike(hit) {
-        const sound = sounds[Number(hit)];
-        if (!sound) return;
-        sound.currentTime = 0;
-        void sound.play().catch(() => {});
-    }
-    const holes = Array.from({ length: 9 }, (_, index) => {
-        const hole = document.createElement('button');
-        hole.type = 'button';
-        hole.setAttribute('aria-label', 'Hole ' + (index + 1));
-        hole.innerHTML = '<span class="startup-mole-burrow" aria-hidden="true"><span class="startup-mole-face"><i></i><b></b></span></span><span class="startup-mole-hammer" aria-hidden="true"></span><span class="startup-mole-impact" aria-hidden="true"></span><span class="startup-mole-point" aria-hidden="true">+1</span>';
-        hole.addEventListener('animationend', event => {
-            if (event.animationName === 'startup-mole-strike') hole.classList.remove('is-hit', 'is-miss', 'has-impact');
-        });
-        hole.addEventListener('click', () => {
-            if (performance.now() >= deadline) return;
-            const hit = active === index;
-            if (!hit) {
-                playStrike(false);
-                if (!hole.classList.contains('is-hit')) hole.classList.add('is-miss');
-                return;
-            }
-            hole.classList.add('is-hit');
-            hideMole();
-            impactTimer = window.setTimeout(() => {
-                playStrike(true);
-                scoreText.textContent = ++score;
-                status.textContent = 'WHACK! +1';
-                hole.classList.add('has-impact');
-            }, 84);
-            window.clearTimeout(timer);
-            timer = window.setTimeout(tick, Math.min(500, deadline - performance.now()));
-        });
-        return hole;
-    });
-    function hideMole() {
-        if (active < 0) return;
-        holes[active].classList.remove('has-mole');
-        holes[active].setAttribute('aria-label', 'Hole ' + (active + 1));
-        active = -1;
-    }
-    function tick() {
-        const remaining = deadline - performance.now();
-        timeText.textContent = Math.max(0, Math.ceil(remaining / 1000)) + 's';
-        hideMole();
-        if (remaining <= 0) {
-            status.textContent = 'Time’s up! Final score: ' + score + '.';
-            replay.hidden = false;
-            return;
-        }
-        const pick = Math.floor(Math.random() * (previous < 0 ? 9 : 8));
-        status.textContent = 'Tap the mole when it pops up.';
-        active = previous >= 0 && pick >= previous ? pick + 1 : pick;
-        previous = active;
-        holes[active].classList.add('has-mole');
-        holes[active].setAttribute('aria-label', 'Whack mole in hole ' + (active + 1));
-        timer = window.setTimeout(tick, Math.min(850, remaining));
-    }
-    notice.stopMole = (keepVisible = false) => {
-        window.clearTimeout(timer);
-        window.clearTimeout(impactTimer);
-        stopped = true;
-        for (const sound of sounds) sound.pause();
-        if (keepVisible) {
-            notice.getAnimations?.().forEach(animation => animation.pause());
-            return;
-        }
-        disposeScene?.();
-        board.classList?.remove('has-mole-scene');
-        board.classList?.remove('is-loading-mole-scene');
-        board.inert = false;
-        hideMole();
-        game.hidden = true;
-        notice.classList.remove('is-playing-mole');
-        play.hidden = false;
-    };
-    const exit = game.querySelector('[data-mole-exit]');
-    exit.onclick = () => {
-        notice.stopMole();
-        play.focus();
-    };
-    replay.onclick = () => {
-        notice.stopMole();
-        startStartupMole(notice, play);
-    };
-    replay.hidden = true;
-    scoreText.textContent = '0';
-    status.textContent = 'Tap the mole when it pops up.';
-    board.replaceChildren(...holes);
-    game.hidden = false;
-    play.hidden = true;
-    notice.classList.add('is-playing-mole');
-    if (focus) exit.focus();
-    if (window.WebGL2RenderingContext && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        board.classList.add('is-loading-mole-scene');
-        board.inert = true;
-        status.textContent = 'Loading the game…';
-        void import('/assets/whack-a-mole/scene.js').then(({ mountMoleScene }) => {
-            if (stopped) return;
-            disposeScene = mountMoleScene(board);
-            board.classList.add('has-mole-scene');
-        }).catch(() => {}).finally(() => {
-            if (stopped) return;
-            board.classList.remove('is-loading-mole-scene');
-            board.inert = false;
-            status.textContent = 'Tap the mole when it pops up.';
-            deadline = performance.now() + 60000;
-            tick();
-        });
-        return;
-    }
-    tick();
-}
-
-async function withStartupWarmup(operation) {
-    try {
-        const result = await operation();
-        clearStartupWarmupNotice(true);
-        return result;
-    } catch (error) {
-        if (error?.status === 401 || error?.status === 403) clearStartupWarmupNotice();
-        else if (document.querySelector('.shell-startup-warmup:not(.is-startup-complete)')) showStartupConnectionError();
-        throw error;
-    }
-}
-
-async function loadDatabaseWhenServiceIsReady(operation = loadDatabase) {
-    // Once the service responds, the workspace skeletons own data loading.
-    const retryDelays = [1500, 2500, 4000, 6000, 8000];
-    let startupDeadline = Date.now() + 300000;
-    let serviceReady = false;
-    for (let attempt = 0; ; attempt += 1) {
-        if (Date.now() >= startupDeadline && document.body?.classList?.contains('employee-clock-reconnecting')) {
-            startupDeadline = Date.now() + 300000;
-        }
-        const remaining = startupDeadline - Date.now();
-        if (remaining <= 0) {
-            const timeoutError = new Error('ACE could not finish loading the workspace before the startup deadline.');
-            timeoutError.status = 504;
-            timeoutError.code = 'ETIMEDOUT';
-            throw timeoutError;
-        }
-        let deadlineTimer;
-        let warmupTimer;
-        try {
-            const deadline = new Promise((_, reject) => {
-                deadlineTimer = window.setTimeout(() => {
-                    const timeoutError = new Error('ACE could not finish loading the workspace before the startup deadline.');
-                    timeoutError.status = 504;
-                    timeoutError.code = 'ETIMEDOUT';
-                    reject(timeoutError);
-                }, remaining);
-            });
-            if (!serviceReady) {
-                warmupTimer = window.setTimeout(showStartupWarmupNotice, 3000);
-                await Promise.race([window.ACEAuth?.checkService?.(), deadline]);
-                window.clearTimeout(warmupTimer);
-                serviceReady = true;
-                clearStartupWarmupNotice(true);
-            }
-            return await Promise.race([operation(), deadline]);
-        } catch (error) {
-            const retryable = !error.status || error.status >= 500 || error.status === 429;
-            const clockAvailable = document.body?.classList?.contains('employee-clock-reconnecting');
-            if (!retryable || (Date.now() >= startupDeadline && !clockAvailable)) throw error;
-            if (!serviceReady) {
-                showStartupWarmupNotice();
-                const status = document.querySelector('.startup-warmup-status');
-                if (status) status.textContent = 'Still trying to connect. Keep this page open. You don’t need to refresh.';
-            }
-            await pause(Math.min(retryDelays[attempt] || 10000, Math.max(0, startupDeadline - Date.now())));
-        } finally {
-            window.clearTimeout(deadlineTimer);
-            window.clearTimeout(warmupTimer);
-        }
-    }
-}
-
-let employeeClockPreview = false;
-let employeeClockState;
-let clockModalsBound = false;
-let clockOutTarget;
 
 function initializeClockControls() {
     document.getElementById('recordActivityBtn')?.addEventListener('click', openProjectActivityModal);
@@ -614,13 +338,6 @@ function initializeClockControls() {
     for (const id of ['mainClockOutBtn', 'clockOutBtn', 'sessionClockOutBtn']) document.getElementById(id)?.addEventListener('click', openClockOutModal);
     document.getElementById('clockInForm')?.addEventListener('submit', handleClockIn);
     document.getElementById('clockOutForm')?.addEventListener('submit', handleClockOut);
-}
-
-function showEmployeeClockConfirmation(receipt, previousReceipt) {
-    if (receipt?.state !== 'confirmed' || !receipt.entry ||
-        !['pending', 'needs_review'].includes(previousReceipt?.state) ||
-        previousReceipt.payload.actionId !== receipt.payload.actionId) return;
-    showRecordedEmployeeClockTime(receipt.payload.type, receipt.entry);
 }
 
 function showRecordedEmployeeClockTime(type, entry) {
@@ -654,131 +371,6 @@ function showRecordedEmployeeClockTime(type, entry) {
     return true;
 }
 
-function renderEmployeeClockQueue(state) {
-    const previous = employeeClockState;
-    employeeClockState = state;
-    if (!state && !previous) return;
-    const shift = state?.shift;
-    AppState.currentSession = shift ? {
-        TimeEntryId: shift.id, ClockInAt: shift.startedAt, ProjectId: shift.projectId, Activities: shift.activities || []
-    } : null;
-    AppState.isClockedIn = Boolean(shift);
-    AppState.clockInTime = shift ? new Date(shift.startedAt) : null;
-    if (shift && !AppState.timerInterval) startTimer();
-    if (!shift) stopTimer();
-    if (state && !state.connected) AppState.projects = state.snapshot.projects;
-    const receipt = state?.receipt;
-    const rejectedDependency = state?.clockIn?.state === 'rejected' && state.clockOut?.state === 'pending';
-    if (state?.connected && receipt?.state === 'confirmed' && receipt.entry) {
-        const newlyConfirmed = previous?.connected && (previous.receipt?.state !== 'confirmed' ||
-            previous.receipt.payload.actionId !== receipt.payload.actionId);
-        if (newlyConfirmed) {
-            const saved = timeEntryRecord(receipt.entry);
-            AppState.timeEntries = [saved, ...AppState.timeEntries.filter(entry => entry.TimeEntryId !== saved.TimeEntryId)];
-            if (AppState.currentUser?.Role === 'USER') {
-                const verifiedShift = state.snapshot.shift;
-                saveEmployeeBootSnapshot(AppState.currentUser.UserId, verifiedShift ? { ClockInAt: verifiedShift.startedAt } : null);
-            }
-            loadPageSpecificData();
-        }
-    }
-    if (!state) {
-        closeModal('clockInModal');
-        closeModal('clockOutModal');
-        const note = document.getElementById('clockOutNote');
-        if (note) note.value = '';
-        clockOutTarget = null;
-    }
-    updateUI();
-    const status = document.getElementById('employeeClockQueueStatus');
-    if (!status) return;
-    if (!state) document.getElementById('employeeClockConfirmation')?.close();
-    showEmployeeClockConfirmation(receipt, previous?.receipt);
-    const tap = state?.clockOut?.payload || receipt?.payload;
-    const action = tap?.type === 'clock_out' ? 'Clock-out' : 'Clock-in';
-    const reconnect = document.getElementById('employeeClockReconnect');
-    reconnect.hidden = !state || state.connected || Boolean(receipt);
-    reconnect.textContent = reconnect.hidden ? '' : state.accepting
-        ? 'Reconnecting. You can still use the clock.'
-        : 'Reconnecting. Clock controls will return when ACE is online.';
-    let message = '';
-    let hint = '';
-    let tone = 'info';
-    if (!state || state.paused) {
-        message = state && !state.needsSignIn ? 'Clock unavailable' : 'Sign in to continue';
-        hint = state?.paused || 'Any saved clock actions stay on this device.';
-        tone = 'attention';
-    } else if (state.clockOut && state.clockIn?.state === 'needs_review') {
-        message = 'Clock-out saved on this device';
-        hint = 'ACE will send it after your clock-in is approved.';
-    } else if (rejectedDependency || (state.clockOut && state.clockIn?.state === 'not_submitted')) {
-        message = 'Clock-out needs help';
-        hint = 'Your clock-out is still saved here. Ask an administrator about your clock-in.';
-        if (state.clockIn.reason) hint += ' ' + state.clockIn.reason;
-        tone = 'attention';
-    } else if (receipt?.state === 'pending') {
-        message = action + ' saved on this device';
-        hint = 'ACE will send it automatically when it reconnects. ' +
-            (tap.type === 'clock_in' ? 'You can keep working.' : 'You don’t need to clock out again.');
-    } else if (receipt?.state === 'needs_review') {
-        message = receipt.code === 'ACTION_PAYLOAD_MISMATCH' ? action + ' needs help' : action + ' sent for review';
-        hint = receipt.code === 'ACTION_PAYLOAD_MISMATCH'
-            ? 'Ask an administrator to check this clock action.'
-            : 'An administrator needs to check this entry. You can check back here for a decision.';
-        tone = 'attention';
-    } else if (receipt?.state === 'not_submitted') {
-        message = action + ' could not be sent';
-        hint = 'It is still saved on this device. Ask an administrator for help.';
-        tone = 'attention';
-    } else if (receipt?.state === 'dismissed') {
-        message = 'Saved clock-out dismissed';
-    } else if (receipt?.state === 'rejected') {
-        message = action + ' was declined';
-        hint = receipt.code === 'SHIFT_NOT_OPEN'
-            ? 'Your shift is already closed. Check Recent activity for the recorded time.'
-            : 'Ask an administrator if you need help.';
-        tone = 'attention';
-    } else if (receipt?.state === 'confirmed') {
-        message = action + ' confirmed';
-        if (receipt.acceptedLate) hint = 'ACE received it later and kept your original time.';
-        tone = 'confirmed';
-    }
-    if (receipt?.reason) hint += (hint ? ' ' : '') + 'Admin note: ' + receipt.reason;
-    const panel = document.getElementById('employeeClockReceipt');
-    panel.hidden = !message;
-    panel.dataset.tone = tone;
-    if (status.textContent !== message) status.textContent = message;
-    const guidance = document.getElementById('employeeClockQueueHint');
-    guidance.hidden = !hint;
-    if (guidance.textContent !== hint) guidance.textContent = hint;
-    if (state?.clockOut) {
-        document.getElementById('currentShiftTitle').textContent = 'Shift ended on this device';
-        document.getElementById('currentShiftDescription').textContent = receipt?.state === 'needs_review'
-            ? 'Clock In will return after an administrator resolves the review.'
-            : 'Clock In will return after ACE confirms this clock-out.';
-    }
-    document.getElementById('dismissEmployeeClockOut').hidden = !rejectedDependency;
-    document.getElementById('refreshEmployeeClockReceipt').hidden = receipt?.state !== 'needs_review';
-    document.getElementById('employeeClockSignIn').hidden = Boolean(state && !state.needsSignIn);
-    const details = document.getElementById('employeeClockQueueDetails');
-    details.hidden = !tap || ['confirmed', 'rejected'].includes(receipt?.state);
-    details.textContent = details.hidden ? '' :
-        [tap.type === 'clock_in' ? 'Clock-in' : 'Clock-out', new Date(tap.tappedAt).toLocaleString(), tap.note].filter(Boolean).join(' · ');
-    const blocked = Boolean(!state || state.paused || (!state.connected && !state.accepting) || state.clockOut || ['not_submitted', 'rejected'].includes(state.clockIn?.state));
-    for (const id of ['mainClockInBtn', 'mainClockOutBtn']) document.getElementById(id).disabled = blocked;
-    const mobileAction = document.querySelector('[data-mobile-clock-action]');
-    if (mobileAction) mobileAction.disabled = blocked;
-}
-
-async function readEmployeeClockSnapshot(owner) {
-    await refreshUserProjectAssignments();
-    const [active] = await loadCurrentEmployeeEntries(owner, { expectedUserId: owner });
-    const ids = new Set(AppState.userProjects.filter(item => item.UserId === owner && item.IsActive).map(item => item.ProjectId));
-    const projects = AppState.projects.filter(project => ids.has(project.ProjectId) && project.IsActive !== false)
-        .map(({ ProjectId, ProjectName }) => ({ ProjectId, ProjectName }));
-    return { projects, shift: active ? { id: active.id, startedAt: active.clock_in_at, projectId: active.project_id, activities: active.activities || [] } : null };
-}
-
 const employeeBootSnapshotKey = 'ace_employee_boot_shift';
 const employeeBootSnapshotMaxAge = 24 * 60 * 60 * 1000;
 
@@ -807,47 +399,9 @@ function saveEmployeeBootSnapshot(owner, shift) {
 
 async function startPublicEmployeeBoot(loginNotice) {
     const cached = loginNotice ? Promise.resolve(null) : readEmployeeBootSnapshot();
-    // Start the wake request alongside the local check. The dashboard can
-    // continue verification even if this page navigates away first.
-    const wake = window.ACEAuth?.checkService?.();
-    void wake?.catch(() => {});
     if (!await cached) return false;
     window.location.replace('/user-dashboard');
     return true;
-}
-
-async function showEmployeeBootPreview() {
-    const card = document.getElementById('employeeStatusPanel');
-    if (!card) return;
-    const cached = readEmployeeBootSnapshot();
-    void window.ACEAuth?.checkService?.().catch(() => {});
-    const saved = await cached;
-    if (!saved) return;
-    const start = saved.shift?.ClockInAt;
-    const title = document.getElementById('currentShiftTitle');
-    const description = document.getElementById('currentShiftDescription');
-    title.classList.remove('data-value-pending');
-    description.classList.remove('data-value-pending');
-    title.textContent = start ? 'Last verified shift was open' : 'No open shift at last check';
-    description.textContent = start
-        ? 'Clocked in at ' + new Date(start).toLocaleString() + '. Clock controls will be available once ACE reconnects.'
-        : 'Clock controls will be available once ACE reconnects.';
-    const main = card.closest('main');
-    if (main) main.inert = false;
-    const hide = event => {
-        if (event.detail === saved.owner) return;
-        if (main) main.inert = true;
-        document.body.classList.remove('employee-boot-preview');
-        document.body.classList.add('app-shell-pending');
-    };
-    window.addEventListener('ace:auth-account', hide);
-    const dismiss = () => {
-        window.removeEventListener('ace:auth-account', hide);
-        document.body.classList.remove('employee-boot-preview');
-    };
-    window.addEventListener('ace:app-ready', dismiss, { once: true });
-    document.body.classList.add('employee-boot-preview');
-    document.body.classList.remove('app-shell-pending');
 }
 
 // Initialize App
@@ -881,44 +435,14 @@ async function initApp() {
         }
         clearInitialSkeletons();
         if (await startPublicEmployeeBoot(loginNotice)) return;
-        try { await withStartupWarmup(() => loadDatabaseWhenServiceIsReady(resumePublicSession)); }
+        try { await resumePublicSession(); }
         catch (error) {
-            if (error?.status !== 401 && error?.status !== 403 && !document.querySelector('.shell-startup-warmup:not(.is-startup-complete)')) {
+            if (error?.status !== 401 && error?.status !== 403) {
                 showToast('ACE could not load your session. Please try signing in again.', 'error');
             }
         }
         return;
     }
-
-    const clockQueue = document.getElementById('employeeClockQueueStatus') ? window.ACEClockQueue : null;
-    if (clockQueue) {
-        clockQueue.setup(renderEmployeeClockQueue);
-        document.getElementById('refreshEmployeeClockReceipt').addEventListener('click', clockQueue.checkReceipt);
-        document.getElementById('dismissEmployeeClockOut').addEventListener('click', async () => {
-            if (!await window.ACEUI.confirm({
-                title: 'Dismiss this saved clock-out?',
-                message: 'ACE will keep the details on this device. The clock-out will stay out of attendance records. Ask an administrator about any correction you need.',
-                confirmLabel: 'Dismiss saved clock-out'
-            })) return;
-            try { await clockQueue.dismissBlockedClockOut(); }
-            catch (error) { showToast(error.message || 'Could not dismiss the saved clock-out.', 'error'); }
-        });
-        try {
-            if (await clockQueue.restore()) {
-                employeeClockPreview = true;
-                initializeClockControls();
-                initializeModals();
-                clockModalsBound = true;
-                clearInitialSkeletons();
-                document.body.classList.add('employee-clock-reconnecting');
-                document.body.classList.remove('app-shell-pending');
-                document.querySelector('.app-shell-skeleton')?.remove();
-                updateClock();
-            }
-        } catch (error) { console.info('Could not restore the saved shift.', error); }
-    }
-
-    if (!employeeClockPreview) await showEmployeeBootPreview();
 
     let earlyShellMounted = false;
     const mountVerifiedShell = () => {
@@ -929,11 +453,10 @@ async function initApp() {
     window.addEventListener('ace:verified-profile-ready', mountVerifiedShell, { once: true });
     let loaded;
     try {
-        loaded = await withStartupWarmup(() => loadDatabaseWhenServiceIsReady());
+        loaded = await loadDatabase();
     } catch (error) {
-        document.body.classList.remove('employee-boot-preview');
         // Static files can be requested directly, but protected page
-        // content must never be mounted unless the Render API confirms a valid
+        // content must never be mounted unless the API confirms a valid
         // Supabase session.  A missing, expired, or disallowed session belongs
         // on the sign-in page instead of briefly exposing a dashboard shell.
         if (error?.status === 401 || error?.status === 403) {
@@ -946,11 +469,8 @@ async function initApp() {
             window.location.replace('/login');
             return;
         }
-        if (!employeeClockPreview) throw error;
         window.removeEventListener('ace:verified-profile-ready', mountVerifiedShell);
-        const retry = document.getElementById('employeeClockReconnect');
-        if (!retry.hidden) retry.textContent = 'Still reconnecting. You can save your clock action here.';
-        return;
+        throw error;
     }
     window.removeEventListener('ace:verified-profile-ready', mountVerifiedShell);
     if (loaded) {
@@ -964,22 +484,8 @@ async function initApp() {
         }
         if (!shellMounted) throw new Error('The application navigation could not be initialized.');
         initializeNavigation();
-        if (!clockModalsBound) initializeModals();
+        initializeModals();
         initializeForms();
-        if (employeeClockState) {
-            if (AppState.currentUser?.Role === 'USER') clockQueue.refresh();
-            else clockQueue.clear();
-        }
-        if (clockQueue && AppState.currentUser?.Role === 'USER') {
-            const owner = AppState.currentUser.UserId;
-            void clockQueue.verified(owner, () => readEmployeeClockSnapshot(owner))
-                .then(status => {
-                    if (status !== 201) console.info('Queued clock actions are unavailable on this device. Setup status:', status);
-                })
-                .catch(error => console.info('Could not refresh the clock queue.', error));
-        }
-        employeeClockPreview = false;
-        document.body.classList.remove('employee-clock-reconnecting');
         updateUI();
         startClock();
         loadPageSpecificData();
@@ -2670,7 +2176,7 @@ async function handleGoogleLogin(event) {
     if (loginStatus) loginStatus.textContent = 'Opening Google sign-in…';
     try {
         if (!window.ACEAuth) throw new Error('Authentication service is unavailable.');
-        const auth = await withStartupWarmup(() => loadDatabaseWhenServiceIsReady(() => window.ACEAuth.client()));
+        const auth = await window.ACEAuth.client();
         const { error } = await auth.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: `${window.location.origin}/login`, queryParams: { prompt: 'select_account' } } });
         if (error) throw error;
     } catch (error) {
@@ -2737,7 +2243,7 @@ async function performLogout() {
 }
 
 function canOpenClockForm(action) {
-    if (navigator.onLine !== false || employeeClockState?.accepting) return true;
+    if (navigator.onLine !== false) return true;
     showToast('Reconnect to the internet and open your dashboard before you ' + action + '.', 'info');
     return false;
 }
@@ -2747,28 +2253,6 @@ async function openClockInModal() {
     if (!canOpenClockForm('clock in')) return;
     openModal('clockInModal');
     const projectSelect = document.getElementById('clockInProject');
-    if (employeeClockState?.accepting && projectSelect) {
-        const queueState = employeeClockState;
-        const projects = queueState.snapshot.projects;
-        projectSelect.required = projects.length > 0;
-        const projectLabel = document.querySelector?.('label[for="clockInProject"]');
-        if (projectLabel) projectLabel.textContent = projects.length ? 'Project' : 'Project (optional)';
-        projectSelect.replaceChildren(...(projects.length ? [] : [new Option('No project', '')]), ...projects.map(project => new Option(project.ProjectName, project.ProjectId)));
-        projectSelect._aceSelectRefresh?.();
-        if (queueState.connected && navigator.onLine !== false) {
-            const owner = AppState.currentUser?.UserId;
-            void refreshUserProjectAssignments().then(() => {
-                if (AppState.currentUser?.UserId === owner &&
-                    document.getElementById('clockInModal')?.classList.contains('active')) {
-                    const selected = projectSelect.value;
-                    populateProjectSelect('clockInProject');
-                    if ([...projectSelect.options].some(option => option.value === selected)) projectSelect.value = selected;
-                    projectSelect._aceSelectRefresh?.();
-                }
-            }).catch(() => { /* The queued form can use its last verified projects. */ });
-        }
-        return;
-    }
     if (projectSelect) {
         projectSelect.disabled = true;
         projectSelect.innerHTML = '<option value="">Loading assigned projects…</option>';
@@ -2987,9 +2471,8 @@ if (typeof window !== 'undefined') {
 }
 
 function openProjectActivityModal() {
-    const shift = employeeClockState?.shift;
-    const entryId = shift?.id || AppState.currentSession?.TimeEntryId;
-    if (!entryId || employeeClockState?.clockOut || (employeeClockState && !employeeClockState.connected)) {
+    const entryId = AppState.currentSession?.TimeEntryId;
+    if (!entryId || navigator.onLine === false) {
         showToast('Connect to ACE and confirm your shift before recording activity.', 'info');
         return;
     }
@@ -3036,9 +2519,6 @@ function openProjectActivityModal() {
                 AppState.currentSession = record;
                 updateUI();
                 loadPageSpecificData();
-                if (employeeClockState) void window.ACEClockQueue.refreshShift({
-                    id: saved.id, startedAt: saved.clock_in_at, projectId: saved.project_id, activities: saved.activities
-                }).catch(() => {});
                 closeModal(modal.id);
                 document.getElementById('activityDescription').value = '';
                 modal._fingerprint = null;
@@ -3061,24 +2541,8 @@ function openProjectActivityModal() {
 function openClockOutModal() {
     if (document.getElementById('mainClockOutBtn')?.disabled || !AppState.currentSession) return;
     if (!canOpenClockForm('clock out')) return;
-    clockOutTarget = employeeClockState?.shift;
     showClockOutSummary();
     openModal('clockOutModal');
-}
-
-async function saveEmployeeClockTap(type, input, submitButton, shift) {
-    const clockIn = type === 'clock_in';
-    const modal = clockIn ? 'clockInModal' : 'clockOutModal';
-    setActionBusy(submitButton, true, 'Saving…');
-    try {
-        const duplicate = await window.ACEClockQueue.save(type, input, shift, type === 'clock_out' ? shift?.projectId ?? AppState.currentSession?.ProjectId ?? null : null);
-        if (!clockIn) document.getElementById('clockOutNote').value = '';
-        closeModal(modal);
-        if (duplicate) showToast('This clock action was already saved on this device.', 'info');
-    } catch (error) {
-        const label = clockIn ? 'Clock-in' : 'Clock-out';
-        showToast(label + ' wasn’t saved. ' + (error.message || 'Try again.'), 'error');
-    } finally { setActionBusy(submitButton, false); }
 }
 
 // Clock In/Out Handlers
@@ -3087,8 +2551,7 @@ async function handleClockIn(e) {
     const submitButton = e.currentTarget.querySelector('button[type="submit"]');
     if (submitButton?.disabled) return;
     const projectId = document.getElementById('clockInProject')?.value;
-    if (employeeClockState?.accepting) return saveEmployeeClockTap('clock_in', projectId, submitButton);
-    if (employeeClockPreview || document.getElementById('mainClockInBtn')?.disabled || !canOpenClockForm('clock in')) return;
+    if (document.getElementById('mainClockInBtn')?.disabled || !canOpenClockForm('clock in')) return;
     try {
         setActionBusy(submitButton, true, 'Clocking in…');
         const entry = await window.ACEAuth.request('/v1/time-entries/clock-in', { method: 'POST', body: JSON.stringify({ projectId: projectId || null }) });
@@ -3096,9 +2559,6 @@ async function handleClockIn(e) {
         AppState.timeEntries.unshift(AppState.currentSession);
         AppState.isClockedIn = true; AppState.clockInTime = new Date(AppState.currentSession.ClockInAt);
         closeModal('clockInModal'); startTimer(); updateUI(); loadPageSpecificData();
-        if (employeeClockState) void window.ACEClockQueue.refreshShift({
-            id: entry.id, startedAt: entry.clock_in_at, projectId: entry.project_id
-        }).catch(() => {});
         if (AppState.currentUser?.Role === 'USER') saveEmployeeBootSnapshot(AppState.currentUser.UserId, AppState.currentSession);
         if (!showRecordedEmployeeClockTime('clock_in', entry)) showToast('Clocked in successfully', 'success');
     } catch (error) {
@@ -3115,8 +2575,7 @@ async function handleClockOut(e) {
     const submitButton = e.currentTarget.querySelector('button[type="submit"]');
     if (submitButton?.disabled) return;
     const note = document.getElementById('clockOutNote')?.value;
-    if (employeeClockState?.accepting || employeeClockState?.clockIn) return saveEmployeeClockTap('clock_out', note || '', submitButton, clockOutTarget);
-    if (employeeClockPreview || document.getElementById('mainClockOutBtn')?.disabled || !AppState.currentSession || !canOpenClockForm('clock out')) return;
+    if (document.getElementById('mainClockOutBtn')?.disabled || !AppState.currentSession || !canOpenClockForm('clock out')) return;
     try {
         setActionBusy(submitButton, true, 'Clocking out…');
         const entry = await window.ACEAuth.request(`/v1/time-entries/${AppState.currentSession.TimeEntryId}/clock-out`, { method: 'POST', body: JSON.stringify({ note: note || '', activityProjectId: AppState.currentSession.ProjectId || null }) });
@@ -3124,7 +2583,6 @@ async function handleClockOut(e) {
         AppState.timeEntries = AppState.timeEntries.map(item => item.TimeEntryId === saved.TimeEntryId ? saved : item);
         AppState.isClockedIn = false; AppState.currentSession = null; AppState.clockInTime = null;
         stopTimer(); closeModal('clockOutModal'); updateUI(); loadPageSpecificData();
-        if (employeeClockState) void window.ACEClockQueue.refreshShift(null).catch(() => {});
         if (AppState.currentUser?.Role === 'USER') saveEmployeeBootSnapshot(AppState.currentUser.UserId, null);
         if (!showRecordedEmployeeClockTime('clock_out', entry)) showToast('Clocked out successfully', 'success');
     } catch (error) {
@@ -3455,7 +2913,7 @@ function updateUI() {
     const recordActivityButton = document.getElementById('recordActivityBtn');
     if (recordActivityButton) {
         recordActivityButton.hidden = !hasActiveShift;
-        recordActivityButton.disabled = Boolean(employeeClockPreview || employeeClockState?.clockOut || (employeeClockState && !employeeClockState.connected));
+        recordActivityButton.disabled = navigator.onLine === false;
     }
     if (sessionTimer) sessionTimer.hidden = !hasActiveShift;
     if (hasActiveShift) {
@@ -5025,8 +4483,6 @@ const startApp = () => {
     if(['planning','client'].includes(document.body.dataset.workspacePage))return;
     initApp().catch(error => {
         console.error('Application startup failed.', error);
-        if (document.querySelector('.shell-startup-warmup:not(.is-startup-complete)')) { showStartupConnectionError(); return; }
-        clearStartupWarmupNotice();
         document.body.classList.remove('app-shell-pending');
         const shell = document.querySelector('.app-shell-skeleton');
         if (!shell) return;

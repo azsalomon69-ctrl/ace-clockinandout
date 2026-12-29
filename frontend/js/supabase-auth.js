@@ -156,15 +156,14 @@ window.ACEAuth = (() => {
         return body;
     }
     async function fetchConfig() {
-        // /health is for infrastructure monitoring. Some browser filters block
-        // that path, so gate startup on the configuration the app actually uses.
-        const response = await fetchWithTimeout(`${apiUrl()}/v1/auth/config`, { timeoutMs: 10000, cache: 'no-store', keepalive: true });
+        // Load configuration required for authentication directly; no readiness polling.
+        const response = await fetchWithTimeout(`${apiUrl()}/v1/auth/config`, { timeoutMs: 10000, cache: 'no-store' });
         const body = await withTimeout(response.json(), 'The ACE configuration response took too long.').catch(error => {
             if (error.code === 'ETIMEDOUT') throw error;
             return null;
         });
         if (!response.ok || typeof body?.supabaseUrl !== 'string' || !body.supabaseUrl || typeof body?.supabasePublishableKey !== 'string' || !body.supabasePublishableKey) {
-            const error = new Error('The ACE server is not ready yet.');
+            const error = new Error('ACE could not load the sign-in configuration. Please try again.');
             error.status = response.ok ? 503 : response.status;
             throw error;
         }

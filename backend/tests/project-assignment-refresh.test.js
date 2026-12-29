@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
 const source=readFileSync(new URL('../../frontend/js/script.js',import.meta.url),'utf8');
-const refresh=source.slice(source.indexOf('async function refreshUserProjectAssignments('),source.indexOf('const pause ='));
+const refresh=source.slice(source.indexOf('async function refreshUserProjectAssignments('),source.indexOf('const inactiveAccountMessage ='));
 test('project refresh includes newly created projects and assignments while signed in',async()=>{
     const state={currentUser:{UserId:'employee'},projects:[],userProjects:[]};
     const requests=[];

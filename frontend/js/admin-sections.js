@@ -725,15 +725,6 @@ async function renderAdminSection() {
   const existingSearch = document.getElementById('sectionSearch');
   if (existingSearch?.parentNode) existingSearch.parentNode.replaceChild(existingSearch.cloneNode(true), existingSearch);
 
-  document.getElementById('queuedClockReviewLink')?.remove();
-  if (key === 'entries' && AppState.currentUser?.QueuedClockReviewsEnabled) {
-    const link = document.createElement('a');
-    link.id = 'queuedClockReviewLink';
-    link.className = 'btn btn-outline';
-    link.href = '/queued-clock-reviews';
-    link.innerHTML = icon('timer') + 'Clock sync review';
-    const toolbar=document.querySelector('.time-entry-toolbar');if(toolbar)toolbar.prepend(link);else document.getElementById('sectionAction')?.after(link);
-  }
   const view = { ...config, records: [], stats: [], total: 0 };
   try { await applyLiveData(key, view, serverPaged ? pageState : null, activeFilters); } catch (error) { showToast(error.message || 'Could not load live data.', 'error'); if (key === 'entries') { view.loadError = true; view.stats = [['—','Worked · this page'],['—','Open entries · company'],['—','Matching entries']]; } if (key === 'inquiries') { document.getElementById('sectionTableBody').innerHTML = emptyTable('Could not load inquiries', 'Please refresh to try again.', view.columns.length); return; } }
   if (key === 'entries' && !view.loadError && view.total > 0 && !view.records.length && pageState.page > 1) {
