@@ -28,7 +28,7 @@ function harness(path='/admin-dashboard') {
   const root=new Node();root.dataset={};const nodes={launcher:new Node(),dialog:new Node(),status:new Node(),detail:new Node(),close:new Node(),end:new Node(),form:new Node(),draft:new Node()};
   nodes.transcript=new Node();nodes.send=new Node();nodes.form.querySelector=()=>nodes.send;
   const additional={};
-  root.nodes=nodes;root.querySelector=selector=>({'.akio-launcher':nodes.launcher,dialog:nodes.dialog,'[data-akio-status]':nodes.status,'[data-akio-detail]':nodes.detail,'[data-akio-close]':nodes.close,form:nodes.form,'#akioDraft':nodes.draft,'.akio-transcript':nodes.transcript}[selector]||(selector.startsWith('#')?(additional[selector]||=new Node()):null));root.querySelectorAll=()=>[nodes.close,nodes.end];return root;
+  root.nodes=nodes;root.querySelector=selector=>({'.akio-launcher':nodes.launcher,dialog:nodes.dialog,'[data-akio-status]':nodes.status,'[data-akio-detail]':nodes.detail,'[data-akio-close]':nodes.close,form:nodes.form,'#akioDraft':nodes.draft,'.akio-transcript':nodes.transcript}[selector]||(additional[selector]||=new Node()));root.querySelectorAll=()=>[nodes.close,nodes.end];return root;
  },addEventListener(){}};
  const window={ACEAuth:{request:async()=>({items:[],nextPage:null,nextAfter:null})},addEventListener:(name,fn)=>(windowEvents[name]||=[]).push(fn)};
  const ctx=vm.createContext({window,document,location:{pathname:path},AbortController});
@@ -48,19 +48,19 @@ test('open, Escape, reopen and text drafts work without submitting anything',()=
  h.window.ACEAkio.open();assert.equal(root.nodes.draft.value,'A local draft');let prevented=false;root.nodes.form.fire('submit',{preventDefault(){prevented=true;}});assert.equal(prevented,true);
  h.window.ACEAkio.close();assert.equal(h.window.ACEAkio.getState().state,'ended');
 });
-test('state previews are explicit and account changes destroy UI and old listeners',()=>{
+test('text chatbot has no voice preview API and clears UI on account changes',()=>{
  const h=harness(),root=h.window.ACEAkio.mount(profile);
- for(const state of h.window.ACEAkioState.states){h.window.ACEAkio.previewState(state);assert.equal(root.dataset.state,state);assert.match(root.nodes.status.textContent,/Visual preview/);assert.match(root.nodes.detail.textContent,/No connection, microphone or audio/);}
- assert.throws(()=>h.window.ACEAkio.previewState('unknown'));
+ assert.equal(h.window.ACEAkio.previewState,undefined);
  h.emit('ace:auth-account','account-two');assert.equal(root.isConnected,false);assert.equal(h.window.ACEAkio.getState(),null);root.nodes.launcher.fire('click');assert.equal(root.nodes.dialog.open,false);
  const next=h.window.ACEAkio.mount({...profile,UserId:'account-two'});assert.notEqual(next,root);h.emit('ace:auth-account',null);assert.equal(next.isConnected,false);
 });
-test('markup contains accessible dialog, disabled voice controls and honest empty transcript',()=>{
+
+test('markup contains an accessible text chatbot with predefined questions',()=>{
  const h=harness(),root=h.window.ACEAkio.mount(profile),tree=parseFragment(root.innerHTML);
  const all=node=>[node,...(node.childNodes||[]).flatMap(all)],nodes=all(tree),attr=(node,name)=>node.attrs?.find(a=>a.name===name)?.value;
  assert.equal(nodes.filter(node=>node.tagName==='dialog').length,1);assert.equal(nodes.filter(node=>node.tagName==='textarea').length,1);
- assert.ok(nodes.some(node=>attr(node,'role')==='log'));assert.equal(nodes.filter(node=>node.tagName==='button'&&attr(node,'disabled')!==undefined).length,5);
- assert.match(root.innerHTML,/microphone is off/);assert.match(root.innerHTML,/Messages are saved/);
+ assert.ok(nodes.some(node=>attr(node,'role')==='log'));assert.equal(nodes.filter(node=>node.tagName==='button'&&attr(node,'disabled')!==undefined).length,3);
+ assert.match(root.innerHTML,/Predefined answers/);assert.match(root.innerHTML,/Text messages are saved/);assert.doesNotMatch(root.innerHTML,/Start call|Voice assistant|Microphone|akio-orb/);
  assert.doesNotMatch(uiSource,/fetch\(|getUserMedia|MediaRecorder|SpeechRecognition|new Audio/);
 });
 test('state subscribers can unsubscribe and dispose without side effects',()=>{

@@ -29,6 +29,16 @@
     const message=await post(base+'/'+conversation.id+'/messages',{clientMessageId:pendingMessage.id,content:pendingMessage.content});
     if(disposed)return;pendingMessage=null;publish({messages:[...state.messages.filter(row=>row.id!==message.id),message].sort((a,b)=>Number(a.position)-Number(b.position)),conversation:{...conversation,updated_at:message.created_at}});upsert(state.conversation);
    });},
+   ask(content){return run(async()=>{
+    if(!content.trim()||Array.from(content.trim()).length>4000)throw Error('Enter a message of 1–4,000 characters.');
+    const conversation=state.conversation||await create();if(disposed||!conversation)return;
+    if(conversation.archived)throw Error('Restore this conversation before adding messages.');
+    if(state.nextAfter)throw Error('Load the remaining messages before adding a new one.');
+    if(!pendingMessage||pendingMessage.content!==content.trim()||pendingMessage.conversation!==conversation.id)pendingMessage={id:randomId(),content:content.trim(),conversation:conversation.id};
+    const result=await post(base+'/'+conversation.id+'/reply',{clientMessageId:pendingMessage.id,content:pendingMessage.content});
+    if(disposed)return;pendingMessage=null;const ids=new Set(result.messages.map(m=>m.id));
+    publish({messages:[...state.messages.filter(m=>!ids.has(m.id)),...result.messages].sort((a,b)=>Number(a.position)-Number(b.position))});
+   });},
    dispose(){disposed=true;listeners.clear();pendingCreate=null;pendingMessage=null;state={list:[],conversation:null,messages:[],busy:false,error:'',loaded:false};}
   };
  }};

@@ -1,8 +1,10 @@
+import {createConversationManager} from './akio-chatbot.js';
 import {rateLimit} from 'express-rate-limit';
 import {createAkioConversations,akioUuid,akioText,akioError} from './akio-conversations.js';
 const bodyKeys=(body,allowed)=>body&&typeof body==='object'&&!Array.isArray(body)&&Object.keys(body).every(key=>allowed.includes(key));
 export function registerAkioRoutes(app,{db,authenticate,activeOnly,fail}){
  const store=createAkioConversations(db);
+ const engine=createConversationManager(db);
  const limiter=rateLimit({windowMs:60000,limit:60,keyGenerator:req=>req.profile.id,standardHeaders:'draft-8',legacyHeaders:false,message:{error:'Too many Akio requests. Please wait a moment.'}});
  const wrap=operation=>async(req,res)=>{
   res.set('Cache-Control','no-store');
@@ -18,6 +20,10 @@ export function registerAkioRoutes(app,{db,authenticate,activeOnly,fail}){
   }
  };
  const add=(method,path,operation)=>app[method](path,authenticate,activeOnly,limiter,wrap(operation));
+ add('post','/v1/akio/conversations/:id/reply',async(req,res)=>{
+  if(!bodyKeys(req.body,['clientMessageId','content'])||!akioUuid(req.body.clientMessageId)||!akioText(req.body.content,4000))throw akioError(400,'Provide a message ID and a message of 1–4,000 characters.');
+  res.json(await engine.reply(req.profile.id,req.params.id,req.body.clientMessageId,akioText(req.body.content,4000)));
+ });
  add('post','/v1/akio/conversations',async(req,res)=>{
   if(!bodyKeys(req.body,['id','title'])||(req.body.id!==undefined&&!akioUuid(req.body.id))||(req.body.title!==undefined&&!akioText(req.body.title,120)))throw akioError(400,'Provide a valid conversation ID and a title up to 120 characters.');
   const result=await store.create(req.profile.id,{...(req.body.id?{id:req.body.id}:{}),...(req.body.title?{title:akioText(req.body.title,120)}:{})});res.status(result.created?201:200).json(result.conversation);

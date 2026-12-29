@@ -14,6 +14,7 @@
             };
             return {
                 get: () => snapshot,
+                set(state) { if (!states.includes(state)) throw Error('Unknown Akio state'); return update({state,preview:false}); },
                 subscribe(listener) { listeners.add(listener); return () => listeners.delete(listener); },
                 open() { return update({ open: true, state: 'ready', preview: false }); },
                 close() { return update({ open: false, state: 'ended', preview: false }); },
